@@ -267,6 +267,9 @@ ICONE.seme=['.....yy.....','....ywyy....','...ywwyyy...','...ywyyyy...','..ywwyy
 
 // ---------- diamanti e sorprese
 const GEMMA=new Px(13,11).map(['..aaaaaaa..','.awwbabbcc.','awwbbabbccc','aaaaaaaaaaa','.bwbbabbcd.','..bwbabcd..','...bbacd...','....bad....','.....d.....'],{a:'#c9f4ff',w:'#ffffff',b:'#5fd0f5',c:'#2f9fdc',d:'#1f6fb5'},1,1).outline();
+// icone del menù diamanti
+ICONE.lampo=['......yyyy...','.....yyyy....','....yyyy.....','...yyyyyyy...','..wwyyyyY....','.....yyY.....','....yyY......','...yyY.......','..yyY........','..yY.........'];
+const DOPPIO=new Px(17,14).put(COIN,0,1).put(COIN,7,4),SALTO=new Px(17,14).put(iconaPot('tempo'),0,0);SALTO.put(new Px(10,8).map(['b...b...','bb..bb..','bbb.bbb.','bbb.bbb.','bb..bb..','b...b...'],{b:'#5fd0f5'},1,1).outline(),7,6);
 const SORPRESE={
  talpa:()=>new Px(19,15).map(['.....kkkkk.......','....kKKKKKk......','...kKKKKKKKk.....','...kKeKKKeKk.....','..kKKKpppKKKk....','..kKKKKpKKKKk....','.pkKKKwwwKKKkp...','ppkKKKKKKKKKkpp..','..tTttTttTttt....','.tttTtttTttTttt..','tTtttTttttTtttTt.'],{k:'#4b4458',K:'#6d6480',e:'#17121f',p:'#f29aa6',w:'#ffffff',t:'#8a5630',T:'#5d3418'},1,2).outline(),
  pacco:()=>new Px(21,27).map(['.....rrrrrrrrr.....','...rrwwrrrrrwwrr...','..rrwwwrrrrrwwwrr..','.rrrwwwrrrrrwwwrrr.','.rrwwwrrrrrrrwwwrr.','.r..w...r.r...w..r.','.s...s..s.s..s...s.','..s..s..s.s..s..s..','...s..s.s.s.s..s...','....s.s.s.s.s.s....','.....sssssssss.....','....bbbbyybbbbb....','....bBBByyBBBBb....','....bBBByyBBBBb....','....yyyyyyyyyyy....','....bBBByyBBBBb....','....bBBByyBBBBb....','....bBBByyBBBBb....','....bbbbyybbbbb....'],{r:'#e8453a',w:'#fff6da',s:'#6b5a48',b:'#8a5a30',B:'#c98d4e',y:'#5fd0f5'},1,1).outline(),
