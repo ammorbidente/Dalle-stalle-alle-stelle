@@ -29,7 +29,11 @@ const pulisci=()=>{const a=S.alb,E=nuovo().eco;a.nu=a.nu.filter(k=>CHIAVI_P.incl
 const carica=d=>{const n=nuovo();S={...n,...d,eco:d.eco||0,up:{...n.up,...d.up},st:{...n.st,...d.st,up:{...n.st.up,...d.st?.up}},po:{...n.po,...d.po,up:{...n.po.up,...d.po?.up}}};S.perm={...n.perm,...d.perm};S.ram={...n.ram,...d.ram};S.fie={...n.fie,...d.fie};delete S.cuc;S.met={...n.met,...d.met};S.dec={...n.dec,...d.dec};S.alb=d.alb?{...n.alb,...d.alb}:{...n.alb,o:[...S.cnt],s:[...S.st.cnt],p:[...S.po.cnt]};pulisci();S.stelle=haAlbum(S)?totO(S)+totA(S):0;S.coins=Math.floor(S.coins*100+1e-6)/100;
  // se cambia la durata del giorno, chi sta già giocando ritrova lo stesso giorno e la stessa ora
  S.gioco*=GIORNATA/(d.gg||480);S.gg=GIORNATA;if(S.up.carro&&!haCarretto(S))S.coins+=COSTO_VECCHIO_CARRETTO;delete S.up.carro;S.up.tempo=Math.min(S.up.tempo,MIGLIORIE.tempo.max)};
-function salva(cloud){if(!S.name||prova)return;S.t=document.hidden?ultimo:Date.now(); // da nascosto il gioco è fermo: conta da quando è stato chiuso
+// sul sito il gioco può essere aperto due volte, dall'icona e nel browser, con la stessa partita: salva solo l'ultimo aperto, l'altro si ricarica quando ci si torna
+const SITO=!!document.querySelector('link[rel=manifest]'),IO=Math.random()+'',CHI=KEY+'-chi';let ricarico=false,nuovaV=false;
+const mia=()=>{if(!SITO)return true;try{const c=localStorage.getItem(CHI);return!c||c==IO}catch{return true}};
+const ricarica=()=>{ricarico=true;location.reload()};
+function salva(cloud){if(!S.name||prova||ricarico||!mia())return;S.t=document.hidden?ultimo:Date.now(); // da nascosto il gioco è fermo: conta da quando è stato chiuso
  const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch{}
  if(doc&&!inCorso&&(cloud||Date.now()-ultimoCloud>30e3)){ultimoCloud=Date.now();inCorso=true;doc.set({j}).catch(()=>{}).finally(()=>inCorso=false)}}
 async function cloud(t0){try{const db=await claude.use('db'),u=await claude.use('user');const id=db&&u&&await u.id();if(!id){ospite=true;return}const d=db.doc(`data/users/${id}/save`),s=await d.get();
@@ -484,7 +488,7 @@ function prestigio(){const pronto=S.house>11;apri('Prestigio',x=>{let xa;if(haAl
  for(const [tit,voci] of [['Resta tuo',[[iconaPot('seme'),S.runs?"Semi d'oro e albero":"Semi d'oro"],[GEMMA,'Diamanti e acquisti'],[ALBUM,'Album e stelle'],...(S.dec.visto?[[VASO,'Decorazioni']]:[]),...(haCarretto(S)?[[iconaPot('carro'),'Carretto']]:[])]],['Ricomincia',[[COIN,'Monete e zolle'],[animale('racc','fermo'),'Livelli e aiutanti'],[house(1),`Casa (costo x${caro})`],...(S.house>=CASA_STAGNO||S.runs?[[pesce(1),haPollaio(S)||S.runs>=PODERI_POLLAIO?'Stagno e pollaio':'Stagno']]:[])]]]){const d=el('div'),u=el('ul');d.append(el('h3','',tit),u);for(const [px,q] of voci){const l=el('li');l.append(icona(px),el('span','',q));u.append(l)}due.append(d)}x.append(due);
  const piede=el('div','ppiede');x.append(piede);x=piede;
  if(pronto)bot(x,'Riparti con un nuovo podere',b=>{if(Date.now()-conferma>4000){conferma=Date.now();b.textContent='Sicuro? Tocca ancora per ripartire';setTimeout(()=>b.textContent='Riparti con un nuovo podere',4000);return}
-   conferma=0;const o=S;S=nuovo(o.name);S.gold=o.gold+semiOro(o);S.runs=o.runs+1;S.ram=o.ram;dote(S);S.mute=o.mute;S.musica=o.musica;S.gioco=o.gioco;S.pres=o.pres;S.don=o.don;S.met=o.met;S.dec=o.dec;S.fie=o.fie;S.stri=o.stri;S.gdia=o.gdia;S.primo=o.primo||(o.runs?0:o.gioco);S.gemme=o.gemme;S.perm=o.perm;S.doppio=o.doppio;S.evento=o.evento;S.pub=o.pub;S.mer={visto:o.mer.visto,fatte:o.mer.fatte,r:[]};S.alb=o.alb;S.alb.mon+=o.life;S.stelle=o.stelle;zolle();$('foglio').close();salva(true);aggiorna();viaggio(S.gold-o.gold)},'compra largo');
+   conferma=0;const o=S;S=nuovo(o.name);S.gold=o.gold+semiOro(o);S.runs=o.runs+1;S.ram=o.ram;dote(S);S.mute=o.mute;S.musica=o.musica;S.gioco=o.gioco;S.pres=o.pres;S.don=o.don;S.met=o.met;S.dec=o.dec;S.fie=o.fie;S.stri=o.stri;S.inst=o.inst;S.gdia=o.gdia;S.primo=o.primo||(o.runs?0:o.gioco);S.gemme=o.gemme;S.perm=o.perm;S.doppio=o.doppio;S.evento=o.evento;S.pub=o.pub;S.mer={visto:o.mer.visto,fatte:o.mer.fatte,r:[]};S.alb=o.alb;S.alb.mon+=o.life;S.stelle=o.stelle;zolle();$('foglio').close();salva(true);aggiorna();viaggio(S.gold-o.gold)},'compra largo');
  else{const r=el('div','pcasa'),s=el('div','ctacche');for(let i=0;i<12;i++)s.append(el('i',i<S.house?'si':''));r.append(el('span','','Prima completa la casa'),el('b','',`${S.house}/12`));x.append(r,s);bot(x,'Vai alla casa',casa,'compra largo')}})}
 $('bprest').onclick=()=>{if(S.house>11)scelta.prest=0;else if(matureR())scelta.prest=1;prestigio()};
 // ---------- albero dei semi d'oro: quattro rami e una cima. Si tocca un frutto, sotto si legge cosa fa, il pulsante lo pianta
@@ -534,6 +538,28 @@ $('bcodice').onclick=()=>apri('Riprendi',x=>{$('foglio').className='prest opz';c
 // a chi gioca senza account lo si ricorda ogni tanto, senza finestre
 let promemoria=300;function passoCodice(d){if(!ospite||prova||S.guida)return;promemoria-=d;if(promemoria<=0&&libero()&&Date.now()>msgT){promemoria=600;messaggio('Prima di uscire copia il codice: tocca il tuo nome in alto.')}}
 
+// ---------- gioco installato: solo sul sito, la copia su Claude non ha il manifesto
+const comeApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const MELA=/iphone|ipad|ipod/i.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;let invito=null;
+function installa(){S.inst=Math.max(S.inst||0,1);apri('Installa il gioco',X=>{$('foglio').className='prest opz';const x=el('div','ocarta inst'),i=el('img');i.src='icona-192.png';i.alt='';X.append(x);
+  x.append(i,el('p','','Il gioco avrà la sua icona sul telefono, si aprirà senza la barra del browser e funzionerà anche senza internet.'));
+  const passi=(t,L)=>{const y=el('div','ocarta'),o=el('ol');y.append(el('h3','pagina',t));for(const l of L)o.append(el('li','',l));y.append(o);X.append(y);return y};
+  if(invito){bot(x,'Installa',async()=>{const v=invito;if(!v)return;invito=null;v.prompt();const {outcome}=await v.userChoice;$('foglio').close();if(outcome=='accepted'){S.inst=2;salva(true)}},'compra largo');x.append(el('p','sugg','La tua partita continua da dove sei.'))}
+  else if(MELA){const y=passi('Prima copia la partita',['Su iPhone e iPad il gioco installato parte da zero: copia il codice per portarci la tua fattoria.']);y.querySelector('ol').className='uno';
+   const a=el('textarea','codice');a.readOnly=true;a.rows=2;a.setAttribute('aria-label','Il tuo codice');y.append(a);const b=bot(y,'Copia il codice',async b=>{a.value=await creaCodice();const ok=await copia(a);b.textContent=ok?'Copiato!':'Tieni premuto sul codice e scegli Copia';if(ok)suono(660,880)},'compra largo');b.disabled=true;creaCodice().then(c=>{a.value=c;b.disabled=false});
+   passi('Poi installa',['Tocca Condividi, il quadrato con la freccia in su. Se non lo vedi, è nel menu del browser.','Scorri e scegli Aggiungi alla schermata Home.','Apri il gioco dalla nuova icona, tocca Ho un codice di salvataggio e incollalo.'])}
+  else passi('Come si fa',['Apri il menu del browser: di solito sono tre puntini o tre righe.','Scegli Installa app oppure Aggiungi a schermata Home.','Se la voce non c\'è, apri questa pagina con Chrome.'])})}
+// l'invito compare una volta sola, quando la fattoria è già avviata
+function passoInst(){if(SITO&&!S.inst&&!S.guida&&!prova&&(S.house>2||S.runs)&&(invito||MELA)&&!comeApp()&&libero()&&Date.now()>msgT){S.inst=1;messaggio('Vuoi il gioco sul telefono con la sua icona? Tocca qui.',installa)}}
+if(SITO){addEventListener('beforeinstallprompt',e=>{e.preventDefault();invito=e});addEventListener('appinstalled',()=>{invito=null;S.inst=2;salva(true)});
+ if(comeApp())navigator.storage?.persist?.().catch(()=>{});
+ // versione nuova: si scarica da sola e parte alla prossima apertura, o subito toccando il messaggio
+ const sw=navigator.serviceWorker;if(sw){const prima=!!sw.controller;let vista=Date.now();sw.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-vista>6e5){vista=Date.now();r.update().catch(()=>{})}})}).catch(()=>{});
+  sw.addEventListener('controllerchange',()=>{if(prima)nuovaV=1})}
+ const torna=()=>{if(document.hidden||ricarico)return;if(!mia()||nuovaV&&!prova&&libero())ricarica()};
+ document.addEventListener('visibilitychange',torna,true);addEventListener('focus',()=>{if(!mia())torna()})}
+function passoVersione(){if(nuovaV==1&&!prova&&!S.guida&&libero()&&Date.now()>msgT){nuovaV=2;messaggio('C\'è una versione nuova del gioco! Tocca qui per aggiornare.',()=>{salva(true);ricarica()})}}
+
 // ---------- statistiche e aiuto
 function statistiche(){let tocchi=0;apri('Statistiche',x=>{$('foglio').className='prest stati';
  const testa=el('div','stesta'),td=el('div'),tg=el('strong');td.append(el('b','',`La fattoria di ${S.name}`),el('small','','Tempo giocato'),tg);testa.append(icona(house(S.house)),td);x.append(testa);righeF.push(()=>testo(tg,dur(S.gioco)));let t;
@@ -575,7 +601,7 @@ $('bnome').onclick=()=>apri(S.name,x=>{$('foglio').className='prest opz';
  const leva=(px,t,s,acceso,cambia)=>{const b=riga(px,t,s,()=>{cambia();mostra();salva()},'oleva'),k=el('i');b.append(k);b.setAttribute('role','switch');const mostra=()=>{b.setAttribute('aria-checked',acceso());k.textContent=acceso()?'Sì':'No'};mostra()};
  x.append(el('h3','pagina','Suoni'));leva(NOTA_I,'Musica','Il flauto in sottofondo',()=>!!S.musica,()=>{S.musica=!S.musica;musica()});leva(CASSA_I,'Effetti sonori','Raccolti, animali e acquisti',()=>!S.mute,()=>{S.mute=!S.mute;suono(660)});
  if(prova){bot(x,'Esci dalla prova',()=>{$('foglio').close();esciProva()});return}
- x.append(el('h3','pagina','La tua partita'));riga(DISCO_I,'Codice di salvataggio','Per continuare su un altro telefono',codice,'vai');riga(BARRE_I,'Statistiche','Tutti i tuoi numeri',statistiche,'vai');riga(LIBRO_I,'Aiuto','Come funziona ogni cosa',aiutoGioco,'vai');
+ x.append(el('h3','pagina','La tua partita'));if(SITO&&!comeApp())riga(FACCIA,'Installa il gioco','Con la sua icona, anche senza internet',installa,'vai');riga(DISCO_I,'Codice di salvataggio','Per continuare su un altro telefono',codice,'vai');riga(BARRE_I,'Statistiche','Tutti i tuoi numeri',statistiche,'vai');riga(LIBRO_I,'Aiuto','Come funziona ogni cosa',aiutoGioco,'vai');
  bot(x,'Cancella la partita',b=>{if(Date.now()-conferma>4000){conferma=Date.now();b.textContent='Sicuro? Tocca ancora: perdi tutto';setTimeout(()=>b.textContent='Cancella la partita',4000);return}conferma=0;S=nuovo();try{localStorage.removeItem(KEY)}catch{}if(doc)doc.delete().catch(()=>{});$('foglio').close();riprendi()},'ocanc')});
 // ---------- pop-up di riparazioni e ampliamenti: i pezzi nuovi volano al loro posto, ogni volta in modo diverso
 // modo: lancio (li tira il contadino), pioggia (dall'alto), cade (un pezzo unico), vortice, pittura (una passata di colore), spinta (raddrizza)
@@ -1391,7 +1417,7 @@ function riprendi(){donoT=8;if(S.name){if($('inizio').open)$('inizio').close();i
 function passo(){if(!pronto||!S.name||document.hidden)return;const n=Date.now(),d=(n-ultimo)/1000;ultimo=n;if(d>20){assenza(d);salva();donoT=8}S.gioco+=Math.min(d,1);if(S.pres.g!=oggi())S.pres={g:oggi(),n:S.pres.n+1};S.doppio=Math.max(0,S.doppio-Math.min(d,1));sorpresa(Math.min(d,1));
  turno('racc',n,d);turno('semi',n,d);if(haStagno(S)){turnoSt('lontra',n,d);turnoSt('rana',n,d);if(!S.st.visto&&!document.querySelector('dialog[open]'))scopri()}
  if(haPollaio(S)){passoPo(n,d);if(!S.po.visto&&!document.querySelector('dialog[open]'))scopriPo()}
- passoTarta(Math.min(d,1));passoG(Math.min(d,1));passoCodice(Math.min(d,1));passoM();passoR();passoA();passoDono(Math.min(d,1));passoMet();passoDec();passoFiera();if(!S.stri&&!S.guida&&S.plots.length>5&&zona=='orto'&&Date.now()>msgT&&libero()){S.stri=1;messaggio('Prova a strisciare il dito di lato: raccogli e semini tante zolle!');msgT=Date.now()+8e3}if(haCarretto(S)&&quanti())vendi(true);aggiorna()}
+ passoTarta(Math.min(d,1));passoG(Math.min(d,1));passoCodice(Math.min(d,1));passoM();passoR();passoA();passoDono(Math.min(d,1));passoMet();passoDec();passoFiera();passoVersione();passoInst();if(!S.stri&&!S.guida&&S.plots.length>5&&zona=='orto'&&Date.now()>msgT&&libero()){S.stri=1;messaggio('Prova a strisciare il dito di lato: raccogli e semini tante zolle!');msgT=Date.now()+8e3}if(haCarretto(S)&&quanti())vendi(true);aggiorna()}
 // ---------- più dita insieme: il browser crea il clic solo quando lo schermo lo tocca un dito alla volta. Con due o più lo creiamo noi, uno per dito
 const dita=new Map();
 function ditoSu(e){for(const t of e.changedTouches){const d=dita.get(t.identifier);if(!d||d.t!=e.currentTarget)continue;dita.delete(t.identifier);if(!d.piu)continue;
@@ -1401,7 +1427,7 @@ function ditoSu(e){for(const t of e.changedTouches){const d=dita.get(t.identifie
  if(b.matches('input,textarea'))b.focus();d.t.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,detail:1,clientX:t.clientX,clientY:t.clientY}))}}
 function ditoVia(e){for(const t of e.changedTouches)dita.delete(t.identifier)}
 document.addEventListener('touchstart',e=>{const vive=new Set([...e.touches].map(t=>t.identifier));for(const k of dita.keys())if(!vive.has(k))dita.delete(k);
- for(const t of e.changedTouches){dita.set(t.identifier,{t:t.target,x:t.clientX,y:t.clientY,da:Date.now()});
+ for(const t of e.changedTouches){dita.set(t.identifier,{t:t.target,x:t.clientX,y:t.clientY,da:Date.now(),qu:e.timeStamp});
   // si ascolta sull'elemento toccato: se nel frattempo sparisce dalla pagina, il dito che si alza si sente lo stesso
   t.target.addEventListener('touchend',ditoSu,{passive:false});t.target.addEventListener('touchcancel',ditoVia)}
  if(e.touches.length>1)for(const d of dita.values())d.piu=true},{capture:true,passive:true});
@@ -1421,8 +1447,8 @@ function bordoS(t0){giroS=requestAnimationFrame(t=>{const c=$('campo'),r=c.getBo
  for(const d of strisce){const v=d.py>r.bottom-34?1:d.py<r.top+34?-1:0,y=c.scrollTop;if(v){c.scrollTop=y+v*Math.max(1,240*dt);if(c.scrollTop!=y)avanzaS(d,d.px,d.py)}}
  if(strisce.size)bordoS(t);else giroS=0})}
 $('scena').addEventListener('touchmove',e=>{for(const t of e.changedTouches){const d=dita.get(t.identifier);if(!d||d.no)continue;
- if(!d.st){const dx=Math.abs(t.clientX-d.x),dy=Math.abs(t.clientY-d.y),c=$('campo');if(Math.max(dx,dy)<8)continue;
-  if(!e.cancelable||d.t.closest('#vie,#evento,#besci,#brich,#salta,#bdono,#bdeco,#bfiera,#bmet,#bcasa2')||dx<dy&&Date.now()-d.da<FERMO_S&&c.scrollHeight>c.clientHeight+2){d.no=true;continue}
+ if(!d.st){const dx=Math.abs(t.clientX-d.x),dy=Math.abs(t.clientY-d.y),c=$('campo');if(!d.mo&&Math.max(dx,dy)>2)d.mo=e.timeStamp;if(Math.max(dx,dy)<8)continue;
+  if(!e.cancelable||d.t.closest('#vie,#evento,#besci,#brich,#salta,#bdono,#bdeco,#bfiera,#bmet,#bcasa2')||dx<dy&&d.mo-d.qu<FERMO_S&&c.scrollHeight>c.clientHeight+2){d.no=true;continue}
   d.st=d.via=true;d.id=t.identifier;d.px=d.x;d.py=d.y;d.su=sottoS(d.x,d.y);passaSu(d.su);strisce.add(d);if(!giroS)bordoS(performance.now())}
  avanzaS(d,t.clientX,t.clientY)}
  if([...e.touches].some(t=>dita.get(t.identifier)?.st)&&e.cancelable)e.preventDefault()},{passive:false});
@@ -1432,7 +1458,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)salva(true)
 for(const k of ['gemmac','gemmaf'])$(k).getContext('2d').drawImage(GEMMA.img(),0,0);
 document.querySelectorAll('.coin').forEach(c=>c.getContext('2d').drawImage(COIN.img(),0,0));
 $('faccia').getContext('2d').drawImage(man(1).img(),-5,-1);
-function avvia(h){try{const d=JSON.parse(localStorage.getItem(KEY));if(valido(d))carica(d)}catch{}
+function avvia(h){if(SITO)try{localStorage.setItem(CHI,IO)}catch{}try{const d=JSON.parse(localStorage.getItem(KEY));if(valido(d))carica(d)}catch{}
  if(valido(h?.S)&&h.S.t>=S.t)carica(h.S);const t0=S.t;pronto=true;riprendi();setInterval(passo,100);setInterval(()=>salva(),5000);giro();if(window.claude?.use)cloud(t0)}
 window.claude?.hot?.snapshot(()=>({S:prova?JSON.parse(prova):{...S,t:document.hidden?ultimo:Date.now()}}));
 window.claude?.hot?.ready?window.claude.hot.ready(avvia):avvia(window.claude?.hot?.data);
