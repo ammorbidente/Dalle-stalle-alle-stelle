@@ -455,7 +455,7 @@ function aiutoGioco(){apri('Aiuto',x=>{const v=(px,t,s)=>{const r=el('div','voce
  if(haPollaio(S))v(UOVO(0),'Pollaio','Le galline fanno le uova nei nidi. Tieni piena la mangiatoia: se è vuota vanno a metà velocità.');
  if(haRichieste(S))v(BACHECA,'Richieste','In bacheca gli abitanti chiedono dei prodotti e pagano un premio in più. Conta quello che raccogli, e non c\'è scadenza.');
  if(haMomento(S))v(STELLA,'Prodotto del momento','Per 10 minuti un prodotto vale da 2 a 4 volte tanto: ha il bordo dorato e il conto alla rovescia. Conviene passare a quello!');
- if(haDono(S))v(DONO,'Premio giornaliero','Un regalo al giorno, sempre più ricco fino al settimo; poi si ricomincia. Se salti un giorno riprendi da dove eri.');
+ if(haDono(S))v(DONO,'Premio giornaliero','Un regalo al giorno, sempre più ricco fino al settimo; poi si ricomincia. Se salti un giorno riprendi da dove eri. È il pacchetto accanto alla bacheca.');
  if(haAlbum(S))v(ALBUM,'Album e obiettivi','Danno stelle: ognuna aumenta dell\'1% tutto quello che vendi, per sempre.');
  v(GEMMA,'Diamanti','Arrivano dalle sorprese da toccare mentre giochi e dalle pubblicità. Servono per potenziamenti che restano per sempre.');
  v(animaleG('riccio','fermo'),'Animali speciali','Uno per ogni zona: si sbloccano e si potenziano con i diamanti, e restano per sempre.');
@@ -466,7 +466,6 @@ $('bnome').onclick=()=>apri(S.name,x=>{x.append(el('p','',`Monete guadagnate: ${
  bot(x,S.musica?'Spegni la musica':'Accendi la musica',b=>{S.musica=!S.musica;b.textContent=S.musica?'Spegni la musica':'Accendi la musica';musica();salva()});
  bot(x,S.mute?'Accendi gli effetti sonori':'Spegni gli effetti sonori',b=>{S.mute=!S.mute;b.textContent=S.mute?'Accendi gli effetti sonori':'Spegni gli effetti sonori';suono(660);salva()});
  if(prova){bot(x,'Esci dalla prova',()=>{$('foglio').close();esciProva()});return}
- if(haDono(S)&&!S.guida)bot(x,'Premio giornaliero',premioG);
  bot(x,'Codice di salvataggio',codice);
  bot(x,'Aiuto',aiutoGioco);
  bot(x,'Statistiche',statistiche);
@@ -790,7 +789,7 @@ function miglioraSt(){apri('Migliora',x=>{const att=['esca','lenza','muli'],aiu=
  for(let i=0;i<S.st.unl;i++)riga(xp,pesce(i),PESCI[i].n,()=>{const m=maestriaP(S,i);return m<TRAGUARDI.length?`Pescati ${num(S.st.cnt[i])}/${num(sogliaP(i,m))}: ${premioT(S.st.cnt,i,sogliaP(i,m),()=>prezzoP(S,i))}`:'Tutti i traguardi raggiunti'},()=>costoLivP(S,i),()=>S.st.lv[i]++,()=>valePoi(S.st.lv,i,()=>prezzoP(S,i)),()=>{const m=maestriaP(S,i);return m<TRAGUARDI.length?Math.min(1,S.st.cnt[i]/sogliaP(i,m)):1},()=>S.st.lv[i]);
  for(const k of [...att,...aiu]){const m=MIGLIORIE_ST[k];riga(aiu.includes(k)?xa:xt,ANIMALI_ST[k]?animaleSt(k,k=='rana'?'fermo':'lavoro'):iconaPot(k),m.n,()=>m.d,()=>S.st.up[k]<m.max?costoMigP(S,k):null,()=>S.st.up[k]++,()=>m.ora(S.st.up[k]),()=>S.st.up[k]/m.max,()=>S.st.up[k]+'/'+m.max)}})}
 function cambia(z){if(z==zona)return;zona=z;fx.length=0;if(ev){via(30)}guizzo=null;msgT=0;$('scena').querySelectorAll('.su').forEach(e=>e.remove());$('campo').scrollTop=0;cv.setAttribute('aria-label',{orto:'La fattoria',stagno:'Lo stagno',pollaio:'Il pollaio'}[z]);zolle();aggiorna();disegna();$('campo').scrollTop=z=='orto'?0:999}
-$('campo').onscroll=()=>{const y=$('campo').scrollTop;$('vie').style.top=8+y+'px';$('besci').style.top=$('bdono').style.top=96+y+'px';$('brich').style.top=$('salta').style.top=40+y+'px';$('bonus').style.top=38+y+'px'};
+$('campo').onscroll=()=>{const y=$('campo').scrollTop;$('vie').style.top=8+y+'px';$('besci').style.top=122+y+'px';$('brich').style.top=$('bdono').style.top=$('salta').style.top=40+y+'px';$('bonus').style.top=92+y+'px'};
 for(const b of [$('bzona'),$('bzona2')])b.onclick=()=>{suono(330,440);cambia(b.dataset.z)};
 function scopri(){S.st.visto=true;salva(true);suono(392,523,659,784,1047);novita({titolo:'Nuova zona!',acqua:true,foto:[[pesce(1),5],[animaleSt('rana','fermo'),4]],cosa:'Hai scoperto uno stagno!',info:'Per ora è solo una pozza fangosa con una canna. Pesca, guadagna e falla diventare un lago!',tasto:'Vai allo stagno',fai:()=>cambia('stagno')})}
 
@@ -1078,13 +1077,13 @@ function pubblicita(){if(!haPub(S)||pubRimaste()<=0)return;clearInterval(conto);
  b.onclick=()=>{if(!pronta||pubRimaste()<=0)return;pronta=false;S.pub={g:oggi(),n:(S.pub.g==oggi()?S.pub.n:0)+1};$('pubblicita').close();guadagnaGemme(PUBBLICITA.premio)}}
 $('pubno').onclick=()=>$('pubblicita').close();$('pubblicita').addEventListener('close',()=>clearInterval(conto));
 
-// ========== PREMIO GIORNALIERO: si apre da solo quando si torna; se lo si rimanda resta il pacchetto sulla scena ==========
-$('bdono').append(icona(DONO));$('bdono').onclick=()=>{suono(440,554);premioG()};
+// ========== PREMIO GIORNALIERO: si apre da solo quando si torna; il pacchetto accanto alla bacheca lo riapre quando si vuole ==========
+$('bdono').append(icona(DONO),el('span'));$('bdono').onclick=()=>{suono(440,554);premioG()};
 const giornoN=()=>{const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
 const donoPronto=()=>!prova&&!S.guida&&haDono(S)&&giornoN()>S.don.g;
 let donoT=8; // secondi, dopo il ritorno, in cui la finestra può aprirsi da sola: poi non interrompe più
 function passoDono(d){const o=giornoN();if(S.don.g>o)S.don.g=o; // orologio del telefono rimesso indietro: il prossimo regalo è domani
- const p=donoPronto();$('bdono').hidden=!p;if(!libero()||S.guida||prova)return;const prima=!S.don.n&&!S.don.v;donoT-=d;
+ const p=donoPronto(),b=$('bdono'),a='Premio giornaliero'+(p?': c\'è un regalo da ritirare':'');b.hidden=!!prova||S.guida||!haDono(S);classe(b,p?'pronta':'');testo(b.lastElementChild,p?'!':'');if(b.ariaLabel!=a)b.ariaLabel=a;if(!libero()||S.guida||prova)return;const prima=!S.don.n&&!S.don.v;donoT-=d;
  if(p&&!ev&&(prima||donoT>0&&donoT<7.3)){donoT=0;S.don.v=1;premioG()}}
 const fraDono=()=>{const d=new Date(),m=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);return Math.max(1,(m-d)/1000)};
 const FIG_DONI=['mucchio','tempo','mucchio','tempo','sacco','tempo','scrigno'];

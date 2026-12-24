@@ -137,7 +137,7 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 /* diamanti */
 #bgemme{display:flex;align-items:center;gap:5px;margin-left:auto;min-height:44px;padding:0 8px;background:var(--scuro);color:#8fe3ff;flex:none}#bgemme canvas{width:26px;height:22px}#gemme{font:400 28px/1 "Jersey 10",sans-serif}#bgemme span{font:400 24px/18px "Jersey 10",sans-serif;width:20px;height:20px;background:var(--verde);color:#fff}
 #bnome{min-width:0;flex:0 1 auto;overflow:hidden}#bnome canvas{flex:none}
-#bonus{position:absolute;left:72px;top:38px;font:400 19px/1 "Jersey 10",sans-serif;background:var(--oro);color:var(--ink);padding:3px 7px;pointer-events:none}
+#bonus{position:absolute;left:8px;top:92px;font:400 19px/1 "Jersey 10",sans-serif;background:var(--oro);color:var(--ink);padding:3px 7px;pointer-events:none}
 #evento{position:absolute;z-index:3;width:56px;height:64px;background:none;padding:0}
 /* raccolto x5: il numero scoppia, dondola e brilla prima di salire */
 .su.cinque{z-index:3;font-size:44px;color:var(--oro);text-shadow:3px 0 var(--ink),-3px 0 var(--ink),0 3px var(--ink),0 -3px var(--ink),2px 2px var(--ink),-2px 2px var(--ink),2px -2px var(--ink),-2px -2px var(--ink);animation:cinque 1.6s ease-out forwards,brilla .32s steps(1) infinite}
@@ -154,7 +154,7 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 .compra.gemma.max canvas{display:none}
 .compra.gemma.max:disabled{background:#ffd23f}
 #vie.tre button{font-size:22px;padding:0 9px}#galline .fig canvas{max-width:40px}
-#besci{position:absolute;left:8px;top:96px;min-height:44px;padding:0 12px;z-index:4;font:400 21px/1 "Jersey 10",sans-serif;background:var(--rosso);color:#fff;border:3px solid var(--scuro)}
+#besci{position:absolute;left:8px;top:122px;min-height:44px;padding:0 12px;z-index:4;font:400 21px/1 "Jersey 10",sans-serif;background:var(--rosso);color:#fff;border:3px solid var(--scuro)}
 #nidi .gesto.vuota{background:#e8392c;color:#fff}
 #brich{position:absolute;left:8px;top:40px;width:56px;height:46px;padding:0;background:none;display:grid;place-items:center;z-index:2}#brich canvas{width:54px;height:38px}
 #brich span{position:absolute;right:-5px;top:-4px;min-width:20px;padding:2px 4px;font:400 18px/1 "Jersey 10",sans-serif;background:#e8392c;color:#fff}#brich span:empty{display:none}#brich.pronta span{background:var(--verde)}
@@ -191,7 +191,7 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 
 .momento[hidden]{display:none}@media(max-width:350px){.val canvas{display:none}.val b{font-size:18px}.tmp{font-size:11.5px}.momento{font-size:16px;right:-4px}}
 @media(max-width:350px){.tmp{white-space:nowrap;font-size:11px;letter-spacing:-.2px}}
-#bdono{position:absolute;left:8px;top:96px;width:56px;height:48px;padding:0;background:none;display:grid;place-items:center;z-index:2}#bdono[hidden]{display:none}#bdono canvas{width:51px;height:45px}
+#bdono{position:absolute;left:72px;top:40px;width:52px;height:46px;padding:0;background:none;display:grid;place-items:center;z-index:2}#bdono[hidden]{display:none}#brich[hidden]+#bdono{left:8px}#bdono canvas{width:47.6px;height:42px}#bdono span{position:absolute;right:-5px;top:-4px;min-width:20px;padding:2px 4px;font:400 18px/1 "Jersey 10",sans-serif;background:var(--rosso);color:#fff}#bdono span:empty{display:none}
 #foglio.dono #fcorpo{padding:10px 12px 14px;overflow-x:hidden}#fcorpo .dsub{margin:0 0 10px;text-align:center;font-size:16px;line-height:1.25}
 .dgriglia{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
 .dcarta{position:relative;display:grid;grid-template-rows:auto 44px minmax(34px,auto);justify-items:center;align-items:center;padding:4px 2px 5px;background:#fff;border:3px solid #d9c08a;text-align:center}
@@ -200,7 +200,7 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 .dcarta.preso{background:#dcedbf;border-color:#8fb25c}.dcarta.preso>canvas{opacity:.5}.dcarta.preso b{color:#2f6b2c}
 .dcarta.oggi{background:var(--oro);border-color:var(--rosso);z-index:1}.dcarta.oggi small{font-weight:800;background:var(--rosso);color:#fff;padding:1px 9px}
 .dcarta>canvas.dvola{position:absolute;left:calc(50% - 11px);top:calc(50% - 11px);width:22px;height:22px;opacity:0;pointer-events:none}#fcorpo .nota.festa{background:none;color:#b52c16;font-weight:800;text-align:center;font-size:16px}
-@media(prefers-reduced-motion:no-preference){#bdono canvas{animation:dondola 1.2s ease-in-out infinite}.dcarta.oggi:not(.aperta)>canvas{animation:dondola 1.2s ease-in-out infinite}.dcarta.aperta>canvas:not(.dvola){animation:dapre .45s ease-out}.dcarta .dvola{animation:dvola .95s cubic-bezier(.2,.7,.4,1) forwards}}
+@media(prefers-reduced-motion:no-preference){#bdono.pronta canvas{animation:dondola 1.2s ease-in-out infinite}.dcarta.oggi:not(.aperta)>canvas{animation:dondola 1.2s ease-in-out infinite}.dcarta.aperta>canvas:not(.dvola){animation:dapre .45s ease-out}.dcarta .dvola{animation:dvola .95s cubic-bezier(.2,.7,.4,1) forwards}}
 @keyframes dapre{0%{transform:scale(1)}30%{transform:scale(1.15,.75)}60%{transform:scale(.9,1.35) translateY(-5px)}100%{transform:scale(1)}}
 @keyframes dvola{0%{opacity:1;transform:scale(.4)}65%{opacity:1;transform:translate(var(--x),var(--y)) scale(1)}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 34px)) scale(.9)}}
 #foglio.dono #fcorpo{padding-bottom:0}#foglio.dono .ppiede{z-index:2}#foglio.dono .ppiede .nota{margin-bottom:8px}
