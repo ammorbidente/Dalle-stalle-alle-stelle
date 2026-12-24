@@ -154,29 +154,40 @@ function contadino(g,T,f,t){
 // marmotta e coniglietto: x = centro, y = zampe
 // restano sempre nell'orto: finito il lavoro si spostano sul bordo dell'ultima zolla, la marmotta a sinistra e il coniglio a destra
 const bordo=(k,i)=>({x:k=='racc'?Math.max(7,3+i%4*34):Math.min(136,39+i%4*34),y:Y0+(i/4|0)*23+20}),bestie={racc:{r:0,...bordo('racc',0)},semi:{r:0,...bordo('semi',0)}};
+// mentre si tocca l'orto, chi non ha da fare aspetta sotto l'ultima fila
+const scansati=k=>{const N=S.plots.length;return{x:k=='racc'?(N%4?10:46):134,y:Math.min(alt()-3,Y0+Math.ceil(N/4)*23+19)}};
 const pronta=(k,i,n)=>{const p=S.plots[i];return k=='racc'?!!p&&n>=p.e:!p};
 function mira(k,i){const b=bestie[k];if(b.i!=null&&b.i!=i&&b.fatto)b.lav=0;b.i=b.r=i;b.fatto=false}
 function compiuto(k,i,c){const b=bestie[k];mira(k,i);b.fatto=true;b.c=c}
+// ordine degli aiutanti, in tutte le zone: sempre il posto più vicino a dove si trovano, lasciando libero quello vicino all'ultimo tocco di chi gioca
+let dito={x:0,y:0,t:0,z:''};const LARGO=3000,SONNO=120e3; // millisecondi in cui stanno alla larga dal dito; fermi da quanto prima di appisolarsi
+const attivo=()=>dito.z==zona&&Date.now()-dito.t<LARGO;
+function piuVicino(b,quanti,ok,dove,z){let m=-1,k=1/0;const da=b.i!=null&&b.i<quanti?dove(b.i):[b.x,b.y],via=dito.z==z&&Date.now()-dito.t<LARGO;
+ for(let i=0;i<quanti;i++){if(!ok(i))continue;const [x,y]=dove(i),d=Math.hypot(x-da[0],y-da[1])+(via?Math.max(0,75-Math.hypot(x-dito.x,y-dito.y))*4:0);if(d<k-.01){k=d;m=i}}return m}
+// vicino al dito diventano quasi trasparenti, così si vede la zolla che c'è sotto
+function velato(b,T){const v=attivo()&&Math.hypot(b.x-dito.x,b.y-7-dito.y)<45;b.velo=(b.velo??1)+((v?.4:1)-(b.velo??1))*.2;return b.velo>.98?1:b.velo}
+// dorme solo di notte e solo se non fa niente da almeno due minuti
+function dorme(b,T,occupato){if(occupato||b.att==null)b.att=T;return di==1&&T-b.att>=SONNO}
 // un turno dell'aiutante: si avvia verso la zolla poco prima, poi lavora quando scatta il suo tempo
 const conta={racc:0,semi:0};
 function turno(k,n,d){if(!S.up[k])return;const o=ogni(S.up[k]),b=bestie[k],N=S.plots.length;conta[k]+=d;
- const cerca=t=>{for(let i=0;i<N;i++)if(pronta(k,i,t))return i;return-1};
+ const cerca=t=>piuVicino(b,N,i=>pronta(k,i,t),centro,'orto');
  if(conta[k]>=o){let q=Math.min(8,Math.floor(conta[k]/o));conta[k]=q>7?0:conta[k]%o;
-  while(q--){const i=b.i!=null&&!b.fatto&&b.i<N&&pronta(k,b.i,n)?b.i:cerca(n);if(i<0){b.i=null;return}const c=S.plots[i]?.c;k=='racc'?raccogli(i):semina(i);compiuto(k,i,c)}}
- else if(o-conta[k]<1.4&&(b.i==null||b.fatto)&&!(b.lav&&Date.now()<b.lav)){const i=cerca(n+(o-conta[k])*1000);if(i>=0)mira(k,i)}}
+  while(q--){const i=b.i!=null&&!b.fatto&&b.i<N&&pronta(k,b.i,n)?b.i:cerca(n);if(i<0){b.i=null;return}const c=S.plots[i]?.c;k=='racc'?raccogli(i):semina(i);compiuto(k,i,c);b.att=Date.now()}}
+ else if(o-conta[k]<1.4&&!(b.fatto&&b.lav&&Date.now()<b.lav)){const t=n+(o-conta[k])*1000;if(b.i!=null&&!b.fatto&&b.i<N&&pronta(k,b.i,t))return;const i=cerca(t);if(i>=0)mira(k,i);else if(!b.fatto)b.i=null}}
 let di=0; // 1 quando è notte fonda: chi riposa si appisola
 function bestiola(k,g,T){if(!S.up[k])return;const b=bestie[k],dt=Math.min(.1,(T-(b.ora||T))/1000);b.ora=T;let posa='fermo',su=0;
- const riposo=b.i==null||b.fatto&&b.lav&&T>b.lav,m=riposo?bordo(k,b.r):{x:5+b.i%4*34+16,y:Y0+(b.i/4|0)*23+13};
+ const riposo=b.i==null||b.fatto&&b.lav&&T>b.lav,m=riposo?attivo()?scansati(k):bordo(k,b.r):{x:5+b.i%4*34+16,y:Y0+(b.i/4|0)*23+13};
  if(calmo){const c=bordo(k,0);b.x=c.x;b.y=c.y}
  else{const dx=m.x-b.x,dy=m.y-b.y,l=Math.hypot(dx,dy),v=(riposo?30:Math.max(75,l*2.5))*dt;
   if(l>.01){if(l<=v){b.x=m.x;b.y=m.y}else{b.x+=dx/l*v;b.y+=dy/l*v}if(Math.abs(dx)>1)b.sin=dx<0;const q=T%320/320;posa=q<.5?'a':'b';if(k=='semi')su=Math.round(Math.sin(q*Math.PI)*4)}
   else if(b.fatto&&!riposo){if(!b.lav)b.lav=T+600;if(T<b.lav)posa='lavoro'}
    else if(k=='semi'&&T%2600<130)su=1}
- const allegro=gioia(b,T);if(posa=='fermo'){if(allegro)posa=k=='racc'?'lavoro':'fermo';else if(T%3400<150||di==1&&T%9000<6000){posa='chiude'}}su+=allegro;
- if(posa=='chiude'&&di==1&&!calmo&&T-(b.zeta||0)>1100){b.zeta=T;lancia1({x:b.x+6,y:b.y-14,vx:5,vy:-9,d:1.4,onda:1.5,o:segno('zeta')})}
+ const allegro=gioia(b,T),zz=dorme(b,T,!riposo||posa!='fermo'||allegro);if(posa=='fermo'){if(allegro)posa=k=='racc'?'lavoro':'fermo';else if(T%3400<150||zz){posa='chiude'}}su+=allegro;
+ if(posa=='chiude'&&zz&&!calmo&&T-(b.zeta||0)>1100){b.zeta=T;lancia1({x:b.x+6,y:b.y-14,vx:5,vy:-9,d:1.4,onda:1.5,o:segno('zeta')})}
  const o=img(k+posa,()=>animale(k,posa)),x=Math.round(b.x),y=Math.round(b.y)-su,w=o.width>>1;
- if(su){g.fillStyle='#0004';g.fillRect(x-4,y+su-1,8,1)}
- g.save();if(b.sin){g.translate(x*2,0);g.scale(-1,1)}g.drawImage(o,x-w,y-o.height);
+ g.save();g.globalAlpha=velato(b,T);if(su){g.fillStyle='#0004';g.fillRect(x-4,y+su-1,8,1)}
+ if(b.sin){g.translate(x*2,0);g.scale(-1,1)}g.drawImage(o,x-w,y-o.height);
  if(posa=='lavoro'){if(k=='racc'&&b.c!=null){const c=img(`c${b.c}2`,()=>crop(b.c,2));g.drawImage(c,x-(c.width>>1),y-o.height+3-c.height)}
   else if(k=='semi'){g.fillStyle='#ffe08a';const e=(b.lav-T)/600;for(let j=0;j<3;j++)g.fillRect(x+6+j*2,y-1-Math.round(Math.abs(Math.sin((e+j*.2)*5))*4),1,1)}}
  g.restore()}
@@ -225,9 +236,11 @@ function coccola(k,b){const T=Date.now();if(T-(b.gioia||0)<250)return;b.gioia=T;
 // quanto salta un animale appena coccolato
 const gioia=(b,T)=>{const q=(T-(b.gioia||0))/750;return q<1&&!calmo?Math.round(Math.abs(Math.sin(q*Math.PI*2.5))*8*(1-q)):0};
 function toccaScena(x,y,ferma,su){const T=Date.now(),st=zona!='orto',po=zona=='pollaio',tra=(X,Y,w,h)=>Math.abs(x-X)<=w&&Math.abs(y-Y)<=h;
+ // chi sta seminando o raccogliendo non deve mai colpire un aiutante: sopra a una zolla la carezza vale solo se l'aiutante è fermo e il dito non lavora
+ const lavora=dito.z==zona&&T-dito.t<LARGO;
  // su = pulsante sotto al dito (zolla o canna); ferma() blocca quel pulsante solo se in quel momento non serve a niente
- for(const k of po?['maiale','cane']:st?['rana','lontra']:['semi','racc']){const b=(po?bestiePo:st?bestieSt:bestie)[k];if((po?S.po.up:st?S.st.up:S.up)[k]&&b&&tra(b.x,b.y-7,su?8:12,su?10:13)){if(su){const m=(po?bn:st?bc:bz).findIndex(q=>q[0]==su),p=(po?S.po.nidi:st?S.st.canne:S.plots)[m];if(p&&T<p.e||!st&&m>=S.plots.length)ferma()}coccola(k,b);return}}
- if(su)return;
+ for(const k of po?['maiale','cane']:st?['rana','lontra']:['semi','racc']){const b=(po?bestiePo:st?bestieSt:bestie)[k];if((po?S.po.up:st?S.st.up:S.up)[k]&&b&&tra(b.x,b.y-7,su?8:12,su?10:13)){if(su){const m=(po?bn:st?bc:bz).findIndex(q=>q[0]==su),p=(po?S.po.nidi:st?S.st.canne:S.plots)[m];if(!(p&&T<p.e)||lavora||T-(b.att||T)<2500)continue;ferma()}coccola(k,b);return}}
+ if(su){const i=(po?bn:st?bc:bz).findIndex(q=>q[0]==su);if(i>=0){const [X,Y]=po?NIDI[i]:st?POSTI[i]:centro(i);dito={x:X,y:Y,t:T,z:zona}}return}
  const o=po?{x:fattore.x+11,y:175}:st?{x:pescatore.x+11,y:175}:{x:om.x+15,y:om.y+15};
  if(tra(o.x,o.y,10,17)){(po?fattore:st?pescatore:om).salto=T;verso('contadino');const F=st&&!po?FRASI_ST:FRASI;ultimaFrase=(ultimaFrase+1+Math.floor(Math.random()*(F.length-1)))%F.length;fumetto(o.x,o.y-20,F[ultimaFrase]);return}
  const [ax,ay]=st?[41+51,46]:[92,49];
@@ -595,19 +608,19 @@ const CUCCIA={lontra:{x:88,y:152},rana:{x:72,y:187}},bestieSt={},contaSt={};
 function azzeraSt(){for(const k in CUCCIA){bestieSt[k]={...CUCCIA[k],i:null};contaSt[k]=0}if(S.st.up.rana)contaSt.rana=-ogni(S.st.up.rana)/2;salti.length=0}
 const metaSt=(k,i)=>k=='lontra'?{x:POSTI[i][0]+(i%3==2?-12:12),y:POSTI[i][1]+6}:{x:POSTI[i][0]-7,y:POSTI[i][1]+17};
 function turnoSt(k,n,d){const l=S.st.up[k];if(!l)return;const o=ogni(l),b=bestieSt[k],C=S.st.canne;contaSt[k]+=d;
- const ok=(i,t)=>k=='lontra'?!!C[i]&&t>=C[i].e:!C[i],cerca=t=>C.findIndex((p,i)=>ok(i,t));
+ const ok=(i,t)=>k=='lontra'?!!C[i]&&t>=C[i].e:!C[i],cerca=t=>piuVicino(b,C.length,i=>ok(i,t),i=>POSTI[i],'stagno');
  if(contaSt[k]>=o){let q=Math.min(6,Math.floor(contaSt[k]/o));contaSt[k]=q>5?0:contaSt[k]%o;
-  while(q--){const i=b.i!=null&&!b.fatto&&b.i<C.length&&ok(b.i,n)?b.i:cerca(n);if(i<0){b.i=null;return}k=='lontra'?tira(i,false):lancia(i);b.i=i;b.fatto=true;b.lav=Date.now()+650}}
+  while(q--){const i=b.i!=null&&!b.fatto&&b.i<C.length&&ok(b.i,n)?b.i:cerca(n);if(i<0){b.i=null;return}k=='lontra'?tira(i,false):lancia(i);b.att=Date.now();b.i=i;b.fatto=true;b.lav=Date.now()+650}}
  else if(o-contaSt[k]<1.4&&(b.i==null||b.fatto)&&!(b.lav>Date.now())){const i=cerca(n+(o-contaSt[k])*1000);if(i>=0){b.i=i;b.fatto=false}}}
 function bestiolaSt(k,g,T){if(!S.st.up[k])return;const b=bestieSt[k],dt=Math.min(.1,(T-(b.ora||T))/1000);b.ora=T;let posa='fermo',su=0;
  const libero=b.i==null||b.fatto&&T>b.lav,m=libero?CUCCIA[k]:metaSt(k,b.i),dx=m.x-b.x,dy=m.y-b.y,l=Math.hypot(dx,dy),v=(libero?28:Math.max(70,l*2.5))*dt;
  if(calmo){b.x=CUCCIA[k].x;b.y=CUCCIA[k].y}
  else if(l>.01){if(l<=v){b.x=m.x;b.y=m.y}else{b.x+=dx/l*v;b.y+=dy/l*v}if(Math.abs(dx)>1)b.sin=dx<0;const q=T%360/360;posa=q<.5?'a':'b';if(k=='rana'){posa='b';su=Math.round(Math.sin(q*Math.PI)*7)}}
  else if(b.fatto&&!libero)posa='lavoro';
- const allegro=gioia(b,T);if(posa=='fermo'){if(allegro)posa='lavoro';else if(k=='rana'&&T%5200<420)posa='lavoro';else if(T%3700<150||di==1&&T%9000<6000)posa='chiude'}su+=allegro;
- if(posa=='chiude'&&di==1&&!calmo&&T-(b.zeta||0)>1100){b.zeta=T;lancia1({x:b.x+6,y:b.y-13,vx:5,vy:-9,d:1.4,onda:1.5,o:segno('zeta')})}
+ const allegro=gioia(b,T),zz=dorme(b,T,!libero||posa!='fermo'||allegro);if(posa=='fermo'){if(allegro)posa='lavoro';else if(!zz&&k=='rana'&&T%5200<420)posa='lavoro';else if(T%3700<150||zz)posa='chiude'}su+=allegro;
+ if(posa=='chiude'&&zz&&!calmo&&T-(b.zeta||0)>1100){b.zeta=T;lancia1({x:b.x+6,y:b.y-13,vx:5,vy:-9,d:1.4,onda:1.5,o:segno('zeta')})}
  const o=img('st'+k+posa,()=>animaleSt(k,posa)),x=Math.round(b.x),y=Math.round(b.y)-su+(k=='lontra'&&!calmo&&Math.floor(T/500)%2?1:0);
- g.save();if(b.sin){g.translate(x*2,0);g.scale(-1,1)}g.drawImage(o,x-(o.width>>1),y-o.height);g.restore();
+ g.save();g.globalAlpha=velato(b,T);if(b.sin){g.translate(x*2,0);g.scale(-1,1)}g.drawImage(o,x-(o.width>>1),y-o.height);g.restore();
  if(k=='lontra'){g.fillStyle='#bfe4f4';g.fillRect(x-8,y-1,16,1);g.fillRect(x-5,y+1,4,1);g.fillRect(x+3,y+1,3,1)}}
 
 function riga2(g,x0,y0,x1,y1,c,giu=0){const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));g.fillStyle=c;for(let i=0;i<=n;i++){const q=i/n;g.fillRect(Math.round(x0+(x1-x0)*q),Math.round(y0+(y1-y0)*q+Math.sin(q*Math.PI)*giu),1,1)}}
@@ -708,18 +721,18 @@ function passoPo(n,d){const po=S.po;for(let i=0;i<po.nidi.length;i++)if(!po.nidi
  if(po.cibo<=0)for(const p of po.nidi){p.s+=d*500;p.e+=d*500}po.cibo=Math.max(0,po.cibo-d);turnoPo('cane',n,d);turnoPo('maiale',n,d)}
 function turnoPo(k,n,d){const l=S.po.up[k];if(!l)return;const o=ogni(l),b=bestiePo[k],N=S.po.nidi;contaPo[k]+=d;
  if(k=='maiale'){if(contaPo[k]>=o){const q=Math.min(6,Math.floor(contaPo[k]/o));contaPo[k]%=o;if(S.po.cibo<ciboMax(S)-VERSATA){versaMangime(VERSATA*q);b.lav=Date.now()+600}}return}
- const cerca=t=>N.findIndex(p=>p&&t>=p.e);
+ const cerca=t=>piuVicino(b,N.length,i=>N[i]&&t>=N[i].e,i=>NIDI[i],'pollaio');
  if(contaPo[k]>=o){let q=Math.min(6,Math.floor(contaPo[k]/o));contaPo[k]=q>5?0:contaPo[k]%o;
-  while(q--){const i=b.i!=null&&!b.fatto&&N[b.i]&&n>=N[b.i].e?b.i:cerca(n);if(i<0){b.i=null;return}raccogliUova(i);b.i=i;b.fatto=true;b.lav=Date.now()+650}}
+  while(q--){const i=b.i!=null&&!b.fatto&&N[b.i]&&n>=N[b.i].e?b.i:cerca(n);if(i<0){b.i=null;return}raccogliUova(i);b.att=Date.now();b.i=i;b.fatto=true;b.lav=Date.now()+650}}
  else if(o-contaPo[k]<1.4&&(b.i==null||b.fatto)&&!(b.lav>Date.now())){const i=cerca(n+(o-contaPo[k])*1000);if(i>=0){b.i=i;b.fatto=false}}}
 function bestiolaPo(k,g,T){if(!S.po.up[k])return;const b=bestiePo[k],dt=Math.min(.1,(T-(b.ora||T))/1000);b.ora=T;let posa='fermo',su=0;
  const libero=k=='maiale'||b.i==null||!NIDI[b.i]||b.fatto&&T>b.lav,m=libero?TANA[k]:{x:NIDI[b.i][0]+(b.i%3==2?-19:19),y:NIDI[b.i][1]+9},dx=m.x-b.x,dy=m.y-b.y,l=Math.hypot(dx,dy),v=(libero?38:Math.max(75,l*2.5))*dt;
  if(calmo){b.x=TANA[k].x;b.y=TANA[k].y}
  else if(l>.01){if(l<=v){b.x=m.x;b.y=m.y}else{b.x+=dx/l*v;b.y+=dy/l*v}if(Math.abs(dx)>1)b.sin=dx<0;posa=T%300<150?'a':'b'}
  else if(b.lav>T)posa='lavoro';
- const allegro=gioia(b,T);if(posa=='fermo'){if(allegro)posa='lavoro';else if(T%3900<150||di==1&&T%9000<6000)posa='chiude'}su+=allegro;
- if(posa=='chiude'&&di==1&&!calmo&&T-(b.zeta||0)>1100){b.zeta=T;lancia1({x:b.x+6,y:b.y-14,vx:5,vy:-9,d:1.4,onda:1.5,o:segno('zeta')})}
- const o=img('po'+k+posa,()=>animalePo(k,posa)),x=Math.round(b.x),y=Math.round(b.y)-su;g.save();if(b.sin&&(posa=='a'||posa=='b')){g.translate(x*2,0);g.scale(-1,1)}g.drawImage(o,x-(o.width>>1),y-o.height);g.restore()}
+ const allegro=gioia(b,T),zz=dorme(b,T,!libero||posa!='fermo'||allegro);if(posa=='fermo'){if(allegro)posa='lavoro';else if(T%3900<150||zz)posa='chiude'}su+=allegro;
+ if(posa=='chiude'&&zz&&!calmo&&T-(b.zeta||0)>1100){b.zeta=T;lancia1({x:b.x+6,y:b.y-14,vx:5,vy:-9,d:1.4,onda:1.5,o:segno('zeta')})}
+ const o=img('po'+k+posa,()=>animalePo(k,posa)),x=Math.round(b.x),y=Math.round(b.y)-su;g.save();g.globalAlpha=velato(b,T);if(b.sin&&(posa=='a'||posa=='b')){g.translate(x*2,0);g.scale(-1,1)}g.drawImage(o,x-(o.width>>1),y-o.height);g.restore()}
 function disegnaPollaio(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Math.ceil(scala()*(devicePixelRatio||1))),po=S.po,n=po.nidi.length;
  if(cv.width!=144*k||cv.height!=H*k){cv.width=144*k;cv.height=H*k}
  const g=cv.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,144,H);const L=luce(f);g.imageSmoothingEnabled=false;
@@ -993,5 +1006,5 @@ function avvia(h){try{const d=JSON.parse(localStorage.getItem(KEY));if(valido(d)
  if(valido(h?.S)&&h.S.t>=S.t)carica(h.S);const t0=S.t;pronto=true;riprendi();setInterval(passo,100);setInterval(()=>salva(),5000);giro();if(window.claude?.use)cloud(t0)}
 window.claude?.hot?.snapshot(()=>({S:prova?JSON.parse(prova):{...S,t:document.hidden?ultimo:Date.now()}}));
 window.claude?.hot?.ready?window.claude.hot.ready(avvia):avvia(window.claude?.hot?.data);
-window.__gioco={tappa,get spinta(){return spinta},set fermoS(v){fermoS=v},creaCodice,leggiCodice,set ospite(v){ospite=v;promemoria=.5},get ospite(){return ospite},mus,suonaBattuta,nuovaParte,preparaMusica,LIVELLO_MUSICA,bestiePo,fattore,get prova(){return prova},appare,get ev(){return ev},fx,acquaIn,pescatore,get astro(){return astro},get nubi(){return nubi},get farfalle(){return farfalle},bestieSt,VERSI,toccaScena,get volo(){return volo},get nov(){return nov},cambia,get zona(){return zona},get lav(){return lav},disegna,chiamaSera:dt=>chiamaSera(Date.now()-dt),om,bestie,chiama:(i,dt=0)=>{chiama(Date.now()-dt,i)},get volo(){return volo},get S(){return S},carica(d){carica(d);riprendi()}}; // per le prove
+window.__gioco={get dito(){return dito},tappa,get spinta(){return spinta},set fermoS(v){fermoS=v},creaCodice,leggiCodice,set ospite(v){ospite=v;promemoria=.5},get ospite(){return ospite},mus,suonaBattuta,nuovaParte,preparaMusica,LIVELLO_MUSICA,bestiePo,fattore,get prova(){return prova},appare,get ev(){return ev},fx,acquaIn,pescatore,get astro(){return astro},get nubi(){return nubi},get farfalle(){return farfalle},bestieSt,VERSI,toccaScena,get volo(){return volo},get nov(){return nov},cambia,get zona(){return zona},get lav(){return lav},disegna,chiamaSera:dt=>chiamaSera(Date.now()-dt),om,bestie,chiama:(i,dt=0)=>{chiama(Date.now()-dt,i)},get volo(){return volo},get S(){return S},carica(d){carica(d);riprendi()}}; // per le prove
 }
