@@ -160,3 +160,4 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 #fcorpo .esito{min-height:22px;color:#a32414;font-weight:800}
 @media(max-height:680px){#inizio{padding:12px}#finizio{gap:8px}#ritratto{width:84px}#finizio .neutro{margin-top:0}}
 #fguida.esci{padding-right:100px}
+.speciale{background:#eef6ff;border-color:#8fb8dc}

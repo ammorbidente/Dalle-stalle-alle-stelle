@@ -310,3 +310,23 @@ const ALBUM=new Px(15,14).map(['rrrrrr.RRRRRR','rwwwwwrwwwwwR','rwggwwrwbbwwR','
 
 // ---------- guida iniziale: la freccia che indica dove toccare
 const FRECCIA=new Px(15,17).map(['....yyyyo....','....yYyyo....','....yYyyo....','....yYyyo....','....yYyyo....','....yYyyo....','yyyyyYyyoyyyo','.yYyyyyyyyyo.','..yYyyyyyyo..','...yYyyyyo...','....yYyyo....','.....yyo.....','......o......'],{y:'#ffd23f',Y:'#fff3b8',o:'#e0922a'},1,1).outline();
+// ---------- animali speciali: uno per zona, si sbloccano con i diamanti
+Object.assign(PELO,{
+ riccio:{b:'#b39a86',B:'#7b6354',h:'#e2d0bd',f:'#f4dcb4',F:'#dcbb8c',n:'#2a1510',e:'#1d1210',g:'#ffffff',q:'#ee9f82',v:'#5a8fd0',V:'#3a66a0',w:'#a9dcf2'},
+ tarta:{c:'#4f9a5a',C:'#2f6e42',h:'#8acb7a',y:'#e8d08a',Y:'#c4a75c',g:'#b6d56a',G:'#86a844',e:'#1d1210',w:'#ffffff',q:'#f0a088',o:'#fff6ff',O:'#cfc4e8'},
+ gatto:{m:'#f0a24a',M:'#cf7a2a',h:'#ffc278',l:'#fff3dc',L:'#ecd2ac',n:'#e8788a',e:'#1d1210',g:'#c8f08a',q:'#ffb0a0',r:'#4a8fe0',R:'#2c62ad'}});
+const ANIMALI_G={
+ riccio:{fermo:['....B..B..B....','..B.bBbbBbb.B..','.BbbhbbhbbhbbB.','..bbbbbbbbbbb..','BbhbfffffffbhbB','.bbfffffffffbb.','Bbbfgefffgefbbb','.bbfeefffeefbb.','BbhqffnnnffqhbB','.bbffffnffffbb.','..bbfffffffbb..','...bfFFFFFfb...','....ff...ff....'],
+  a:['...B..B..B......','.B.bBbbBbbB.....','.BbhbbhbbhbbB...','BbbbbbbbbbbbfB..','.bhbbhbbhbbffff.','Bbbbbbbbbbffgeff','.bbhbbhbbffffeffn','..bbbbbbFfffqff.','...FFFFFFFFff...','...ff.....ff....'],
+  b:['...B..B..B......','.B.bBbbBbbB.....','.BbhbbhbbhbbB...','BbbbbbbbbbbbfB..','.bhbbhbbhbbffff.','Bbbbbbbbbbffgeff','.bbhbbhbbffffeffn','..bbbbbbFfffqff.','...FFFFFFFFff...','.....ff.ff......'],
+  lavoro:['...B..B..B............','.B.bBbbBbbB...........','.BbhbbhbbhbbB.........','BbbbbbbbbbbbfB...vv...','.bhbbhbbhbbffff.v..v.w','Bbbbbbbbbbffgeffvvvvvw','.bbhbbhbbffffeffnvvV..','..bbbbbbFfffqffffvvV..','...FFFFFFFFff...VVV...','...ff.....ff..........']},
+ tarta:{fermo:['.....cccccc.......','...cchhcchhcc.....','..chccChhCcchc.ggg','.cchcChccCccccgwegg','.ccCCccccCCcccggegg','CcccccCCccccccgggqg','.yyyyyyyyyyyyyGgg..','..YgGYYYYYgGYYGG...','...gg.....gg......'],
+  b:['.....cccccc.......','...cchhcchhcc.....','..chccChhCcchc.ggg','.cchcChccCccccgwegg','.ccCCccccCCcccggegg','CcccccCCccccccgggqg','.yyyyyyyyyyyyyGgg..','..YYgGYYYgGYYYGG...','..gg.......gg.....'],
+  lavoro:['................oo.','...............owoO','.....cccccc....oooO','...cchhcchhcc...OO.','..chccChhCcchc.ggg.','.cchcChccCccccgwegg','.ccCCccccCCcccggegg','CcccccCCccccccgggqg','.yyyyyyyyyyyyyGgg..','..YgGYYYYYgGYYGG...','...gg.....gg.......']},
+ gatto:{fermo:mez(['M.....','mM....','mqm...','mmmmMm','mhmmmM','.mgemm','.meemm','.qlllL','..mlln','..rrRr','..mlll','.mmlll','.mMlll','.mmlLl','.DD.D.'.replace(/D/g,'l')]),
+  a:['..........M..M.','M.........mm.mM','mM........mmmmm','.m........mgemg','.mm......Mmeeme','..mhhMhhMhmlnl.','..mmmMmmMmrrr..','..mmmmmmmmll...','..mM.mM..mM.mM.','..l..l...l..l..'],
+  b:['..........M..M.','.M........mm.mM','.mM.......mmmmm','..m.......mgemg','..mm.....Mmeeme','..mhhMhhMhmlnl.','..mmmMmmMmrrr..','..mmmmmmmmll...','...mMmM.mMmM...','....ll...ll....'],
+  lavoro:mez(['M.....','mM....','mqm...','mmmmMm','mhmmmM','.mmmmm','.meemm','.qlllL','l.mlln','ml.rRr','mmmlll','.mmlll','.mMlll','.mmlLl','.ll.l.'])}};
+ANIMALI_G.tarta.a=ANIMALI_G.tarta.fermo;
+function animaleG(k,posa){const ch=posa=='chiude',P=PELO[k],r=ANIMALI_G[k][ch?'fermo':posa],pelle={riccio:['f','F'],tarta:['g','G'],gatto:['m','M']}[k],o=new Px(Math.max(...r.map(x=>x.length))+2,r.length+2);
+ o.map(ch?r.map(x=>(k=='gatto'?x.replace(/g/g,'m'):x.replace(/[gw](?=e)/g,pelle[0])).replace(/e/g,pelle[1])):r,P,1,1);return o.outline('#2b1c14')}
