@@ -309,7 +309,7 @@ const nuovaFiera=()=>({visto:false,w:0,u:0,t:'',r:0,p:0,b:5,vi:0,pre:null,coppe:
 const sabato=t=>{const d=new Date(t),g=d.getDay(),k=g==0?-1:6-g,Y=d.getFullYear(),M=d.getMonth(),G=d.getDate()+k;return{w:Math.round((Date.UTC(Y,M,G)/864e5-2)/7),da:+new Date(Y,M,G),a:+new Date(Y,M,G+2)}};
 const garaDi=(s,w)=>{const t=Object.keys(GARE)[w%5];return t=='pesca'&&!haStagno(s)?'mani':t=='uova'&&!haPollaio(s)?'tutto':t};
 // punti al secondo di chi gioca con calma: gli avversari si regolano su questo. Il minimo evita gare regalate a chi ha appena cambiato podere
-const ritmoF=(s,t)=>t=='mani'?.45:GARE[t].z.reduce((q,z)=>{let m=0;for(let c=0;c<ZONE[z].unl(s);c++)m=Math.max(m,ritmoR(s,z,c)*PUNTI_F[z][c]);return q+Math.max(m*(z=='o'?1+.04*s.up.zappa:1),z=='o'?s.runs?3:1.5:t=='tutto'&&!m?0:.8)},0);
+const ritmoF=(s,t)=>t=='mani'?.8:GARE[t].z.reduce((q,z)=>{let m=0;for(let c=0;c<ZONE[z].unl(s);c++)m=Math.max(m,ritmoR(s,z,c)*PUNTI_F[z][c]);return q+Math.max(m*(z=='o'?1+.04*s.up.zappa:1),z=='o'?s.runs?3:1.5:t=='tutto'&&!m?0:.8)},0);
 const semeF=(w,j)=>{const x=Math.sin(w*12.9898+j*78.233)*43758.5453;return x-Math.floor(x)},MINUTI_F=[9,20,34,50]; // minuti di gioco che servono per superare ognuno dei quattro
 // i quattro abitanti in gara, con i punti a una certa parte della fiera (da 0 a 1). Partono con un piccolo vantaggio, così c'è subito qualcuno da rincorrere
 function avversari(w,r,parte){const v=[0,1,2,3,4].filter(i=>i!=w%5).sort((a,b)=>semeF(w,a)-semeF(w,b));return v.map((v,j)=>({v,p:Math.round(r*60*MINUTI_F[j]*(.93+.14*semeF(w,j+9))*Math.min(1,.25+.75*parte*(.95+.2*semeF(w,j+20))))}))}
