@@ -35,10 +35,10 @@ footer{background:var(--legno);padding:8px 10px calc(10px + env(safe-area-inset-
 #azioni .nuovo::after{content:"";position:absolute;right:5px;top:5px;width:11px;height:11px;background:#e8392c}
 dialog{border:6px solid var(--legno);background:var(--carta);color:var(--ink);padding:0;width:min(468px,calc(100% - 12px));max-width:none}
 dialog::backdrop{background:#1d110acc}
-#foglio{margin:auto auto 6px;max-height:88%;overflow:hidden}#foglio[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#foglio{margin:auto auto 6px;max-height:88%;overflow:hidden}#foglio[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr)}
 .testa{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 14px;background:var(--legno);color:var(--carta)}
 .testa h2{font-size:32px}.testa button{min-height:44px;padding:0 14px;background:var(--rosso);color:#fff}
-#fcorpo{overflow-y:auto;padding:12px 14px 20px;overscroll-behavior:contain}
+#foglio .testa{grid-row:1}#fguida{grid-row:2;margin:0;padding:9px 14px;background:var(--oro);color:var(--ink);font-weight:800;font-size:16px;line-height:1.25}#fcorpo{grid-row:3;overflow-y:auto;padding:12px 14px 20px;overscroll-behavior:contain}
 #fcorpo h3{font-size:27px;margin:16px 0 4px}#fcorpo h3:first-child{margin-top:0}
 #fcorpo p{margin:4px 0}
 .riga{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr) 80px;gap:8px;align-items:center;padding:5px 6px;background:#fffdf3;border:2px solid #d9bd85;border-bottom-width:4px}
@@ -159,3 +159,4 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 .codice{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:8px;border:3px solid var(--scuro);background:#fff;color:var(--ink);font:600 16px/1.3 ui-monospace,monospace;word-break:break-all;resize:none}
 #fcorpo .esito{min-height:22px;color:#a32414;font-weight:800}
 @media(max-height:680px){#inizio{padding:12px}#finizio{gap:8px}#ritratto{width:84px}#finizio .neutro{margin-top:0}}
+#fguida.esci{padding-right:100px}
