@@ -23,8 +23,8 @@ const RIPARAZIONI=[
 // a ogni nuovo podere la casa costa di più: semi d'oro, stelle e diamanti si accumulano e così ogni partita resta sulle 3 ore.
 // Dal quarto podere rincarano di più le prime riparazioni: le ultime non restano una lunga attesa.
 // eco: versione dei prezzi. Un podere cominciato prima (eco 0) tiene i suoi fino al prestigio
-const RINCARO={2:[1.4,1.1],3:[2.4,.92]};
-const rincaro=(runs,h,eco=3)=>{const x=Math.max(0,runs-2),[k,p]=RINCARO[eco];return(1+runs)**3*(1+k*x)**p*(1+x)**(1.3*(11-h)/11)},tondo=v=>{const k=10**Math.max(0,Math.floor(Math.log10(v))-2);return Math.round(v/k)*k}; // tre cifre
+const RINCARO={2:[1.4,1.1],3:[2.4,.92],4:[2.4,.9,1.25]}; // 4: con meteo e stagioni, che fanno guadagnare circa un decimo in più
+const rincaro=(runs,h,eco=4)=>{const x=Math.max(0,runs-2),[k,p,m=1]=RINCARO[eco];return(runs?m:1)*(1+runs)**3*(1+k*x)**p*(1+x)**(1.3*(11-h)/11)},tondo=v=>{const k=10**Math.max(0,Math.floor(Math.log10(v))-2);return Math.round(v/k)*k}; // tre cifre
 const costoCasa=s=>(s.eco?tondo(RIPARAZIONI[s.house][2]*rincaro(s.runs,s.house,s.eco)):RIPARAZIONI[s.house][2]*(1+s.runs)**3*(1+.45*Math.max(0,s.runs-3)));
 // le zone si aiutano: allargare lo stagno fa valere di più gli ortaggi, allargare il pollaio ortaggi e pesci. Così nessuna zona diventa inutile
 const FAMA={canna:.3,nido:.8,nidoPesci:.25};
@@ -74,7 +74,7 @@ const rarita=(c,x=Math.random(),l=0)=>{for(let i=4;i;i--){const p=RARI[i].p*FORT
 const vuotoR=()=>[0,1,2,3,4,5].map(()=>[0,0,0,0]); // quanti trovati di ogni rarità, per ogni prodotto
 const trovatiR=(s,z)=>(z?[z]:['o','s','p']).reduce((t,k)=>t+s.alb.r[k].flat().filter(v=>v).length,0);
 const nuovoAlbum=()=>({visto:false,nu:[],o:[0,0,0,0,0,0],s:[0,0,0,0,0,0],p:[0,0,0,0,0,0],mon:0,zolle:1,canne:0,nidi:0,gig:0,volo:0,oro:0,cocc:0,sorp:0,r:{o:vuotoR(),s:vuotoR(),p:vuotoR()}});
-const nuovo=(name='')=>({v:1,eco:3,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0},gold:0,runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),mer:{visto:false,fatte:0,r:[]},mom:null,alb:nuovoAlbum(),cuc:nuovaCucina(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
+const nuovo=(name='')=>({v:1,eco:4,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0},gold:0,runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),mer:{visto:false,fatte:0,r:[]},mom:null,alb:nuovoAlbum(),cuc:nuovaCucina(),met:nuovoMeteo(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
 // i primi acquisti restano facili; dopo la soglia ogni passo costa un po' di più del precedente
 const salita=(l,da,k)=>k**Math.max(0,l-da);
 const costoZolla=n=>Math.round(5*2**(n-1)*salita(n,6,1.06));
@@ -262,7 +262,7 @@ const RICETTE=[
  {k:'banchetto',n:'Banchetto reale',i:[['o',5,8],['s',5,4],['p',5,3]],e:'tutto',v:.2,f:480}];
 // m: quanto è più forte l'effetto, t: quanto dura di più, secondo l'ingrediente più raro
 const QUALITA=[{m:1,t:1},{m:1,t:1.5},{m:2,t:2},{m:2.5,t:3},{m:3,t:4}],STELLE_R=[1,10,40],MAXDISP=50,DURATA_P=600;
-const EFFETTI={cresce:'Le piante crescono +%',valO:'Gli ortaggi valgono +%',doppio:'Raccolto doppio +%',abbocca:'I pesci abboccano +%',aiuti:'Gli aiutanti lavorano +%',valS:'I pesci valgono +%',giganti:'Pesci giganti +%',zucca:'Le zucche crescono +%',cova:'Le galline covano +%',valP:'Le uova valgono +%',oro:'Uova d\'oro +%',tutto:'Tutto vale +%'};
+const EFFETTI={cresce:'Le piante crescono +%',valO:'Gli ortaggi valgono +%',doppio:'Raccolto doppio +%',abbocca:'I pesci abboccano +%',aiuti:'Gli aiutanti lavorano +%',valS:'I pesci valgono +%',giganti:'Pesci giganti +%',zucca:'Le zucche crescono +%',cova:'Le galline covano +%',valP:'Le uova valgono +%',oro:'Uova d\'oro +%',tutto:'Tutto vale +%',rari:'Prodotti rari +%'};
 const effettoT=(r,q=0)=>EFFETTI[RICETTE[r].e].replace('%',Math.round(RICETTE[r].v*QUALITA[q].m*100)+'%');
 const nuovaCucina=()=>({visto:false,disp:{o:[0,0,0,0,0,0],s:[0,0,0,0,0,0],p:[0,0,0,0,0,0]},rar:{o:[0,0,0,0,0,0],s:[0,0,0,0,0,0],p:[0,0,0,0,0,0]},fuochi:[null,null],tav:null,rari:0,cnt:RICETTE.map(()=>0),note:[]});
 const stelleR=(s,r)=>STELLE_R.filter(n=>s.cuc.cnt[r]>=n).length;
@@ -271,11 +271,35 @@ const scopertaR=(s,r)=>RICETTE[r].i.every(([z,c])=>s.alb[z][c]>0),bastaR=(s,r)=>
 // una porzione rara trova posto solo se la dispensa non è già piena
 const riponi=(s,z,c,n,r=0)=>{const d=s.cuc.disp[z];if(d[c]>=MAXDISP)return;d[c]=Math.min(MAXDISP,d[c]+n);s.cuc.rar[z][c]=Math.max(s.cuc.rar[z][c],r)};
 const cucinaR=(s,r,i,ora)=>{let q=0;for(const [z,c,n] of RICETTE[r].i){s.cuc.disp[z][c]-=n;q=Math.max(q,s.cuc.rar[z][c]);s.cuc.rar[z][c]=0}s.cuc.fuochi[i]={r,q,s:ora,e:ora+RICETTE[r].f*1000}};
-const effetto=(s,e)=>{const t=s.cuc.tav;return t&&t.f>s.gioco&&RICETTE[t.r].e==e?RICETTE[t.r].v*QUALITA[t.q].m:0};
-const valeP=(s,z)=>1+effetto(s,'val'+z.toUpperCase())+effetto(s,'tutto'); // quanto valgono di più i prodotti di una zona
+const effetto=(s,e)=>{const t=s.cuc.tav,m=effettoM(s);return(t&&t.f>s.gioco&&RICETTE[t.r].e==e?RICETTE[t.r].v*QUALITA[t.q].m:0)+(m&&m[0]==e?m[1]:0)}; // piatto in tavola e tempo che fa si sommano
+const valeP=(s,z,c)=>1+effetto(s,'val'+z.toUpperCase())+effetto(s,'tutto')+(c!=null&&diStagione(s,z,c)?PIU_STAGIONE:0); // quanto valgono di più i prodotti di una zona
+// ---------- meteo e stagioni: solo aiuti, mai danni, e solo mentre si gioca. Continuano dopo il prestigio
+// ogni prodotto ha la sua stagione, in cui vale di più. t: quanto è frequente ogni tempo
+const GIORNI_S=3,PIU_STAGIONE=.25,STAGIONI=[
+ {k:'primavera',n:'Primavera',arriva:'È arrivata la primavera!',p:[['o',0],['o',3],['s',0],['s',2],['p',1]],t:{sole:35,pioggia:40,vento:12,nebbia:5,temporale:8}},
+ {k:'estate',n:'Estate',arriva:'È arrivata l\'estate!',p:[['o',1],['o',4],['s',1],['s',4],['p',0]],t:{sole:55,pioggia:15,vento:10,temporale:20}},
+ {k:'autunno',n:'Autunno',arriva:'È arrivato l\'autunno!',p:[['o',5],['s',3],['p',3],['p',4]],t:{sole:20,pioggia:30,vento:25,nebbia:25}},
+ {k:'inverno',n:'Inverno',arriva:'È arrivato l\'inverno!',p:[['o',2],['s',5],['p',2],['p',5]],t:{sole:25,neve:50,vento:10,nebbia:15}}];
+// e: effetto e quanto; se: quando serve a qualcosa; o: l'effetto finché non serve
+const METEO={sole:{n:'Sole',e:['cova',.15],se:s=>haPollaio(s),o:['cresce',.1]},pioggia:{n:'Pioggia',e:['cresce',.15]},vento:{n:'Vento',e:['aiuti',.15],se:s=>s.up.racc+s.up.semi>0,o:['cresce',.1]},nebbia:{n:'Nebbia',e:['rari',.5]},
+ temporale:{n:'Temporale',e:['abbocca',.2],se:s=>haStagno(s),o:['cresce',.15]},neve:{n:'Neve',e:['valS',.15],se:s=>haStagno(s),o:['valO',.1]},arcobaleno:{n:'Arcobaleno',e:['tutto',.2]}};
+const TEMPO_M=[240,360],CASA_METEO=5,haMeteo=s=>s.house>=CASA_METEO||s.runs>0;
+const nuovoMeteo=()=>({visto:false,g0:0,q:[]}); // g0: giorno della prima primavera; q: il tempo di adesso e le previsioni, ognuno con la sua fine
+const giornoDi=t=>Math.floor(t/GIORNATA+1/3),inizioGiorno=g=>(g-1/3)*GIORNATA; // la partita comincia alle 8 del mattino, il giorno cambia a mezzanotte
+const stagione=(s,t=s.gioco)=>s.met.visto?Math.floor(Math.max(0,giornoDi(t)-s.met.g0)/GIORNI_S)%4:1,fineStagione=(s,t=s.gioco)=>inizioGiorno(s.met.g0+(Math.floor(Math.max(0,giornoDi(t)-s.met.g0)/GIORNI_S)+1)*GIORNI_S);
+const diStagione=(s,z,c)=>s.met.visto&&STAGIONI[stagione(s)].p.some(p=>p[0]==z&&p[1]==c);
+const tempoOra=s=>s.met.visto&&s.met.q[0]?.m||'sole',effettoDi=(s,m)=>METEO[m].se&&!METEO[m].se(s)?METEO[m].o:METEO[m].e,effettoM=s=>s.met.visto&&s.met.q[0]?effettoDi(s,s.met.q[0].m):null;
+const effettoMT=(s,m)=>{const [e,v]=effettoDi(s,m);return EFFETTI[e].replace('%',Math.round(v*100)+'%')};
+// allunga le previsioni fino a quattro voci; mai due volte di fila lo stesso tempo. L'arcobaleno segue la pioggia, solo di giorno
+function previsioni(s,rnd=Math.random){const q=s.met.q;while(q.length&&q[0].f<=s.gioco)q.shift();
+ while(q.length<4){const da=q.length?q[q.length-1].f:s.gioco,p=q.length?q[q.length-1].m:s.met.u,fs=fineStagione(s,da),corta=fs-da<120,T=STAGIONI[stagione(s,corta?fs+1:da)].t,ora=(da/GIORNATA+1/12)%1;let m,d=TEMPO_M[0]+rnd()*(TEMPO_M[1]-TEMPO_M[0]);
+  if((p=='pioggia'||p=='temporale')&&ora>.04&&ora<.42&&rnd()<.35){m='arcobaleno';d=150}
+  else{const k=Object.keys(T).filter(x=>x!=p);let x=rnd()*k.reduce((a,b)=>a+T[b],0);m=k.find(b=>(x-=T[b])<0)||k[0]}
+  let f=da+d;if(!corta&&f>fs)f=fs;q.push({m,f:Math.round(f)})}
+ s.met.u=q[0].m}
 // ---------- premio giornaliero: sette regali di fila, poi si ricomincia. Saltare un giorno non fa perdere niente. Niente diamanti
 // min: minuti di guadagno in monete; x2: secondi di guadagno doppio
 const DONI=[{min:5},{x2:300},{min:10},{x2:600},{min:20},{x2:900},{min:45,x2:900}];
 const haDono=s=>s.house>1||s.runs>0||s.don.n>0;
 const moneteDono=(s,i)=>{const v=resaR(s)*60*(DONI[i].min||0),k=10**Math.max(0,Math.floor(Math.log10(v||1))-1);return v?Math.max(10,Math.round(v/k)*k):0}; // due cifre tonde
-if(typeof module!='undefined')module.exports={RICETTE,QUALITA,effetto,valeP,riponi,cucinaR,nuovaCucina,FAMA,fama,famaS,RARI,FORTUNA_R,rarita,trovatiR,DONI,haDono,moneteDono,moltiplicaM,resaM,haAlbum,totO,totA,STELLE_MAX,OBIETTIVI,sogliaA,scegliMomento,moltM,haMomento,haRichieste,postiR,resaR,premioR,nuovaRichiesta,ATTESA_R,GALLINE,COSTI_NIDI,MIGLIORIE_PO,costoLivU,costoMigU,prezzoU,durataU,mediaOro,ritmoOffU,haPollaio,costoCasa,rincaro,CASA_STAGNO,PESCI,COSTI_CANNE,MIGLIORIE_ST,costoLivP,costoMigP,prezzoP,durataP,mediaTaglia,ritmoOffP,COLTURE,RIPARAZIONI,MIGLIORIE,MAXZOLLE,nuovo,costoZolla,costoLiv,costoMig,prezzo,durata,ogni,semiOro,ritmoOff,oreOff,oreS,quotaS,PERM,conBonus,oraT,quotaT};
+if(typeof module!='undefined')module.exports={STAGIONI,METEO,GIORNI_S,PIU_STAGIONE,haMeteo,nuovoMeteo,stagione,fineStagione,diStagione,tempoOra,effettoDi,previsioni,RICETTE,QUALITA,effetto,valeP,riponi,cucinaR,nuovaCucina,FAMA,fama,famaS,RARI,FORTUNA_R,rarita,trovatiR,DONI,haDono,moneteDono,moltiplicaM,resaM,haAlbum,totO,totA,STELLE_MAX,OBIETTIVI,sogliaA,scegliMomento,moltM,haMomento,haRichieste,postiR,resaR,premioR,nuovaRichiesta,ATTESA_R,GALLINE,COSTI_NIDI,MIGLIORIE_PO,costoLivU,costoMigU,prezzoU,durataU,mediaOro,ritmoOffU,haPollaio,costoCasa,rincaro,CASA_STAGNO,PESCI,COSTI_CANNE,MIGLIORIE_ST,costoLivP,costoMigP,prezzoP,durataP,mediaTaglia,ritmoOffP,COLTURE,RIPARAZIONI,MIGLIORIE,MAXZOLLE,nuovo,costoZolla,costoLiv,costoMig,prezzo,durata,ogni,semiOro,ritmoOff,oreOff,oreS,quotaS,PERM,conBonus,oraT,quotaT};
