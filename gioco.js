@@ -321,11 +321,18 @@ function zolle(){$('bcasa2').hidden=$('zolle').hidden=$('semi').hidden=zona!='or
 
 // ---------- barra in basso
 const icona=(px,h)=>{const o=px.img(),c=el('canvas');c.width=o.width;c.height=o.height;c.getContext('2d').drawImage(o,0,0);c.setAttribute('aria-hidden','true');return c};
-let bs=[];COLTURE.forEach((c,i)=>{const b=el('button');b.id='s'+i;const t=el('span');b.append(icona(crop(i,2)),t);b.onclick=()=>{if(i<S.unl){S.sel=i;suono(440)}else if(i==S.unl&&paga(c.sblocco)){S.unl++;S.sel=i;suono(392,523,659,784);salva();festeggia(i)}else{suono(160);messaggio(i==S.unl?`${c.n}: si sblocca con ${num(c.sblocco)} monete.`:'Prima sblocca la semente precedente.')}aggiorna()};$('semi').append(b);bs.push([b,t])});
+// carta di un prodotto: figura, prezzo, tempo. Uguale per ortaggi, pesci e galline
+function vesti(b,t){const f=el('div','fig'),v=el('span','val');f.append(b.querySelector('canvas'),el('i'));v.append(icona(COIN),el('b'));t.className='tmp';b.prepend(f,v)}
+function carte(z,lista,L,unl,sel,tempo,prezzo,verbo,cosa){lista.forEach(([b,t],i)=>{const o=i<unl,pros=i==unl,m=o?moltM(S,z,i):1,k=L[i].sblocco,v=b.children[1].lastChild,r=S.mom?Math.max(0,S.mom.f-S.gioco):0;
+ classe(b,o?m>1?'mom':'':pros?S.coins>=k?'pross ok':'pross':'chiuso');testo(v,o?num(prezzo(i)*m):pros?num(k):'?');testo(t,m>1?`${Math.floor(r/60)}:${String(Math.floor(r%60)).padStart(2,'0')}`:o?tempo(i):pros?S.coins>=k?'Apri':Math.floor(S.coins/k*100)+'%':'');
+ const w=m>1?r/MOMENTO:pros?Math.min(1,S.coins/k):0;b.firstChild.lastChild.style.width=Math.round(w*100)+'%';
+ b.setAttribute('aria-pressed',sel==i);const a=o?`${L[i].n}, ${verbo} in ${tempo(i)}, vale ${num(prezzo(i)*m)} monete`+(m>1?`, prodotto del momento x${num(m)}`:''):pros?`Sblocca ${L[i].n}: ${num(k)} monete`:cosa;if(b.ariaLabel!=a)b.ariaLabel=a;
+ const e=b.querySelector('.momento');if(e){e.hidden=m==1;testo(e,'x'+num(m))}})}
+let bs=[];COLTURE.forEach((c,i)=>{const b=el('button');b.id='s'+i;const t=el('span');b.append(icona(crop(i,2)),t);vesti(b,t);b.onclick=()=>{if(i<S.unl){S.sel=i;suono(440)}else if(i==S.unl&&paga(c.sblocco)){S.unl++;S.sel=i;suono(392,523,659,784);salva();festeggia(i)}else{suono(160);messaggio(i==S.unl?`${c.n}: si sblocca con ${num(c.sblocco)} monete.`:'Prima sblocca la semente precedente.')}aggiorna()};$('semi').append(b);bs.push([b,t])});
 const testo=(e,t)=>{if(e.textContent!=t)e.textContent=t},classe=(e,c)=>{if(e.className!=c)e.className=c};
 function aggiorna(){if(zona=='stagno'&&!haStagno(S)||zona=='pollaio'&&!haPollaio(S))cambia('orto');
  testo($('coins'),num(S.coins));testo($('gemme'),num(S.gemme));$('bgemme').ariaLabel=`Diamanti: ${S.gemme}. Apri`;$('bonus').hidden=!(S.doppio>0);testo($('bonus'),`Guadagno x2: ${Math.floor(S.doppio/60)}:${String(Math.floor(S.doppio%60)).padStart(2,'0')}`);testo($('nome'),S.name);
- bs.forEach(([b,t],i)=>{const o=i<S.unl;classe(b,o?'':S.coins>=COLTURE[i].sblocco&&i==S.unl?'ok':'chiuso');testo(t,o?fascia(i):i==S.unl?num(COLTURE[i].sblocco):'?');b.setAttribute('aria-pressed',S.sel==i);b.setAttribute('aria-label',o?`${COLTURE[i].n}, cresce in ${fascia(i)}`:i==S.unl?`Sblocca ${COLTURE[i].n}`:'Semente bloccata')});
+ carte('o',bs,COLTURE,S.unl,S.sel,fascia,i=>prezzo(S,i),'cresce','Semente bloccata');
  const q=quanti();$('bvendi').disabled=!q;testo($('bvendi'),q?`Vendi +${num(valore())}`:haCarretto(S)?'Vende il carretto':'Vendi');
  const tre=haPollaio(S),altre=['orto','stagno',...(tre?['pollaio']:[])].filter(z=>z!=zona),NOMI={orto:'Orto',stagno:'Stagno',pollaio:'Pollaio'};classe($('vie'),tre?'tre':'');
  [$('bzona'),$('bzona2')].forEach((b,i)=>{const z=altre[i];b.hidden=!haStagno(S)||!z;if(!z)return;b.dataset.z=z;b.toggleAttribute('data-stella',!!S.mom&&{o:'orto',s:'stagno',p:'pollaio'}[S.mom.z]==z);testo(b,tre?NOMI[z]:z=='stagno'?'Vai allo stagno':'Torna all\'orto');b.ariaLabel='Vai a: '+NOMI[z];
@@ -447,7 +454,7 @@ function aiutoGioco(){apri('Aiuto',x=>{const v=(px,t,s)=>{const r=el('div','voce
  if(haStagno(S))v(pesce(0),'Stagno','Lancia la lenza e ritirala quando il pesce abbocca. Si apre dal pulsante in alto a destra.');
  if(haPollaio(S))v(UOVO(0),'Pollaio','Le galline fanno le uova nei nidi. Tieni piena la mangiatoia: se è vuota vanno a metà velocità.');
  if(haRichieste(S))v(BACHECA,'Richieste','In bacheca gli abitanti chiedono dei prodotti e pagano un premio in più. Conta quello che raccogli, e non c\'è scadenza.');
- if(haMomento(S))v(STELLA,'Prodotto del momento','La stellina su un prodotto vuol dire che per 10 minuti si vende al 50% in più.');
+ if(haMomento(S))v(STELLA,'Prodotto del momento','Per 10 minuti un prodotto vale da 2 a 4 volte tanto: ha il bordo dorato e il conto alla rovescia. Conviene passare a quello!');
  if(haAlbum(S))v(ALBUM,'Album e obiettivi','Danno stelle: ognuna aumenta dell\'1% tutto quello che vendi, per sempre.');
  v(GEMMA,'Diamanti','Arrivano dalle sorprese da toccare mentre giochi e dalle pubblicità. Servono per potenziamenti che restano per sempre.');
  v(animaleG('riccio','fermo'),'Animali speciali','Uno per ogni zona: si sbloccano e si potenziano con i diamanti, e restano per sempre.');
@@ -760,10 +767,10 @@ function canne(){$('canne').textContent='';bc=[];
  S.st.canne.forEach((p,i)=>{const [x,y]=POSTI[i],b=el('button'),s=el('span');b.id='c'+i;Object.assign(b.style,{left:(x-23)/1.44+'%',width:46/1.44+'%',top:(y-19)/ALTO_ST*100+'%',height:36/ALTO_ST*100+'%'});b.append(s);b.onclick=()=>toccaSt(i);$('canne').append(b);bc.push([b,s])})}
 let bp=[];PESCI.forEach((c,i)=>{const b=el('button'),t=el('span');b.id='p'+i;b.append(icona(pesce(i)),t);b.onclick=()=>{const st=S.st;if(i<st.unl){st.sel=i;suono(440)}
   else if(i==st.unl&&paga(c.sblocco)){st.unl++;st.sel=i;suono(392,523,659,784);salva();novita({arrivo:{z:'stagno',i},cosa:`Ora puoi pescare ${c.art}!`,info:`Tempo: ${esteso(fasciaP(i))}. Valore: ${num(prezzoP(S,i))} monete.`})}
-  else{suono(160);messaggio(i==st.unl?`${c.n}: si sblocca con ${num(c.sblocco)} monete.`:'Prima sblocca il pesce precedente.')}aggiorna()};$('pesci').append(b);bp.push([b,t])});
+  else{suono(160);messaggio(i==st.unl?`${c.n}: si sblocca con ${num(c.sblocco)} monete.`:'Prima sblocca il pesce precedente.')}aggiorna()};$('pesci').append(b);vesti(b,t);bp.push([b,t])});
 const nomiSt=ks=>ks.filter(k=>S.st.up[k]<MIGLIORIE_ST[k].max&&S.coins>=costoMigP(S,k)).length;
 function aggiornaSt(){const st=S.st;
- bp.forEach(([b,t],i)=>{const o=i<st.unl;classe(b,o?'':i==st.unl&&S.coins>=PESCI[i].sblocco?'ok':'chiuso');testo(t,o?fasciaP(i):i==st.unl?num(PESCI[i].sblocco):'?');b.setAttribute('aria-pressed',st.sel==i);b.setAttribute('aria-label',o?`${PESCI[i].n}, abbocca in ${fasciaP(i)}`:i==st.unl?`Sblocca ${PESCI[i].n}`:'Pesce bloccato')});
+ carte('s',bp,PESCI,st.unl,st.sel,fasciaP,i=>prezzoP(S,i),'abbocca','Pesce bloccato');
  classe($('bmig'),nomiSt(Object.keys(MIGLIORIE_ST))||PESCI.some((c,i)=>i<st.unl&&S.coins>=costoLivP(S,i))?'nuovo':'');
  classe($('bcasa'),S.coins>=costoStagno()?'nuovo':'');
  bc.forEach(([b,s],i)=>{const p=st.canne[i],r=p?(p.e-Date.now())/1000:0;let t='',c='',a;
@@ -837,7 +844,7 @@ function nidi(){$('nidi').textContent='';bn=[];S.po.nidi.forEach((p,i)=>{const [
  const b=el('button'),s=el('span'),[x,y]=TROGOLO;b.id='mangia';Object.assign(b.style,{left:(x-2)/1.44+'%',width:40/1.44+'%',top:(y-8)/ALTO_ST*100+'%',height:23/ALTO_ST*100+'%'});b.append(s);b.onclick=riempi;$('nidi').append(b);bma=[b,s]}
 GALLINE.forEach((c,i)=>{const b=el('button'),t=el('span');b.id='g'+i;b.append(icona(gallina(i)),t);b.onclick=()=>{const po=S.po;if(i<po.unl){po.sel=i;suono(440);messaggio(`${c.n}: va nel nido appena raccogli le uova.`)}
   else if(i==po.unl&&paga(c.sblocco)){po.unl++;po.sel=i;suono(392,523,659,784);salva();novita({arrivo:{z:'pollaio',i},cosa:`${c.n} ora è con te!`,info:`${c.uovo}. Tempo: ${esteso(fasciaU(i))}. Valore: ${num(prezzoU(S,i))} monete.`})}
-  else{suono(160);messaggio(i==po.unl?`${c.n}: si sblocca con ${num(c.sblocco)} monete.`:'Prima sblocca la gallina precedente.')}aggiorna()};$('galline').append(b);bg.push([b,t])});
+  else{suono(160);messaggio(i==po.unl?`${c.n}: si sblocca con ${num(c.sblocco)} monete.`:'Prima sblocca la gallina precedente.')}aggiorna()};$('galline').append(b);vesti(b,t);bg.push([b,t])});
 const costoPollaio=()=>S.po.nidi.length<MAXNIDI?COSTI_NIDI[S.po.nidi.length]:1/0;
 const nomiPo=ks=>ks.filter(k=>S.po.up[k]<MIGLIORIE_PO[k].max&&S.coins>=costoMigU(S,k)).length;
 function aiutoPo(){const po=S.po,tot=po.cnt.reduce((a,b)=>a+b,0);
@@ -848,7 +855,7 @@ function aiutoPo(){const po=S.po,tot=po.cnt.reduce((a,b)=>a+b,0);
  if(nc<1/0)return S.coins>=nc?'Puoi ingrandire il pollaio e avere un nido in più!':`Pollaio più grande: ${num(S.coins)} / ${num(nc)} monete`;
  return `Nei nidi si accumulano fino a ${MAXUOVA} uova: raccoglile!`}
 function aggiornaPo(){const po=S.po;
- bg.forEach(([b,t],i)=>{const o=i<po.unl;classe(b,o?'':i==po.unl&&S.coins>=GALLINE[i].sblocco?'ok':'chiuso');testo(t,o?fasciaU(i):i==po.unl?num(GALLINE[i].sblocco):'?');b.setAttribute('aria-pressed',po.sel==i);b.setAttribute('aria-label',o?`${GALLINE[i].n}, depone in ${fasciaU(i)}`:i==po.unl?`Sblocca ${GALLINE[i].n}`:'Gallina bloccata')});
+ carte('p',bg,GALLINE,po.unl,po.sel,fasciaU,i=>prezzoU(S,i),'depone','Gallina bloccata');
  classe($('bmig'),nomiPo(Object.keys(MIGLIORIE_PO))||GALLINE.some((c,i)=>i<po.unl&&S.coins>=costoLivU(S,i))?'nuovo':'');classe($('bcasa'),S.coins>=costoPollaio()?'nuovo':'');
  bn.forEach(([b,s],i)=>{const p=po.nidi[i];if(!p)return;const r=(p.e-Date.now())/1000,q=quanteUova(p);testo(s,r>9?dur(r):'');classe(s,r>9?'tempo':'');const a=GALLINE[p.c].n+(q?`, ${q==1?'un uovo pronto':q+' uova pronte'}`:', sta covando');if(b.ariaLabel!=a)b.ariaLabel=a});
  if(bma){const v=po.cibo<=0;testo(bma[1],v?'Vuota!':'');classe(bma[1],v?'gesto vuota':'');bma[0].ariaLabel=`Mangiatoia, piena al ${Math.round(po.cibo/ciboMax(S)*100)}%. Tocca per riempirla`}}
@@ -1002,9 +1009,9 @@ function album(x){totale(x,totA,'Album');for(const [z,t] of PAGINE){const L=ZONE
 // ========== PRODOTTO DEL MOMENTO ==========
 for(const [k,px] of [['--stella',segno('stella')],['--stellona',STELLA.img()]]){const c=el('canvas');c.width=px.width;c.height=px.height;c.getContext('2d').drawImage(px,0,0);document.documentElement.style.setProperty(k,`url(${c.toDataURL()})`)}
 const barre={o:bs,s:bp,p:bg},DOVE={o:'',s:' (stagno)',p:' (pollaio)'};
-for(const z in barre)barre[z].forEach(([b],c)=>{b.append(el('span','momento'));b.addEventListener('click',()=>{if(S.mom&&S.mom.z==z&&S.mom.c==c)messaggio(`${nomeP(z,c)}: prodotto del momento, +50% ancora per ${dur(S.mom.f-S.gioco)}.`)})});
-function passoM(){if(S.mom&&(S.gioco>=S.mom.f||S.mom.c>=ZONE[S.mom.z].unl(S))||!S.mom&&haMomento(S)){const n=haMomento(S)?scegliMomento(S):null;S.mom=n;if(n)messaggio(`Prodotto del momento: ${nomeP(n.z,n.c)}${DOVE[n.z]}! Vale il 50% in più per 10 minuti.`)}
- for(const z in barre)barre[z].forEach(([b],c)=>{b.lastElementChild.hidden=moltM(S,z,c)==1})}
+for(const z in barre)barre[z].forEach(([b],c)=>{b.append(el('span','momento'));b.addEventListener('click',()=>{if(S.mom&&S.mom.z==z&&S.mom.c==c)messaggio(`${nomeP(z,c)}: prodotto del momento, vale x${num(moltM(S,z,c))} ancora per ${dur(S.mom.f-S.gioco)}.`)})});
+function passoM(){if(S.mom&&S.gioco>=S.mom.f&&S.mom.z=='o'){const c=S.mom.c;S.st.cesto+=Math.round(S.bag[c]*prezzo(S,c)*(moltM(S,'o',c)-1))} // quello raccolto in tempo conserva il premio
+ if(S.mom&&(S.gioco>=S.mom.f||S.mom.c>=ZONE[S.mom.z].unl(S))||!S.mom&&haMomento(S)){const n=haMomento(S)?scegliMomento(S):null;S.mom=n;if(n)messaggio(`Prodotto del momento: ${nomeP(n.z,n.c)}${DOVE[n.z]}! Vale x${num(n.m)} per 10 minuti.`)}}
 
 // ========== DIAMANTI ==========
 // sorprese: ogni tanto, solo mentre si gioca, compare qualcosa da toccare con dentro uno o più diamanti
