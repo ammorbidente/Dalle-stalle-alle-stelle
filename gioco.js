@@ -23,7 +23,7 @@ let ac;const suono=(...f)=>{if(S.mute)return;try{ac??=new(window.AudioContext||w
 let doc=null,ultimoCloud=0,inCorso=false;
 let ospite=false; // vero quando il gioco è aperto da un link senza account: lì il browser non conserva la partita, serve il codice
 const valido=d=>d&&d.v==1&&Array.isArray(d.plots)&&d.name;
-const carica=d=>{const n=nuovo();S={...n,...d,up:{...n.up,...d.up},st:{...n.st,...d.st,up:{...n.st.up,...d.st?.up}},po:{...n.po,...d.po,up:{...n.po.up,...d.po?.up}}};S.perm={...n.perm,...d.perm};S.alb=d.alb?{...n.alb,...d.alb}:{...n.alb,o:[...S.cnt],s:[...S.st.cnt],p:[...S.po.cnt]};S.stelle=haAlbum(S)?totO(S)+totA(S):0;S.coins=Math.floor(S.coins*100+1e-6)/100;
+const carica=d=>{const n=nuovo();S={...n,...d,eco:d.eco||0,up:{...n.up,...d.up},st:{...n.st,...d.st,up:{...n.st.up,...d.st?.up}},po:{...n.po,...d.po,up:{...n.po.up,...d.po?.up}}};S.perm={...n.perm,...d.perm};S.alb=d.alb?{...n.alb,...d.alb}:{...n.alb,o:[...S.cnt],s:[...S.st.cnt],p:[...S.po.cnt]};S.stelle=haAlbum(S)?totO(S)+totA(S):0;S.coins=Math.floor(S.coins*100+1e-6)/100;
  // se cambia la durata del giorno, chi sta già giocando ritrova lo stesso giorno e la stessa ora
  S.gioco*=GIORNATA/(d.gg||480);S.gg=GIORNATA;if(S.up.carro&&!haCarretto(S))S.coins+=COSTO_VECCHIO_CARRETTO;delete S.up.carro;S.up.tempo=Math.min(S.up.tempo,MIGLIORIE.tempo.max)};
 function salva(cloud){if(!S.name||prova)return;S.t=document.hidden?ultimo:Date.now(); // da nascosto il gioco è fermo: conta da quando è stato chiuso
@@ -396,8 +396,10 @@ function viste(x,px){const v=el('div','cviste');px.forEach((o,i)=>{const d=el('d
 function confronto(x,voci){const cf=el('div','pconf'+(voci[1]?'':' uno'));voci.forEach(([t,n],i)=>{const d=el('div');d.append(el('small','',t),el('b','',n));if(i)cf.append(el('i','','➜'));cf.append(d)});x.append(cf)}
 function tacche(x,nome,n,max){const tc=el('div','ctacche'),tr=el('div','pcasa');tc.style.gridTemplateColumns=`repeat(${max},1fr)`;for(let i=0;i<max;i++)tc.append(el('i',i<n?'si':i==n?'ora':''));tr.append(el('span','',nome),el('b','',`${n}/${max}`));x.append(tr,tc)}
 // stagno e pollaio: stessa finestra, cambiano disegni e parole
+const volteF=v=>'x'+(Math.round(v*100)/100+'').replace('.',',');
 function schedaZona(o){const n=o.posti().length;apri(o.titolo,x=>{$('foglio').className='prest casa';const fine=n>=o.max;
  viste(x,(fine?[n]:[n,n+1]).map(k=>o.vista(k,n))).classList.add('zona');confronto(x,(fine?[n]:[n,n+1]).map((k,i)=>[i?'Dopo i lavori':o.cosa,String(k)]));tacche(x,o.livelli[n-1].n,n,o.max);
+ for(const [px,t,f] of o.fama){const e=el('p','fama');e.append(icona(px),el('span','',t),el('b','',fine?volteF(f(n)):`${volteF(f(n))} → ${volteF(f(n+1))}`));x.append(e)}
  x.append(el('h3','',o.come));const g=el('ol','cpassi');for(const t of o.passi())g.append(el('li','',t));x.append(g);
  const piede=el('div','ppiede');x.append(piede);if(fine){piede.append(el('p','cfatta',o.finito));return}
  const q=o.livelli[n],k=o.costi[n],z=el('button','compra largo'),p=el('span','prezzo');z.append(p);piede.append(el('b','cnome',q.fai),el('small','',q.d),z);
@@ -425,7 +427,7 @@ function prestigio(){const pronto=S.house>11;apri('Prestigio',x=>{$('foglio').cl
  const premi=[];if(!haCarretto(S))premi.push([iconaPot('carro'),'Carretto','Vende da solo il raccolto',1]);if(S.runs<PODERI_POLLAIO)premi.push([gallina(0),'Pollaio',`Nuova zona, dalla riparazione ${CASA_POLLAIO}`,PODERI_POLLAIO]);
  if(premi.length){x.append(el('h3','','Premi'));for(const [px,nome,d,quanti] of premi){const r=el('div','ppremio'),m=el('div'),c=el('div','ptacche');m.append(el('b','',nome),el('small','',d));for(let i=0;i<quanti;i++)c.append(el('i',i<S.runs?'si':''));const v=el('span');v.append(c,el('small','',`${S.runs}/${quanti} ${quanti==1?'prestigio':'prestigi'}`));r.append(icona(px),m,v);x.append(r)}}
  // cosa resta e cosa no
- const due=el('div','due');for(const [tit,voci] of [['Resta tuo',["Semi d'oro",'Diamanti e acquisti','Album e stelle',...(haCarretto(S)?['Carretto']:[])]],['Ricomincia',['Monete e zolle','Livelli e aiutanti',`Casa (costo x${num(Math.round(rincaro(S.runs+1)/rincaro(S.runs)*10)/10)})`,...(S.house>=CASA_STAGNO||S.runs?[haPollaio(S)||S.runs>=PODERI_POLLAIO?'Stagno e pollaio':'Stagno']:[])]]]){const d=el('div'),u=el('ul');d.append(el('h3','',tit),u);for(const v of voci)u.append(el('li','',v));due.append(d)}x.append(due);
+ const due=el('div','due');for(const [tit,voci] of [['Resta tuo',["Semi d'oro",'Diamanti e acquisti','Album e stelle',...(haCarretto(S)?['Carretto']:[])]],['Ricomincia',['Monete e zolle','Livelli e aiutanti',`Casa (costo x${num(Math.round(costoCasa({...S,house:11,runs:S.runs+1,eco:2})/costoCasa({...S,house:11})*10)/10)})`,...(S.house>=CASA_STAGNO||S.runs?[haPollaio(S)||S.runs>=PODERI_POLLAIO?'Stagno e pollaio':'Stagno']:[])]]]){const d=el('div'),u=el('ul');d.append(el('h3','',tit),u);for(const v of voci)u.append(el('li','',v));due.append(d)}x.append(due);
  const piede=el('div','ppiede');x.append(piede);x=piede;
  if(pronto)bot(x,'Riparti con un nuovo podere',b=>{if(Date.now()-conferma>4000){conferma=Date.now();b.textContent='Sicuro? Tocca ancora per ripartire';setTimeout(()=>b.textContent='Riparti con un nuovo podere',4000);return}
    conferma=0;const o=S;S=nuovo(o.name);S.gold=o.gold+semiOro(o);S.runs=o.runs+1;S.mute=o.mute;S.musica=o.musica;S.gioco=o.gioco;S.pres=o.pres;S.don=o.don;S.gdia=o.gdia;S.primo=o.primo||(o.runs?0:o.gioco);S.gemme=o.gemme;S.perm=o.perm;S.doppio=o.doppio;S.evento=o.evento;S.pub=o.pub;S.mer={visto:o.mer.visto,fatte:o.mer.fatte,r:[]};S.alb=o.alb;S.alb.mon+=o.life;S.stelle=o.stelle;zolle();$('foglio').close();salva(true);aggiorna();viaggio(S.gold-o.gold)},'compra largo');
@@ -465,8 +467,8 @@ function aiutoGioco(){apri('Aiuto',x=>{const v=(px,t,s)=>{const r=el('div','voce
  v(iconaPot('conc'),'Migliora','Alza il valore dei prodotti, compra attrezzi e chiama gli aiutanti, che lavorano da soli.');
  v(house(1),'Casa','Ogni riparazione fa valere di più quello che vendi. Dopo la numero 12 puoi fare prestigio.');
  if(S.up.racc||S.up.semi||S.runs)v(iconaPot('tempo'),'A gioco chiuso','Gli aiutanti continuano a lavorare per un po\'. Durata e guadagno si alzano in Migliora.');
- if(haStagno(S))v(pesce(0),'Stagno','Lancia la lenza e ritirala quando il pesce abbocca. Si apre dal pulsante in alto a destra.');
- if(haPollaio(S))v(UOVO(0),'Pollaio','Le galline fanno le uova nei nidi. Tieni piena la mangiatoia: se è vuota vanno a metà velocità.');
+ if(haStagno(S))v(pesce(0),'Stagno','Lancia la lenza e ritirala quando il pesce abbocca. Si apre dal pulsante in alto a destra. Ogni ampliamento fa valere di più anche gli ortaggi.');
+ if(haPollaio(S))v(UOVO(0),'Pollaio','Le galline fanno le uova nei nidi. Tieni piena la mangiatoia: se è vuota vanno a metà velocità. Ogni ampliamento fa valere di più ortaggi e pesci.');
  if(haRichieste(S))v(BACHECA,'Richieste','In bacheca gli abitanti chiedono dei prodotti e pagano un premio in più. Conta quello che raccogli, e non c\'è scadenza.');
  if(haMomento(S))v(STELLA,'Prodotto del momento','Per 10 minuti un prodotto vale da 2 a 4 volte tanto: ha il bordo dorato e il conto alla rovescia. Conviene passare a quello!');
  if(haDono(S))v(DONO,'Premio giornaliero','Un regalo al giorno, sempre più ricco fino al settimo; poi si ricomincia. Se salti un giorno riprendi da dove eri. È il pacchetto accanto alla bacheca.');
@@ -548,8 +550,8 @@ function lavora(){if(!lav||!$('lavori').open){lav=null;return}
   const z=calmo?1:Math.min(1,d*6),sy=calmo?0:Math.min(6,d*14);g.font=`${Math.round((sta?18:20)+(calmo?0:Math.max(0,1-d*5)*(sta?6:14)))}px "Jersey 10",sans-serif`;g.textAlign='center';g.lineWidth=3;g.lineJoin='round';g.strokeStyle=INK;g.fillStyle='#ffd23f';g.globalAlpha=z;const tx=lav.po?'+1 nido':sta?'+1 canna':'+20%';const ex=sta?96:104;g.strokeText(tx,ex,30-sy);g.fillText(tx,ex,30-sy);g.globalAlpha=1;
   if(!calmo&&d<.16){g.fillStyle=`rgba(255,255,255,${.75*(1-d/.16)})`;g.fillRect(0,0,LW,LH)}}
  if(dopo&&!lav.fatto){lav.fatto=true;suono(392,523,659,784,1047);$('ctit').textContent=titolo;if(!calmo){$('ctit').className='';void $('ctit').offsetWidth;$('ctit').className='salta'}
-  if(lav.po){$('cnome').textContent=POLLAI[sta].n;$('cinfo').textContent=`Livello ${sta+1} su ${MAXNIDI}. Ora hai ${sta+1} nidi!`}
-  else if(sta){$('cnome').textContent=STAGNI[sta].n;$('cinfo').textContent=`Livello ${sta+1} su ${MAXCANNE}. Ora hai ${sta+1} canne da pesca!`}
+  if(lav.po){$('cnome').textContent=POLLAI[sta].n;$('cinfo').textContent=`Livello ${sta+1} su ${MAXNIDI}. Ora hai ${sta+1} nidi, e ortaggi e pesci valgono di più!`}
+  else if(sta){$('cnome').textContent=STAGNI[sta].n;$('cinfo').textContent=`Livello ${sta+1} su ${MAXCANNE}. Ora hai ${sta+1} canne da pesca, e gli ortaggi valgono di più!`}
   else $('cinfo').textContent=`Riparazioni: ${lav.L} su 12. Il raccolto ora vale il 20% in più.`+(lav.L==CASA_STAGNO?' E lì vicino hai scoperto qualcosa...':lav.L==CASA_POLLAIO&&haPollaio(S)&&!S.po.visto?' E hai scoperto un vecchio pollaio!':'')+(lav.L>11?' Ora puoi fare il prestigio!':'')}
  requestAnimationFrame(lavora)}
 // ---------- prestigio: i semi d'oro saltano sul carretto e si parte, passa una notte, si arriva al nuovo podere. La partita è già salvata prima di cominciare
@@ -796,7 +798,7 @@ function aggiornaSt(){const st=S.st;
   testo(s,t);classe(s,c);if(b.ariaLabel!=a)b.ariaLabel=a})}
 // scheda dello stagno: come quella della casa
 const vista=(n,f=fase(),giu=n>5?56:n>3?74:91)=>{const o=new Px(LW,LH);o.put(sfondoStagno(f,n),-5,-giu);return o};
-const schedaStagno=()=>schedaZona({titolo:'Il tuo stagno',posti:()=>S.st.canne,max:MAXCANNE,livelli:STAGNI,costi:COSTI_CANNE,cosa:'Canne da pesca',vista:(k,n)=>vista(k,fase(),n>4?56:n>2?74:91),festa:n=>amplia(n),finito:'Lo stagno è al completo!',come:'Come si pesca',
+const schedaStagno=()=>schedaZona({titolo:'Il tuo stagno',posti:()=>S.st.canne,max:MAXCANNE,livelli:STAGNI,costi:COSTI_CANNE,cosa:'Canne da pesca',fama:[[crop(2,2),'Tutti gli ortaggi valgono',n=>1+FAMA.canna*(n-1)]],vista:(k,n)=>vista(k,fase(),n>4?56:n>2?74:91),festa:n=>amplia(n),finito:'Lo stagno è al completo!',come:'Come si pesca',
  passi:()=>['Tocca una postazione per lanciare la lenza.','Aspetta che la barra si riempia.',`Appare «Tira!»: tocca. Se è dorata vale il ${50+10*S.st.up.muli}% in più.`]});
 function miglioraSt(){apri('Migliora',x=>{const att=['esca','lenza','muli'],aiu=['lontra','rana'];
  const [xp,xt,xa]=schede(x,'stagno',[['pesci','Pesci',pesce(1),()=>PESCI.filter((c,i)=>i<S.st.unl&&S.coins>=costoLivP(S,i)).length],['attrezzi-st','Attrezzi da pesca',iconaPot('lenza'),()=>nomiSt(att)],['aiutanti-st','Aiutanti dello stagno',animaleSt('rana','fermo'),()=>nomiSt(aiu)]]);
@@ -879,7 +881,7 @@ const vistaPo=(n,f=fase())=>{const o=new Px(LW,LH);o.put(sfondoPollaio(f,n),-5,-
 const vistaPoG=(n,f,giu)=>{const o=new Px(LW,LH);o.put(sfondoPollaio(f,n),-5,-giu);return o};
 const SCENE_PO=[null,['Come nuovo!','pioggia',['#c08a50','#8a5a34']],['Che bel rosso!','pittura',['#c8402f','#fff6e6']],['Tutto recintato!','vortice',['#fffaf0','#c8402f']],['Quanto spazio!','lancio',['#4f6d8c','#e8bf4a']],['Chicchirichì!','cascata',['#ffd23f','#fff0a8','#c8402f']]];
 function ampliaPo(n){const giu=n>4?14:36;scena({st:n,po:true,f0:fase(),f1:fase(),s:SCENE_PO[n],a:f=>['pa'+f+n,()=>vistaPoG(n,f,giu)],b:f=>['pb'+f+n,()=>vistaPoG(n+1,f,giu)],x:0,y:0,lato:6},POLLAI[n].fai,'Si comincia!')}
-const schedaPollaio=()=>schedaZona({titolo:'Il tuo pollaio',posti:()=>S.po.nidi,max:MAXNIDI,livelli:POLLAI,costi:COSTI_NIDI,cosa:'Nidi',vista:(k,n)=>vistaPoG(k,fase(),n>4?14:36),nuovo:n=>cova(n),festa:n=>ampliaPo(n),finito:'Il pollaio è al completo!',come:'Come funziona',
+const schedaPollaio=()=>schedaZona({titolo:'Il tuo pollaio',posti:()=>S.po.nidi,max:MAXNIDI,livelli:POLLAI,costi:COSTI_NIDI,cosa:'Nidi',fama:[[crop(2,2),'Tutti gli ortaggi valgono',n=>1+FAMA.nido*(n-1)],[pesce(1),'Tutti i pesci valgono',n=>1+FAMA.nidoPesci*(n-1)]],vista:(k,n)=>vistaPoG(k,fase(),n>4?14:36),nuovo:n=>cova(n),festa:n=>ampliaPo(n),finito:'Il pollaio è al completo!',come:'Come funziona',
  passi:()=>['Tocca un nido per raccogliere: tiene fino a 3 uova.','Tocca la mangiatoia: se è vuota, le uova rallentano.','La gallina scelta entra nel nido al prossimo raccolto.']});
 function miglioraPo(){apri('Migliora',x=>{const att=['grano','mangia','oro'],aiu=['cane','maiale'];
  const [xg,xt,xa]=schede(x,'pollaio',[['galline-po','Galline',gallina(0),()=>GALLINE.filter((c,i)=>i<S.po.unl&&S.coins>=costoLivU(S,i)).length],['cura-po','Mangime e nidi',iconaPot('conc'),()=>nomiPo(att)],['aiutanti-po','Aiutanti del pollaio',animalePo('cane','fermo'),()=>nomiPo(aiu)]]);
