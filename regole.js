@@ -8,18 +8,18 @@ const COLTURE=[ // min/max: secondi di crescita, estratti a caso a ogni semina
  {n:'Mais',art:'il mais',min:210,max:330,v:1130,sblocco:3e5},
  {n:'Zucca',art:'le zucche',min:600,max:900,v:6800,sblocco:25e6}];
 const RIPARAZIONI=[
- ['Rattoppa il tetto','Due assi chiudono i buchi: non piove più dentro.',35],
- ['Chiudi i buchi nei muri','Fuori il vento, dentro il caldo.',180],
- ['Metti i vetri','Via le assi, entra la luce.',1000],
- ['Aggiusta la porta','Finalmente si chiude.',8e3],
- ['Raddrizza la casa','Niente più muri storti.',4e4],
- ['Costruisci il camino','Un fuoco per l\'inverno.',2e5],
- ['Cambia il legno','Assi nuove per muri e tetto.',11e5],
- ['Tetto rosso','Tegole nuove, si vede da lontano.',6e6],
- ['Intonaca i muri','La casa cambia faccia.',35e6],
- ['Porta verde e infissi bianchi','I dettagli contano.',2e8],
- ['Fiori alle finestre','Un tocco di colore.',9e8],
- ['Costruisci una stanza in più','La casa è completa.',4e9]];
+ ['Rattoppa il tetto','Due assi chiudono i buchi: non piove più dentro.',35,'Tetto rattoppato'],
+ ['Chiudi i buchi nei muri','Fuori il vento, dentro il caldo.',180,'Muri senza buchi'],
+ ['Metti i vetri','Via le assi, entra la luce.',1000,'Vetri nuovi'],
+ ['Aggiusta la porta','Finalmente si chiude.',8e3,'Porta aggiustata'],
+ ['Raddrizza la casa','Niente più muri storti.',4e4,'Casa raddrizzata'],
+ ['Costruisci il camino','Un fuoco per l\'inverno.',2e5,'Camino costruito'],
+ ['Cambia il legno','Assi nuove per muri e tetto.',11e5,'Legno nuovo'],
+ ['Metti le tegole rosse','Un tetto nuovo che si vede da lontano.',6e6,'Tetto rosso'],
+ ['Intonaca i muri','La casa cambia faccia.',35e6,'Muri intonacati'],
+ ['Dipingi porta e infissi','Porta verde, infissi bianchi.',2e8,'Porta e infissi dipinti'],
+ ['Metti i fiori alle finestre','Un tocco di colore.',9e8,'Fiori alle finestre'],
+ ['Costruisci una stanza in più','È l\'ultimo lavoro: poi la casa è completa.',4e9,'Una stanza in più']];
 // a ogni nuovo podere la casa costa di più: semi d'oro, stelle e diamanti si accumulano e così ogni partita resta sulle 3 ore.
 // Dal quarto podere rincarano di più le prime riparazioni: le ultime non restano una lunga attesa.
 // eco: versione dei prezzi. Un podere cominciato prima (eco 0) tiene i suoi fino al prestigio
@@ -55,7 +55,7 @@ const quotaS=(s,l=s.up.guad)=>quotaOff(l)+PERM.guad.passo*s.perm.guad,oreS=(s,l=
 const conBonus=(v,l,st=0)=>{const x=v*(1+PERM.prod.passo*l)*(1+st/100);return !l&&!st?v:x<100?Math.round(x*100)/100:Math.ceil(x-1e-6)};
 const MIGLIORIE={
  conc:{n:'Concime',d:"Le piante crescono prima",eti:"Crescita",va:l=>`+${6*l}%`,ora:l=>`Crescita +${6*l}%`,c:25,k:3.9,max:12},
- zappa:{n:'Zappa affilata',d:"Probabilità di averne due",eti:"Doppio",va:l=>`${4*l}%`,ora:l=>`Raccolto doppio ${4*l}%`,c:40,k:3.2,max:15},
+ zappa:{n:'Zappa affilata',d:"Probabilità di raccogliere il doppio",eti:"Doppio",va:l=>`${4*l}%`,ora:l=>`Raccolto doppio ${4*l}%`,c:40,k:3.2,max:15},
  racc:{n:'Marmotta raccoglitrice',d:'Raccoglie le piante pronte',ora:oraAiuto,c:700,k:5.5,max:10},
  semi:{n:'Coniglietto seminatore',d:'Risemina le zolle vuote',ora:oraAiuto,c:1500,k:5.5,max:10},
  tempo:{off:1,n:'Tempo offline',d:"Durata del lavoro a gioco chiuso",eti:"",va:(l,s)=>oraT(oreS(s,l)),c:600,k:15,max:5,ora:(l,s)=>(oreS(s,l)?'fino a ':'')+oraT(oreS(s,l))+(l<5?` (poi ${oraT(oreS(s,l+1))})`:'')},
@@ -156,7 +156,7 @@ const GALLINE=[
  {n:'Gallina azzurra',uovo:'Uova azzurre',min:75,max:110,v:11e4,sblocco:3e9},
  {n:'Gallina nera',uovo:'Uova al cioccolato',min:200,max:300,v:36e4,sblocco:15e9},
  {n:'Gallina padovana',uovo:'Uova a pois',min:320,max:440,v:8e5,sblocco:6e10},
- {n:'Gallina dorata',uovo:'Uova d\'oro',min:700,max:900,v:29e5,sblocco:22e10}];
+ {n:'Gallina dorata',uovo:'Uova reali',min:700,max:900,v:29e5,sblocco:22e10}];
 const MAXUOVA=3; // uova che aspettano in un nido: poi la gallina si ferma
 const POLLAI=[
  {n:'Pollaio abbandonato'},
@@ -169,7 +169,7 @@ const COSTI_NIDI=[0,3e8,2e9,1e10,4e10,15e10],MAXNIDI=6;
 const ciboMax=s=>90+30*s.po.up.mangia,VERSATA=4; // secondi di mangime nella mangiatoia; quanti ne aggiunge il maialino a ogni gesto
 const MIGLIORIE_PO={
  grano:{n:'Mangime ricco',d:"Le galline depongono prima",eti:"Velocità",va:l=>`+${6*l}%`,ora:l=>`Velocità +${6*l}%`,c:15e7,k:2.2,max:12},
- mangia:{n:'Mangiatoia grande',d:"Si svuota più tardi",eti:"Dura",va:l=>`${90+30*l}\u00a0s`,ora:l=>`Dura ${90+30*l}\u00a0s`,c:1e8,k:2,max:10},
+ mangia:{n:'Mangiatoia grande',d:"Si svuota più lentamente",eti:"Dura",va:l=>`${90+30*l}\u00a0s`,ora:l=>`Dura ${90+30*l}\u00a0s`,c:1e8,k:2,max:10},
  oro:{n:'Paglia dorata',d:"Valgono 5 volte tanto",eti:"Uova d'oro",va:l=>`${5+2*l}%`,ora:l=>`${5+2*l}% uova d'oro`,c:2e8,k:2.3,max:10},
  cane:{n:'Cagnolino raccoglitore',d:'Raccoglie le uova',ora:oraAiuto,c:4e8,k:2.4,max:10},
  maiale:{n:'Maialino del mangime',d:'Riempie la mangiatoia',ora:oraAiuto,c:4e8,k:2.4,max:10}};
@@ -245,7 +245,7 @@ function nuovaRichiesta(s,rnd=Math.random){const usati=s.mer.r.flatMap(r=>r?.p?r
  const occupati=s.mer.r.map(r=>r?.v),liberi=[0,1,2,3,4].filter(v=>!occupati.includes(v));
  return{v:liberi[Math.floor(rnd()*liberi.length)],g:rnd()<GEMMA_R?1:0,p:scelti.map(({z,c})=>{let n=ritmoR(s,z,c)*60*(.7+rnd()*.6);n=n>10?Math.min(30,Math.round(n/5)*5):Math.max(ZONE[z].posti(s)>3?2:1,Math.round(n));return{z,c,n,f:0}})}}
 // ---------- aiuti che può dare il tempo che fa
-const EFFETTI={cresce:'Le piante crescono +%',valO:'Gli ortaggi valgono +%',abbocca:'I pesci abboccano +%',aiuti:'Gli aiutanti lavorano +%',valS:'I pesci valgono +%',cova:'Le galline covano +%',tutto:'Tutto vale +%',rari:'Prodotti rari +%'};
+const EFFETTI={cresce:'Piante più veloci: +%',valO:'Valore degli ortaggi: +%',abbocca:'Pesca più veloce: +%',aiuti:'Aiutanti più veloci: +%',valS:'Valore dei pesci: +%',cova:'Uova più veloci: +%',tutto:'Tutto vale +%',rari:'Prodotti rari più frequenti: +%'};
 const effetto=(s,e)=>{const m=effettoM(s);return m&&m[0]==e?m[1]:0};
 const valeP=(s,z,c)=>1+effetto(s,'val'+z.toUpperCase())+effetto(s,'tutto')+(c!=null&&diStagione(s,z,c)?PIU_STAGIONE:0); // quanto valgono di più i prodotti di una zona
 // ---------- meteo e stagioni: solo aiuti, mai danni, e solo mentre si gioca. Continuano dopo il prestigio
