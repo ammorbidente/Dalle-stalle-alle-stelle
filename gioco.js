@@ -41,7 +41,7 @@ function scintille(x,y,r,n=6+r*4){for(let j=0;j<n;j++){const a=j/n*2*Math.PI;lan
 let codaR=[],mostraT=0;
 function trovaR(z,c,r,v,mano){riponi(S,z,c,0,r);const T=S.alb.r[z][c],nuovo=!T[r-1]++;let b=0;if(nuovo){b=Math.max(10,Math.round(resaR(S)*60*RARI[r].min));S.coins+=b;S.life+=b}
  if(mano||r>2||nuovo)suono(...[[784,1047],[659,880,1175],[659,880,1175,1568],[784,988,1319,1568,2093]][r-1]);
- if(nuovo||r>2){codaR.push({z,c,r,v,b,nuovo});if(codaR.length>3)codaR.splice(0,codaR.length-3);cartello()}if(nuovo){const k='r'+z+c+r;segnala(k);if(haAlbum(S)&&S.alb.visto)messaggio(`Nuova rarità: ${nomeP(z,c)}. Tocca qui per vederla!`,k);salva(true)}}
+ if(nuovo||r>2){codaR.push({z,c,r,v,b,nuovo});if(codaR.length>3)codaR.splice(0,codaR.length-3);cartello()}if(nuovo){const k='r'+z+c+r;segnala(k);if(haAlbum(S)&&S.alb.visto)messaggio(`Nuova rarità: ${nomeP(z,c)}. Tocca qui: c'è un diamante!`,k);salva(true)}}
 // cartello che scende dall'alto: non si tocca e non ferma il gioco
 function cartello(){if(mostraT||!codaR.length)return;const q=codaR.shift(),e=$('trovato'),t=el('div'),a=el('b','',RARI[q.r].n+'!'),d=q.nuovo?`Nuovo nella collezione: +${num(q.b)} monete`:`Vale x${RARI[q.r].m}: +${num(q.v)} monete`;a.append(' ',el('span','',nomeP(q.z,q.c)));t.append(a,el('small','',d));
  e.replaceChildren(icona(figuraP(q.z,q.c,q.r)),t);e.className='r'+q.r;e.hidden=false;mostraT=setTimeout(()=>{e.hidden=true;mostraT=0;cartello()},q.r>2?3600:2800)}
@@ -509,7 +509,7 @@ function aiutoGioco(){apri('Aiuto',x=>{const v=(px,t,s)=>{const r=el('div','voce
  if(S.dec.visto)v(figD('fontana'),'Decorazioni','Si comprano con le monete dalla finestra Casa e restano per sempre. Ognuna fa valere tutto l\'1% in più, anche se non la metti in mostra.');
  if(haDono(S))v(DONO,'Premio giornaliero','Un regalo al giorno, sempre più ricco fino al settimo; poi si ricomincia. Se salti un giorno riprendi da dove eri. È il pacchetto accanto alla bacheca.');
  if(trovatiR(S))v(figuraP('o',0,3),'Prodotti rari','Ogni tanto cresce qualcosa di speciale: raro, epico, leggendario o mistico. Si riconosce dai colori e vale molto di più.');
- if(haAlbum(S))v(ALBUM,'Album e obiettivi','Danno stelle: ognuna aumenta dell\'1% tutto quello che vendi, per sempre.');
+ if(haAlbum(S))v(ALBUM,'Album e obiettivi','Danno stelle: ognuna aumenta dell\'1% tutto quello che vendi, per sempre, e regala un diamante. Anche ogni pagina completa e ogni nuova rarità ne regalano uno: tocca la voce per ritirarlo.');
  v(GEMMA,'Diamanti','Arrivano dalle sorprese da toccare mentre giochi e dalle pubblicità. Servono per potenziamenti che restano per sempre.');
  v(animaleG('riccio','fermo'),'Animali speciali','Uno per ogni zona: si sbloccano e si potenziano con i diamanti, e restano per sempre.');
  if(S.house>5||S.runs)v(iconaPot('seme'),'Prestigio','Ricominci con un nuovo podere e ottieni semi d\'oro: ognuno aumenta del 10% il valore di tutto.');
@@ -1046,23 +1046,28 @@ let primaA=null,primaDi=null;
 // novità da leggere: o+indice obiettivo, a+zona+prodotto figurina, g+zona pagina completa, r+zona+prodotto+rarità. Restano finché non si toccano
 const CHIAVI_A=[...OBIETTIVI.map((o,i)=>'o'+i),...PAGINE.flatMap(([z])=>[0,1,2,3,4,5].map(c=>'a'+z+c).concat('g'+z))];
 const segnala=k=>{const n=S.alb.nu,i=n.indexOf(k);if(i>=0)n.splice(i,1);n.push(k)},schedaN=k=>({o:1,a:2,g:2,r:3})[k[0]],nuoviIn=t=>S.alb.nu.filter(k=>schedaN(k)==t).length;
-const leggi=k=>{S.alb.nu=S.alb.nu.filter(v=>v!=k);suono(784,1047);salva(true);aggiorna()};
+// toccare una novità la segna come vista e ritira i suoi diamanti
+const leggi=(...K)=>{let n=0;for(const k of K)n+=ritira(S,k);S.alb.nu=S.alb.nu.filter(v=>!K.includes(v));if(n)guadagnaGemme(n);else{suono(784,1047);salva(true);aggiorna()}return n};
+function voloD(e,n){if(!n)return;const v=el('span','volod');v.append(icona(GEMMA),el('b','','+'+n));e.append(v);setTimeout(()=>v.remove(),1100)}
 // mette il puntino rosso su una voce finché non la si tocca
-function puntino(e,k){const f=()=>{const si=S.alb.nu.includes(k);if(e.classList.contains('nuova')==si)return;e.classList.toggle('nuova',si);if(si){e.tabIndex=0;e.setAttribute('role','button')}else{e.removeAttribute('tabindex');e.removeAttribute('role')}};f();righeF.push(f);
- e.addEventListener('click',()=>{if(!S.alb.nu.includes(k))return;leggi(k);f();e.classList.add('letta')});e.addEventListener('keydown',v=>{if(v.key=='Enter'||v.key==' '){v.preventDefault();e.click()}});return e}
+function puntino(e,k){const f=()=>{const si=S.alb.nu.includes(k);e.classList.toggle('dia',si&&dovuti(S,k)>0);if(e.classList.contains('nuova')==si)return;e.classList.toggle('nuova',si);if(si){e.tabIndex=0;e.setAttribute('role','button')}else{e.removeAttribute('tabindex');e.removeAttribute('role')}};f();righeF.push(f);
+ e.addEventListener('click',()=>{if(!S.alb.nu.includes(k))return;const n=leggi(k);f();e.classList.add('letta');voloD(e,n)});e.addEventListener('keydown',v=>{if(v.key=='Enter'||v.key==' '){v.preventDefault();e.click()}});return e}
 // scorre fino alla prima novità della scheda aperta
 function portaA(){const x=$('fcorpo'),e=[...x.querySelectorAll('.nuova')].find(q=>q.offsetParent);if(!e)return;const y=x.scrollTop+e.getBoundingClientRect().top-x.getBoundingClientRect().top-130;x.scrollTop=y<150?0:y}
 function passoA(){const a=S.alb;a.zolle=Math.max(a.zolle,S.plots.length);if(haStagno(S))a.canne=Math.max(a.canne,S.st.canne.length);if(haPollaio(S))a.nidi=Math.max(a.nidi,S.po.nidi.length);
  if(!haAlbum(S)||!S.mer.visto)return;const v=vociA(),n=totO(S)+totA(S);
  if(!a.visto){if(!libero()||ev)return;a.visto=true;v.forEach((q,j)=>{if(q[1])segnala(CHIAVI_A[j])});S.stelle=n;primaA=v;primaDi=a;salva(true);suono(523,659,784,1047);
-  novita({titolo:'Album e obiettivi!',foto:[[ALBUM,5],[STELLA,5]],cosa:'Colleziona le stelle!',info:`Ogni stella aumenta dell'1% tutto quello che vendi, per sempre, anche dopo il prestigio.${n?` Ne hai già ${n}!`:''} Trovi tutto sulla bacheca.`,tasto:'Va bene!'});return}
- if(n>S.stelle&&primaDi==a){let i=-1;v.forEach((x,j)=>{if(x[1]>primaA[j][1]){i=j;segnala(CHIAVI_A[j])}});suono(659,784,988,1319);if(i>=0)messaggio(`Nuova stella: ${v[i][0]}! Tocca qui per vederla.`,CHIAVI_A[i]);salva(true)}
+  novita({titolo:'Album e obiettivi!',foto:[[ALBUM,5],[STELLA,5]],cosa:'Colleziona le stelle!',info:`Ogni stella aumenta dell'1% tutto quello che vendi, per sempre, e ti regala un diamante.${n?` Ne hai già ${n}!`:''} Trovi tutto sulla bacheca.`,tasto:'Va bene!'});return}
+ // premi non ancora ritirati di una partita appena aperta: tornano fra le novità
+ if(primaDi!=a){const L=CHIAVI_P.filter(k=>dovuti(S,k)&&!a.nu.includes(k));if(L.length){a.nu.unshift(...L);const t=L.reduce((q,k)=>q+dovuti(S,k),0);messaggio(`Hai ${t} diamant${t>1?'i':'e'} da ritirare! Tocca qui.`,nuB().at(-1));salva(true)}}
+ if(n>S.stelle&&primaDi==a){let i=-1;v.forEach((x,j)=>{if(x[1]>primaA[j][1]){i=j;segnala(CHIAVI_A[j])}});suono(659,784,988,1319);if(i>=0)messaggio(`Nuova stella: ${v[i][0]}! Tocca qui: c'è un diamante.`,CHIAVI_A[i]);salva(true)}
  S.stelle=n;primaA=v;primaDi=a}
 const stelline=(n,m=3)=>{const e=el('span','stelle');for(let i=0;i<m;i++)e.append(el('i',i<n?'':'no'));e.setAttribute('role','img');e.ariaLabel=`${n} stelle su ${m}`;return e};
 // in cima a ogni scheda: quanto hai, a cosa serve e quanto manca
 function totale(x,t,px,f,max,cosa){const r=el('div','rtotale'),d=el('div'),b=el('b'),bs=el('div','barra'),i=el('i'),s=el('small');bs.append(i);d.append(b,s,bs);r.append(icona(px),d);x.append(r);righeF.push(()=>{testo(b,`${f()} / ${max}`);testo(s,cosa());i.style.width=f()/max*100+'%'});
- if(nuoviIn(t)>3){const k=bot(x,'Segna tutte come viste',()=>{S.alb.nu=S.alb.nu.filter(v=>schedaN(v)!=t);suono(784,1047);salva(true);aggiorna()},'neutro vistek');righeF.push(()=>k.hidden=!nuoviIn(t))}}
-const bonusS=()=>`stelle in tutto: vendi a +${S.stelle}%, per sempre`;
+ const K=()=>S.alb.nu.filter(v=>schedaN(v)==t),k=bot(x,'Segna tutte come viste',()=>{const n=leggi(...K());voloD(r,n)},'neutro vistek');
+ righeF.push(()=>{const L=K(),n=L.reduce((a,v)=>a+dovuti(S,v),0);k.hidden=L.length<2;testo(k,n?`Ritira tutto: ${n} diamant${n>1?'i':'e'}`:'Segna tutte come viste');classe(k,(n?'compra':'neutro')+' vistek')})}
+const bonusS=()=>`stelle in tutto: vendi a +${S.stelle}%, per sempre. Ogni nuova stella regala 1 diamante`;
 // barra con i numeri scritti dentro, come il tempo delle piante
 function barraN(){const e=el('div','barran'),i=el('i'),s=el('span');e.append(i,s);return[e,(v,q)=>{i.style.width=Math.min(1,v/q)*100+'%';testo(s,`${num(Math.min(v,q))} / ${num(q)}`)},t=>{i.style.width='100%';testo(s,t);e.classList.add('fatta')}]}
 // ogni voce si ridisegna solo quando guadagna una stella
@@ -1074,12 +1079,12 @@ function obiettivi(x){totale(x,1,STELLA,()=>S.stelle,STELLE_MAX,bonusS);
   voceA(x,n=>{const r=el('div','riga obiettivo'+(n>2?' piena':'')),d=el('div'),fo=el('div','foto'),[b,va,fine]=barraN();fo.append(icona(ICONE_OB[i]()));d.append(el('b','',o.n),el('small','',o.d),b);r.append(fo,d,stelline(n));
    righeF.push(()=>n>2?fine(`${num(o.v(S))}, completato!`):va(o.v(S),o.q[n]));return puntino(r,'o'+i)},()=>stelleO(S,i))}}
 function album(x){totale(x,2,ALBUM,()=>S.stelle,STELLE_MAX,bonusS);for(const [z,t] of PAGINE){const L=ZONE[z].lista,te=el('div','testap'),h=el('h3','pagina'),pr=el('p','premiop'),box=el('div','figurine');te.append(h,pr);x.append(puntino(te,'g'+z),box);
-  righeF.push(()=>{const q=L.filter((p,c)=>stelleA(S,z,c)).length;testo(h,t);testo(pr,paginaPiena(S,z)?`Pagina completa: +${STELLE_PAGINA} stelle!`:`Con una stella su tutte: +${STELLE_PAGINA} stelle (${q}/${L.length})`);te.classList.toggle('piena',paginaPiena(S,z))});
+  righeF.push(()=>{const q=L.filter((p,c)=>stelleA(S,z,c)).length;testo(h,t);testo(pr,paginaPiena(S,z)?`Pagina completa: +${STELLE_PAGINA} stelle!`:`Con una stella su tutte: +${STELLE_PAGINA} stelle e 1 diamante (${q}/${L.length})`);te.classList.toggle('piena',paginaPiena(S,z))});
   L.forEach((p,c)=>voceA(box,k=>{const n=k-1,e=el('div','figurina'+(n<0?' ignota':n>2?' piena':'')),[b,va,fine]=barraN();e.append(icona(z=='p'?gallina(c):figuraP(z,c)),el('b','',n<0?'???':z=='p'?GALLINE[c].uovo:nomeP(z,c)),stelline(Math.max(0,n)),n<0?el('small','','Da scoprire'):b);
    if(n>=0)righeF.push(()=>n>2?fine(num(S.alb[z][c])):va(S.alb[z][c],sogliaA(z,c,n)));return puntino(e,'a'+z+c)},()=>S.alb[z][c]?stelleA(S,z,c)+1:0))}}
 
 // collezione delle rarità: una riga per prodotto, una colonna per rarità
-function collezione(x){totale(x,3,figuraP('o',0,4),()=>trovatiR(S),72,()=>'rarità trovate: la prima di ogni tipo ti regala monete');
+function collezione(x){totale(x,3,figuraP('o',0,4),()=>trovatiR(S),72,()=>'rarità trovate: la prima di ogni tipo ti regala monete e 1 diamante');
  const L=el('div','legenda');RARI.forEach((q,i)=>{const e=el('div','r'+i);e.append(el('b','',q.n),el('span','',i?'vale x'+q.m:'normale'),el('small','',i?'1 su '+Math.round(1/q.p/(1+PERM.fortuna.passo*(S.perm.fortuna||0))):''));L.append(e)});x.append(L);
  for(const [z,t] of PAGINE){const h=el('h3','pagina');x.append(h);righeF.push(()=>testo(h,`${t} ${trovatiR(S,z)}/24`));
   ZONE[z].lista.forEach((q,c)=>voceA(x,()=>{const noto=S.alb[z][c]>0,n=S.alb.r[z][c],w=el('div','filaR'+(n.every(v=>v)?' piena':'')),k=el('div');w.append(el('b','',noto?nomeP(z,c):'???'),k);
@@ -1087,7 +1092,7 @@ function collezione(x){totale(x,3,figuraP('o',0,4),()=>trovatiR(S),72,()=>'rarit
  x.append(el('p','nota','Le probabilità valgono per i prodotti veloci: quelli lenti hanno fino al doppio della fortuna. La collezione resta anche dopo il prestigio.'))}
 
 // ========== PRODOTTO DEL MOMENTO ==========
-for(const [k,px] of [['--stella',segno('stella')],['--stellona',STELLA.img()]]){const c=el('canvas');c.width=px.width;c.height=px.height;c.getContext('2d').drawImage(px,0,0);document.documentElement.style.setProperty(k,`url(${c.toDataURL()})`)}
+for(const [k,px] of [['--stella',segno('stella')],['--stellona',STELLA.img()],['--gemma',GEMMA.img()]]){const c=el('canvas');c.width=px.width;c.height=px.height;c.getContext('2d').drawImage(px,0,0);document.documentElement.style.setProperty(k,`url(${c.toDataURL()})`)}
 const barre={o:bs,s:bp,p:bg},DOVE={o:'',s:' (stagno)',p:' (pollaio)'};
 for(const z in barre)barre[z].forEach(([b],c)=>{b.append(el('span','momento'));b.addEventListener('click',()=>{if(S.mom&&S.mom.z==z&&S.mom.c==c)messaggio(`${nomeP(z,c)}: prodotto del momento, vale x${num(moltM(S,z,c))} ancora per ${dur(S.mom.f-S.gioco)}.`)})});
 function passoM(){if(S.mom&&S.gioco>=S.mom.f&&S.mom.z=='o'){const c=S.mom.c;S.st.cesto+=Math.round(S.bag[c]*prezzo(S,c)*(moltM(S,'o',c)-1))} // quello raccolto in tempo conserva il premio
@@ -1146,7 +1151,7 @@ function diamanti(){if(!S.gdia&&haPub(S))scelta.diamanti=0;apri('Diamanti',x=>{c
  cartaG(u,iconaPot('guad'),USI.doppio.n,()=>S.doppio>0?`Attivo: ancora ${dur(S.doppio)}`:'10 minuti di gioco',()=>'Ogni vendita vale il doppio',()=>USI.doppio.c+'',()=>saldo()>=USI.doppio.c,usa('doppio',()=>{S.doppio+=USI.doppio.sec}),true);
  cartaG(u,iconaPot('tempo'),USI.salto.n,()=>{const v=resaAiutanti(S,USI.salto.sec);return v?`+${num(v)} monete`:'Servono gli aiutanti'},()=>'30 minuti di lavoro degli aiutanti, subito',()=>USI.salto.c+'',()=>saldo()>=USI.salto.c&&resaAiutanti(S,USI.salto.sec)>0,usa('salto',()=>{const v=resaAiutanti(S,USI.salto.sec);S.coins+=v;S.life+=v}),true);
  cartaG(o,iconaPot('muli'),'Guarda una pubblicità',()=>`+${PUBBLICITA.premio} diamanti`,()=>{if(!haPub(S))return`Si sblocca alla riparazione ${CASA_PUB} della casa`;const n=pubRimaste();return n>0?`Oggi ne restano ${n} su ${PUBBLICITA.alGiorno}`:'Finite per oggi, tornano domani'},()=>!haPub(S)?`Casa ${S.house}/${CASA_PUB}`:pubRimaste()>0?'Guarda':'Domani',()=>haPub(S)&&pubRimaste()>0,pubblicita).querySelector('.compra').dataset.k='pub';
- const s=el('div','nota');s.textContent='Sorprese: mentre giochi, ogni 5-10 minuti può comparire una talpa, un pacco o un\'ostrica con dei diamanti. Toccali prima che spariscano!';o.append(s);
+ const s=el('div','nota');s.textContent='Sorprese: mentre giochi, ogni 5-10 minuti può comparire una talpa, un pacco o un\'ostrica con dei diamanti. Toccali prima che spariscano!';o.append(s);if(haAlbum(S))o.append(el('div','nota','Bacheca: un diamante per ogni stella, per ogni pagina completa dell\'album e per ogni nuova rarità.'));
  if(NEGOZIO)for(const n of PACCHETTI)cartaG(o,GEMMA,`${n} diamanti`,()=>'Non ancora acquistabile',()=>'Si potrà comprare nell\'app degli store',()=>'Presto',()=>false,()=>{})})}
 $('bgemme').onclick=diamanti;
 // pubblicità di prova: nell'app vera qui partirà il video del circuito pubblicitario
