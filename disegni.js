@@ -437,3 +437,31 @@ function pratoF(){const o=new Px(140,64),R=(x,y,w,h,c)=>o.rect(x,y,w,h,c);R(0,0,
  for(const [x,c,p] of [[6,'#2f78a8','#e8892c'],[106,'#3f8f3a','#e8392c']]){const b=new Px(30,28);for(let i=0;i<26;i++)for(let j=0;j<7;j++)b.set(2+i,2+j,Math.floor(i/4)%2?'#fff3dc':c);b.rect(3,9,2,17,'#8a5630').rect(25,9,2,17,'#8a5630').rect(2,17,26,8,'#b98248').rect(2,17,26,1,'#d9a868');for(let i=0;i<5;i++)b.disc(6+i*4.5,15,1,p);b.outline();o.put(b,x,32)}
  for(const [a,b,h] of [[0,70,6],[70,140,6]])for(let x=a;x<b;x++){const t=(x-a)/(b-a),y=1+Math.round(Math.sin(t*Math.PI)*h);o.set(x,y,'#5b3a1e');if((x-a)%8==3){const c=['#e8392c','#ffd23f','#4aa3d2','#6fbf4e'][Math.floor(x/8)%4];R(x-2,y+1,5,2,c);R(x-1,y+3,3,1,c);o.set(x,y+4,c)}}
  return o}
+// ---------- i colossi dello stagno: 66 x 30, la testa a destra. Il profilo dà il corpo, poi pinne, disegno della pelle e muso
+const FORME_C=[
+ {a:9,b:9,l:44,punta:2.1,k:['#8f2f14','#d9541e','#f6863a','#ffb765','#fff0cf'],pinna:['#a8341a','#f0703a'],d:[16,33,7],pelle:(x,y,v,q)=>q>.72?4:(x+(y%4<2?0:2))%4==0&&y%2==0?v-1:x>30&&x<37&&q<.5||x>14&&x<21&&q<.45?4:v},
+ {a:6,b:6,l:50,punta:1.2,k:['#1f3d27','#35633a','#558f4a','#86b862','#eef2c8'],pinna:['#6b4a22','#a87a3a'],d:[8,18,6],pelle:(x,y,v,q)=>q>.74?4:(x*3+y*5)%11<2&&q<.62?3:x%7==0&&q<.5?0:v},
+ {a:7,b:9,l:48,punta:3,k:['#23222f','#3b3a50','#565573','#77769a','#cfc9dc'],pinna:['#2a2938','#4c4b66'],d:[27,33,6],pelle:(x,y,v,q)=>q>.7?4:rnd(x>>1,(y>>1)+40)>.8?v-1:v},
+ {a:6,b:7,l:50,punta:.9,k:['#7a4a0c','#c0801a','#eeb02c','#ffd95a','#fff6cc'],pinna:['#9a5a12','#d9921f'],d:[9,18,6],pelle:(x,y,v,q)=>q>.75?4:q>.42&&q<.56&&x%5<2?4:v}];
+function colosso(i,coda=0){const F=FORME_C[i],o=new Px(66,30),cy=15,x0=11,fine=x0+F.l-1,K=F.k,P=F.pinna;
+ const prof=t=>{const s=Math.min(1,t*1.9),e=Math.min(1,(1-t)*F.punta*1.55);return (.24+.76*Math.sin(s*Math.PI/2))*Math.sqrt(Math.max(0,1-(1-e)**2))};
+ // coda a ventaglio, più grande quella della carpa
+ const alta=i==2?6:9;for(let x=0;x<13;x++){const q=1-x/13,h=Math.round(2+alta*q),in_=Math.round(q*q*(i==2?2:7));for(let y=-h;y<=h;y++)if(Math.abs(y)>=in_-1)o.set(x+1,cy+y+Math.round(coda*q*3),(x+Math.abs(y))%3?P[1]:P[0])}
+ // pinne sopra e sotto
+ const [da,a,h]=F.d;for(let x=da;x<=a;x++){const q=(x-da)/(a-da),t=Math.round(h*Math.sin(Math.min(1,q*1.6)*Math.PI/2)*(1-q*.55))+(x%3==0?1:0),y=cy-Math.round(F.a*prof(x/F.l));for(let j=1;j<=t;j++)o.set(x+x0,y-j,x%3?P[1]:P[0])}
+ for(const s of i==1||i==3?[8]:i==2?[6,11,16]:[13,29])for(let x=0;x<8;x++){const y=cy+Math.round(F.b*prof((s+x)/F.l));for(let j=0;j<=5-Math.abs(x-3)*.9;j++)o.set(s+x+x0-j,y+j,(x+j)%3?P[1]:P[0])}
+ for(let x=0;x<F.l;x++){const p=prof(x/(F.l-1)),su=Math.round(F.a*p),giu=Math.round(F.b*p);for(let y=-su;y<=giu;y++){const q=(y+su)/(su+giu||1);let v=q<.14?1:q<.42?2:q<.6?3:q<.74?2:4;v=F.pelle(x,y+40,v,q);if(x<4)v=Math.min(v,2);o.set(x0+x,cy+y,K[Math.max(0,v)])}}
+ // branchia, pinna del petto, occhio, bocca
+ const br=fine-(i==1?15:i==3?14:12);for(let y=-3;y<=4;y++)o.set(br+(Math.abs(y)>2?-1:0),cy+y,K[0]);
+ for(let j=0;j<6;j++)for(let x=0;x<=j*.7+1;x++)o.set(br-3-j+x-1,cy+3+Math.floor(j*.8),x%2?P[0]:P[1]);
+ const ox=fine-(i==1?10:i==2?6:i==3?9:6),oy=cy-(i==2?3:2);o.rect(ox-1,oy-1,3,3,i==1||i==3?'#ffd23f':'#ffffff');o.rect(ox,oy-1,2,2,INK);o.set(ox,oy-1,'#ffffff');
+ if(i==1){for(let x=0;x<9;x++)o.set(fine-x,cy+1,K[0]);for(let x=1;x<8;x+=2)o.set(fine-x,cy+2,'#ffffff');for(let s=0;s<4;s++)for(let j=0;j<3;j++)o.set(18+s*6+j,cy-3+(s%2),'#c9d6b0')}
+ else if(i==3){for(let x=0;x<4;x++)o.set(fine-x,cy+2,K[0]);for(let x=2;x<42;x+=5){const y=cy-Math.round(F.a*prof(x/F.l));if(x<8||x>19){o.set(x0+x,y-1,K[4]);o.set(x0+x+1,y-1,K[1])}}o.map(['y.y.y','yyyyy','YrYrY'],{y:'#ffe66e',Y:'#d99a2b',r:'#e8392c'},ox-5,cy-9)}
+ else for(let x=0;x<(i==2?7:4);x++)o.set(fine-x,cy+(i==2?2:3)-(x>2?1:0)*(i==2?0:1),K[0]);
+ o.outline();
+ // baffi
+ const baffo=(x,y,dx,n)=>{y=29;while(y>cy&&!o.get(x,y))y--;for(let j=0;j<n;j++)o.set(x+Math.round(dx*Math.sin(j/n*2)),y+j,INK)};
+ if(i==2){for(let j=0;j<11;j++)o.set(fine-1-j,cy+3+Math.round(Math.sin(j/3.5)*2+j*.55),'#e8e2f2');for(let j=0;j<8;j++)o.set(fine-1+(j>>2),cy-3-j,'#e8e2f2');baffo(fine-4,cy+7,2,4)}
+ if(i==0){baffo(fine-1,cy+5,1,4);baffo(fine-4,cy+7,-1,3)}if(i==3){baffo(fine-4,cy+4,1,4);baffo(fine-7,cy+5,1,4)}
+ return o}
+const ombraC=(i,coda)=>{const o=colosso(i,coda);o.a=o.a.map(c=>c?'#123a5c':null);return o};
