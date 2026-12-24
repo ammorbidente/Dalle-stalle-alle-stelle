@@ -425,3 +425,15 @@ const DEC={
 const TETTI={rosso:{},blu:{'#d9452f':'#3f7fd0','#a62d24':'#2a5596','#f06a48':'#6fa8f0'},verde:{'#d9452f':'#4f9a4a','#a62d24':'#2f6e38','#f06a48':'#86c86a'},viola:{'#d9452f':'#8a56c8','#a62d24':'#5e368f','#f06a48':'#b488ea'}};
 let TET='rosso';const SGOMBRO={orto:[74,0],stagno:true,riva:true,pollaio:true}; // c'è posto per pupazzo di neve, zucche e tulipani
 const GIRANO={mulino:4,girandola:16,fontana:2},figD=(k,f=0)=>TETTI[k]?ricolora(house0(9),TETTI[k]):/gallo|mulino|girandola|fenicottero/.test(k)?DEC[k](f):innevata(DEC[k](f),2);
+
+// ---------- fiera del paese
+const TENDA=new Px(17,16).map(['.......kfff....','.......kff.....','.......k.......','......rwr......','.....rrwrr.....','....wrrwrrw....','...wwrrwrrww...','..rwwrrwrrwwr..','.rrwwrrwrrwwrr.','rrrwwrrwrrwwrrr','.y.y.y.y.y.y.y.','.wrrwwkkkwwrrw.','.wrrwkkkkkwrrw.','.wrrwkkkkkwrrw.'],{k:'#5b2a22',f:'#ffd23f',r:'#d8402f',w:'#fff3dc',y:'#ffd23f'},1,1).outline();
+const METALLI=[['#fff3b8','#ffd23f','#d99a2b'],['#ffffff','#cfd8de','#93a3ad'],['#ffd9b0','#d98a4b','#9c5526']];
+const COPPA=i=>{const [a,b,c]=METALLI[i];return new Px(15,15).map(['.abbbbbbbbbc.','bbabbbbbbbcbb','b.abbbbbbbc.b','b.abbbbbbbc.b','bbabbbbbbbcbb','..abbbbbbbc..','...abbbbbc...','....abbbc....','.....abc.....','.....abc.....','....abbbc....','...kkkkkkk...','...KKKKKKK...'],{a,b,c,k:'#8a5630',K:'#5b3a1e'},1,1).outline()};
+// il prato della fiera, di giorno: tendone, bancarelle e bandierine
+function pratoF(){const o=new Px(140,64),R=(x,y,w,h,c)=>o.rect(x,y,w,h,c);R(0,0,140,64,'#a9dcf2');R(0,26,140,20,'#c9ebf6');for(let x=0;x<140;x++){const y=40+Math.round(Math.sin(x/19)*3);R(x,y,1,64-y,'#7cc060');const z=49+Math.round(Math.sin(x/30+2)*1.5);R(x,z,1,64-z,'#5fa544')}
+ for(const [x,y] of [[12,15],[104,11]]){o.disc(x+6,y+4,4,'#ffffff');o.disc(x+13,y+3,5,'#ffffff');o.disc(x+20,y+5,3,'#ffffff')}
+ const T=new Px(62,46);for(let y=0;y<22;y++){const w=3+Math.round(y*1.22);for(let x=-w;x<=w;x++)T.set(31+x,8+y,Math.floor((x/w+1)*3.5)%2?'#fff3dc':'#d8402f')}for(let x=4;x<58;x++){for(let y=30;y<45;y++)T.set(x,y,Math.floor((x-4)/6)%2?'#fff3dc':'#d8402f');T.set(x,30,'#a62d24')}for(let x=3;x<59;x+=5)T.rect(x,30,4,2,'#ffd23f').rect(x+1,32,2,1,'#d99a2b');T.rect(24,34,14,11,'#5b2a22');T.rect(30,34,2,2,'#7a3a2e');T.rect(31,0,1,8,'#5b3a1e').rect(32,0,8,2,'#ffd23f').rect(32,2,6,2,'#ffd23f');T.outline();o.put(T,39,14);
+ for(const [x,c,p] of [[6,'#2f78a8','#e8892c'],[106,'#3f8f3a','#e8392c']]){const b=new Px(30,28);for(let i=0;i<26;i++)for(let j=0;j<7;j++)b.set(2+i,2+j,Math.floor(i/4)%2?'#fff3dc':c);b.rect(3,9,2,17,'#8a5630').rect(25,9,2,17,'#8a5630').rect(2,17,26,8,'#b98248').rect(2,17,26,1,'#d9a868');for(let i=0;i<5;i++)b.disc(6+i*4.5,15,1,p);b.outline();o.put(b,x,32)}
+ for(const [a,b,h] of [[0,70,6],[70,140,6]])for(let x=a;x<b;x++){const t=(x-a)/(b-a),y=1+Math.round(Math.sin(t*Math.PI)*h);o.set(x,y,'#5b3a1e');if((x-a)%8==3){const c=['#e8392c','#ffd23f','#4aa3d2','#6fbf4e'][Math.floor(x/8)%4];R(x-2,y+1,5,2,c);R(x-1,y+3,3,1,c);o.set(x,y+4,c)}}
+ return o}
