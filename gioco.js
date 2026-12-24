@@ -367,15 +367,20 @@ $('bmig').onclick=()=>zona=='stagno'?miglioraSt():zona=='pollaio'?miglioraPo():a
   riga(m.off?xo:xa,ANIMALI[k]?animale(k,'fermo'):iconaPot(k),m.n,()=>m.d,()=>S.up[k]<m.max?costoMig(S,k):null,()=>S.up[k]++,()=>m.ora(S.up[k],S),()=>S.up[k]/m.max,()=>S.up[k]+'/'+m.max).dataset.k=k}});
 function carretto(x){if(!haCarretto(S))return;const r=el('div','riga'),d=el('div'),fo=el('div','foto');fo.append(icona(iconaPot('carro')));d.append(el('b','','Carretto del mercato'),el('small','','Vende da solo il raccolto'),el('strong','ora','Ora: attivo'));r.append(fo,d,el('span','premio','Ottenuto'));x.append(r)}
 let conferma=0;
-function casa(){apri(`Casa di ${S.name}`,x=>{const c=icona(house(S.house));c.classList.add('casagr');x.append(c);
- const b=el('div','barra'),i=el('i');i.style.width=S.house/12*100+'%';b.append(i);x.append(el('p','',`Riparazioni fatte: ${S.house} su 12. Ognuna aumenta del 20% il valore del raccolto.`),b);
- if(S.house<12){const [n,d]=RIPARAZIONI[S.house],k=costoCasa(S);x.append(el('h3','',n),el('p','',d));const z=el('button','compra largo'),p=el('span','prezzo');z.append(p);x.append(z);z.onclick=()=>{if(paga(k)){const v=fase();S.house++;salva(true);aggiorna();casa();ripara(n,v)}};
-  righeF.push(()=>{testo(p,S.coins>=k?`Ripara: ${num(k)} monete`:`${num(S.coins)} / ${num(k)} monete`);z.disabled=S.coins<k})}
- else x.append(el('p','','La casa è completa.'));
- if(S.house<CASA_STAGNO)x.append(el('p','ricompensa',`Alla riparazione numero ${CASA_STAGNO} si apre una nuova zona da esplorare.`));
- if(S.runs>=PODERI_POLLAIO&&S.house<CASA_POLLAIO)x.append(el('p','ricompensa',`Alla riparazione numero ${CASA_POLLAIO} si apre il pollaio.`));
- if(S.house<12&&!haCarretto(S))x.append(el('p','ricompensa','Completa la casa per sbloccare il nuovo podere e la sua ricompensa: il carretto che vende da solo il raccolto.'));
- if(S.house>11)bot(x,'Vai al prestigio',prestigio,'compra largo')})}
+// casa: com'è e come diventa, il valore, le tacche, i prossimi premi; riparazione e pulsante sempre in vista in fondo
+const rigaPremio=(x,px,nome,d,fatti,quanti,ombra)=>{const r=el('div','ppremio'),m=el('div'),v=el('span'),c=icona(px);if(ombra)c.className='ombra';m.append(el('b','',nome),el('small','',d));v.append(el('strong','',`${fatti}/${quanti}`),el('small','','riparazioni'));r.append(c,m,v);x.append(r)};
+function casa(){apri(`Casa di ${S.name}`,x=>{$('foglio').className='prest casa';const h=S.house,fine=h>11,volte=n=>'x'+num(Math.round(1.2**n*10)/10);
+ const v=el('div','cviste');for(const [t,n] of fine?[['',h]]:[['Adesso',h],['Dopo',h+1]]){const d=el('div');d.append(icona(house(n)));if(t)d.append(el('small','',t));v.append(d)}x.append(v);
+ const cf=el('div','pconf');for(const [t,n] of fine?[['Valore dei prodotti',h]]:[['Valore prodotti',h],['Dopo la riparazione',h+1]]){const d=el('div');d.append(el('small','',t),el('b','',volte(n)));if(cf.firstChild)cf.append(el('i','','➜'));cf.append(d)}if(fine)cf.classList.add('uno');x.append(cf);
+ const tc=el('div','ctacche');for(let i=0;i<12;i++)tc.append(el('i',i<h?'si':i==h?'ora':''));const tr=el('div','pcasa');tr.append(el('span','','Riparazioni fatte'),el('b','',`${h}/12`));x.append(tr,tc);
+ // i prossimi due premi legati alla casa
+ const pr=[];if(!haPub(S))pr.push([GEMMA,'Diamanti extra','Guardando le pubblicità',CASA_PUB]);if(h<CASA_STAGNO)pr.push(S.runs?[pesce(1),'Stagno','Riapre la zona di pesca',CASA_STAGNO]:[pesce(1),'Nuova zona','Un posto da esplorare',CASA_STAGNO,1]);if(S.runs>=PODERI_POLLAIO&&h<CASA_POLLAIO)pr.push([gallina(0),'Pollaio','La zona delle galline',CASA_POLLAIO]);if(!fine)pr.push(haCarretto(S)?[iconaPot('seme'),'Prestigio',"Nuovo podere e semi d'oro",12]:[iconaPot('carro'),'Prestigio e carretto','Vende da solo il raccolto',12]);
+ if(pr.length){x.append(el('h3','','Prossimi premi'));for(const [px,n,d,q,o] of pr.slice(0,2))rigaPremio(x,px,n,d,h,q,o)}
+ const piede=el('div','ppiede');x.append(piede);
+ if(fine){piede.append(el('p','cfatta','La casa è completa!'));bot(piede,'Vai al prestigio',prestigio,'compra largo');return}
+ const [n,d]=RIPARAZIONI[h],k=costoCasa(S),z=el('button','compra largo'),p=el('span','prezzo');z.append(p);piede.append(el('b','cnome',n),el('small','',d),z);
+ z.onclick=()=>{if(paga(k)){const v=fase();S.house++;salva(true);aggiorna();casa();ripara(n,v)}};
+ righeF.push(()=>{testo(p,S.coins>=k?`Ripara: ${num(k)} monete`:`${num(S.coins)} / ${num(k)} monete`);z.disabled=S.coins<k})})}
 // ---------- prestigio: si vede sempre, si può usare a casa completata. Ordine fisso: quanto guadagni, i premi, cosa resta, il pulsante sempre in vista
 const NOMI_SEMI=q=>q==1?"seme d'oro":"semi d'oro";
 function prestigio(){const pronto=S.house>11;apri('Prestigio',x=>{$('foglio').className='prest';
