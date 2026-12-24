@@ -1,0 +1,161 @@
+:root{color-scheme:light;--legno:#5b3a1e;--scuro:#3b2413;--carta:#fff6da;--ink:#2b1c10;--oro:#ffd23f;--rosso:#c93a22;--verde:#3a7d34}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#2f6b2c;color:var(--ink);font:600 16px/1.35 Nunito,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,#coins,#nome,#azioni button,.prezzo{font-family:"Jersey 10",Nunito,sans-serif;font-weight:400;line-height:1;margin:0}
+canvas{image-rendering:pixelated}
+button{font:800 16px/1.1 Nunito,sans-serif;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:-3px;box-shadow:0 0 0 3px var(--ink)}
+#app{height:100%;max-width:480px;margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--legno)}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;color:var(--carta)}
+#bnome{display:flex;align-items:center;gap:8px;background:none;min-height:44px;padding:0}
+#nome{font-size:27px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#faccia{width:45px;height:35px}
+#soldi{display:flex;align-items:center;gap:7px;background:var(--scuro);padding:5px 12px;flex:none}
+#coins{font-size:32px;color:var(--oro)}.coin{width:27px;height:27px}
+#campo{overflow-y:auto;overscroll-behavior:contain;background:#6cc244}
+#scena{position:relative}#cv{display:block;width:100%}
+#bcasa2{position:absolute;background:none;left:5%;width:49%}
+#zolle button,#canne button,#nidi button{position:absolute;background:none;padding:0;display:grid;place-items:center}
+.cartello{background:#d3a066;border:3px solid var(--scuro);color:var(--ink);padding:3px 8px 4px;font:400 23px/1 "Jersey 10",sans-serif;white-space:nowrap}
+.cartello.no{background:#a59a86}
+.tempo{align-self:end;font:800 13px/1 Nunito,sans-serif;color:#fff;background:#2e1c1acc;padding:2px 5px;margin-bottom:9%}
+.su{position:absolute;pointer-events:none;font:400 20px/1 "Jersey 10",sans-serif;color:#fff;text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink);animation:su .9s ease-out forwards;transform:translateX(-50%);white-space:nowrap}
+.su.oro{color:var(--oro)}
+@keyframes su{to{transform:translate(-50%,-46px);opacity:0}}
+footer{background:var(--legno);padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));color:var(--carta)}
+#aiuto{margin:0 2px 8px;min-height:22px;text-align:center}
+#semi,#pesci,#galline{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#semi button,#pesci button,#galline button{position:relative;background:var(--scuro);color:var(--carta);height:66px;padding:4px 0;display:grid;justify-items:center;align-content:space-between;font-size:13px;border:3px solid transparent}
+#semi canvas{height:33px}#pesci canvas,#galline canvas{height:auto;width:88%;max-width:48px;margin:auto}#semi button[aria-pressed=true],#pesci button[aria-pressed=true],#galline button[aria-pressed=true]{background:var(--carta);color:var(--ink);border-color:var(--oro)}
+#semi .chiuso canvas,#pesci .chiuso canvas,#galline .chiuso canvas{filter:brightness(0) opacity(.45)}#semi .ok,#pesci .ok,#galline .ok{border-color:#74c04a}
+#azioni{display:grid;grid-template-columns:1.35fr 1.05fr .85fr 1.15fr;gap:5px;margin-top:8px}
+#azioni button{min-height:52px;font-size:25px;background:var(--carta);border-bottom:5px solid #0004;color:var(--ink);position:relative;padding:2px}
+#azioni #bvendi{background:var(--oro)}#azioni #bvendi:disabled{background:#8a6a48;color:#ead9b5;cursor:default}
+#azioni .nuovo::after{content:"";position:absolute;right:5px;top:5px;width:11px;height:11px;background:#e8392c}
+dialog{border:6px solid var(--legno);background:var(--carta);color:var(--ink);padding:0;width:min(468px,calc(100% - 12px));max-width:none}
+dialog::backdrop{background:#1d110acc}
+#foglio{margin:auto auto 6px;max-height:88%;overflow:hidden}#foglio[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.testa{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 14px;background:var(--legno);color:var(--carta)}
+.testa h2{font-size:32px}.testa button{min-height:44px;padding:0 14px;background:var(--rosso);color:#fff}
+#fcorpo{overflow-y:auto;padding:12px 14px 20px;overscroll-behavior:contain}
+#fcorpo h3{font-size:27px;margin:16px 0 4px}#fcorpo h3:first-child{margin-top:0}
+#fcorpo p{margin:4px 0}
+.riga{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr) 80px;gap:8px;align-items:center;padding:5px 6px;background:#fffdf3;border:2px solid #d9bd85;border-bottom-width:4px}
+.foto{width:56px;height:62px;display:grid;grid-template-rows:1fr 17px;place-items:center;background:linear-gradient(#bfe3f2 0 68%,#8cc765 68%)}
+#t-pesci .foto,#t-attrezzi-st .foto,#t-aiutanti-st .foto{background:linear-gradient(#bfe3f2 0 40%,#5aabd6 40%)}
+.liv{width:100%;font:800 11.5px/17px Nunito,sans-serif;text-align:center;color:#fff;background:var(--legno);white-space:nowrap}
+.riga canvas{width:44px;height:38px;object-fit:contain}.riga b{display:block;font:400 21px/.95 "Jersey 10",sans-serif}.riga small{font-size:13px;line-height:1.2;display:block}
+.avanza{height:6px;background:#e6d3a6;margin:3px 0}.avanza i{display:block;height:100%;background:#5fa544}
+.compra.max:disabled{background:#ffd23f;color:var(--ink);border-bottom-color:#b98a1f}
+.compra{min-height:48px;background:var(--verde);color:#fff;border-bottom:4px solid #0004;padding:2px 6px}
+.compra .prezzo{font-size:23px;display:block}.compra:disabled{background:#d9c69b;color:#5d4a2e;cursor:default}
+.barra{height:14px;background:#d9c69b;margin:8px 0}.barra i{display:block;height:100%;background:var(--verde)}
+.largo{width:100%;min-height:54px;margin-top:8px}.casagr{display:block;width:min(100%,300px);margin:0 auto 8px}
+.neutro{background:#e9d3a2;border-bottom:4px solid #0003;min-height:48px;padding:0 12px;width:100%;margin-top:8px}
+#inizio{margin:auto;padding:22px}#finizio{display:grid;gap:12px;justify-items:center;text-align:center}
+#finizio h1{font-size:40px;line-height:.9}#finizio p{margin:0}#ritratto{width:140px}
+input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:center;border:3px solid var(--legno);background:#fff;color:var(--ink);border-radius:0;-webkit-user-select:text;user-select:text}
+#via{width:100%;min-height:56px;background:var(--rosso);color:#fff;font-size:20px;border-bottom:5px solid #0004}
+@media(prefers-reduced-motion:reduce){.su{animation:none}}
+.riga .ora{display:block;color:#b52c16;font-size:14px;line-height:1.2;margin-top:2px;font-weight:800}
+#ora{position:absolute;left:8px;top:8px;font:400 21px/1 "Jersey 10",sans-serif;color:#fff;background:#2e1c1a99;padding:4px 8px;pointer-events:none}
+#ritorno{margin:auto}.rit{padding:16px;text-align:center}.rit p{margin:8px 0}
+#rani{display:flex;justify-content:center;align-items:end;gap:22px}#rani canvas{height:66px}
+.rs{display:flex;justify-content:center;align-items:center;gap:10px}#rsoldi{font:400 48px/1 "Jersey 10",sans-serif}
+.premio{display:grid;place-items:center;min-height:48px;background:#ffd23f;border:3px dashed #8a5a12;font:400 23px/1 "Jersey 10",sans-serif}
+#fcorpo .ricompensa{background:#ffe9a8;border:3px dashed #b98a1f;padding:8px 10px;margin:10px 0}
+.quanti{min-width:28px;height:28px;padding:0 7px;display:grid;place-items:center;background:var(--rosso);color:#fff;font:800 15px/1 Nunito,sans-serif}.quanti[hidden]{display:none}
+#novita{margin:auto}#novita .testa{justify-content:center;background:var(--rosso)}#novita .testa h2{font-size:38px}
+#nfoto{display:flex;justify-content:center;align-items:flex-end;gap:20px;padding:22px 10px 0;background:linear-gradient(#a5d8f0 0 74%,#7d4a28 74%);margin:-16px -16px 14px}
+#nfoto canvas{height:auto;zoom:1}#ncosa{font-size:34px}
+@media(prefers-reduced-motion:no-preference){#novita[open]{animation:salta .35s ease-out}#nfoto canvas:last-child{animation:su2 .7s ease-in-out infinite alternate}}
+@keyframes salta{0%{transform:scale(.6)}70%{transform:scale(1.05)}}@keyframes su2{to{transform:translateY(-7px)}}
+#lavori{margin:auto}#lavori .testa{justify-content:center;background:var(--rosso)}#lavori .testa h2{font-size:38px}
+#clav,#cnov{display:block;width:100%;aspect-ratio:134/92}#cnome{font-size:32px}#cinfo{min-height:44px}
+[hidden]{display:none!important}
+#vie{position:absolute;right:8px;top:8px;display:flex;gap:6px}#bzona,#bzona2{position:relative;min-height:44px;padding:0 13px;font:400 25px/1 "Jersey 10",sans-serif;background:#d3a066;border:3px solid var(--scuro);color:var(--ink)}
+#bzona.nuovo::after,#bzona2.nuovo::after{content:"";position:absolute;right:-6px;top:-6px;width:13px;height:13px;background:#e8392c}
+#nfoto.acqua{background:linear-gradient(#a5d8f0 0 38%,#4a9bcb 38%);padding-bottom:18px}
+.gesto{align-self:start;font:400 20px/1 "Jersey 10",sans-serif;background:var(--carta);color:var(--ink);border:2px solid var(--scuro);padding:1px 6px 3px;white-space:nowrap}
+.gesto.tira{font-size:25px;background:#fff}.gesto.oro{background:#ffd23f}
+#canne .tempo{align-self:start;margin:0}#nidi .tempo{align-self:end;margin:0 0 12%}
+.passi{margin:4px 0 8px;padding-left:22px}.passi li{margin:5px 0}
+/* finestra dei potenziamenti: altezza fissa, linguette sempre in vista */
+.borsa{display:flex;align-items:center;gap:6px;margin-left:auto;margin-right:10px;font:400 27px/1 "Jersey 10",sans-serif;color:var(--oro);white-space:nowrap}.borsa .coin{width:22px;height:22px}
+#foglio.schede{height:min(82%,600px)}#foglio.schede #fcorpo{padding:0 8px 10px;background:#f3e2b6}
+.linguette{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 -8px 8px;padding:2px 6px 0;background:var(--legno)}
+.linguette button{position:relative;display:grid;grid-template-rows:28px 32px;justify-items:center;align-items:center;padding:4px 4px 2px;background:#8a6238;color:#ffeec4;font:400 19px/.85 "Jersey 10",sans-serif}
+.linguette canvas{height:28px;width:44px;object-fit:contain}
+.linguette [aria-selected=true]{background:#f3e2b6;color:var(--ink)}
+.linguette button:focus-visible{outline-color:var(--ink)}
+.linguette .quanti{position:absolute;right:4px;top:4px;min-width:22px;height:22px;padding:0 5px;font-size:13px}
+.carte{display:grid;gap:5px}#fcorpo .nota{margin:0;padding:8px 10px;font-size:14px;line-height:1.3;background:#ffe9a8}
+.preso{animation:preso .35s}@keyframes preso{0%{background:#d3f0b4;transform:scale(.98)}60%{transform:scale(1.01)}}
+.riga .ora::first-letter{text-transform:uppercase}
+#azioni button{font-size:clamp(20px,6vw,24px)}
+#bprest small{display:block;font:800 12px/1 Nunito,sans-serif;margin-top:3px}
+#azioni #bprest{background:#e2cfa0;color:#5d4a2e}#azioni #bprest.pronto{background:var(--oro);color:var(--ink);animation:invita 1.4s infinite}
+@keyframes invita{50%{background:#fff0a8}}@media(prefers-reduced-motion:reduce){#azioni #bprest.pronto{animation:none}}
+.semi-oro{display:flex;align-items:center;gap:14px;padding:10px 14px;margin-bottom:10px;background:var(--scuro);color:var(--carta)}.semi-oro canvas{width:58px;height:auto;flex:none}.semi-oro b{display:block;font:400 36px/1 "Jersey 10",sans-serif;color:var(--oro)}.semi-oro small{font-size:14px;line-height:1.25;display:block}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.due>div{padding:8px 10px;background:#dcedbf}.due>div+div{background:#f3d3c4}.due p{font-size:14px;line-height:1.3}
+#fcorpo .due h3{margin:0;font-size:22px}
+/* i pop-up entrano con un piccolo rimbalzo */
+@media(prefers-reduced-motion:no-preference){
+#lavori[open],#novita[open],#ritorno[open]{animation:entra .22s cubic-bezier(.3,1.5,.6,1)}.salta{animation:salta .35s cubic-bezier(.3,1.8,.5,1)}
+#nfoto canvas{animation:sbuca .35s cubic-bezier(.3,1.7,.5,1) both}#nfoto canvas:nth-child(2){animation-delay:.1s}#nfoto canvas:nth-child(3){animation-delay:.2s}
+}
+@keyframes entra{from{transform:scale(.8);opacity:0}}@keyframes salta{from{transform:scale(1.5)}}@keyframes sbuca{from{transform:translateY(60px) scale(.4);opacity:0}}
+.volante{position:fixed;left:0;top:0;width:24px;height:24px;pointer-events:none;z-index:9}
+@media(prefers-reduced-motion:no-preference){
+.incassa{animation:incassa .3s}#azioni button:active,#semi button:active,#pesci button:active,#galline button:active,.compra:active{transform:translateY(2px) scale(.97)}
+#semi [aria-pressed=true] canvas,#pesci [aria-pressed=true] canvas,#galline [aria-pressed=true] canvas{animation:dondola 1.6s ease-in-out infinite}
+.foto canvas{animation:dondola 2.4s ease-in-out infinite}
+}
+@keyframes incassa{40%{transform:scale(1.13);background:#7a5a1e}}@keyframes dondola{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-1px)}}
+.su.piccolo{font:800 12px/1 Nunito,sans-serif;text-shadow:1px 0 var(--ink),-1px 0 var(--ink),0 1px var(--ink),0 -1px var(--ink);animation-duration:1.4s}
+/* diamanti */
+#bgemme{display:flex;align-items:center;gap:5px;margin-left:auto;min-height:44px;padding:0 8px;background:var(--scuro);color:#8fe3ff;flex:none}#bgemme canvas{width:26px;height:22px}#gemme{font:400 28px/1 "Jersey 10",sans-serif}#bgemme span{font:400 24px/18px "Jersey 10",sans-serif;width:20px;height:20px;background:var(--verde);color:#fff}
+#bnome{min-width:0;flex:0 1 auto;overflow:hidden}#bnome canvas{flex:none}
+#bonus{position:absolute;left:72px;top:38px;font:400 19px/1 "Jersey 10",sans-serif;background:var(--oro);color:var(--ink);padding:3px 7px;pointer-events:none}
+#evento{position:absolute;z-index:3;width:56px;height:64px;background:none;padding:0}
+.su.gemma{color:#8fe3ff}
+.bgem,[data-t=Diamanti] .borsa:not(.bgem){display:none}[data-t=Diamanti] .bgem{display:flex;color:#8fe3ff}.bgem canvas{width:26px!important;height:22px!important}
+@media(max-width:345px){header{gap:5px;padding-left:8px;padding-right:8px}#bgemme span{display:none}#soldi{padding:5px 8px}}
+.compra.gemma{display:flex;align-items:center;justify-content:center;gap:5px;background:#2673a8}.compra.gemma canvas{width:24px;height:20px;animation:none}.compra.gemma:disabled{background:#d9c69b}
+#pubblicita{margin:auto}.spot{display:grid;place-content:center;gap:6px;min-height:200px;padding:16px;background:#2b2b33;color:#fff;border:3px dashed #8c8c9c}.spot b{font:400 32px/1 "Jersey 10",sans-serif}
+.compra.gemma.max canvas{display:none}
+.compra.gemma.max:disabled{background:#ffd23f}
+#vie.tre button{font-size:22px;padding:0 9px}#galline canvas{max-width:42px}
+#besci{position:absolute;left:8px;top:96px;min-height:44px;padding:0 12px;z-index:4;font:400 21px/1 "Jersey 10",sans-serif;background:var(--rosso);color:#fff;border:3px solid var(--scuro)}
+#nidi .gesto.vuota{background:#e8392c;color:#fff}
+#brich{position:absolute;left:8px;top:40px;width:56px;height:46px;padding:0;background:none;display:grid;place-items:center;z-index:2}#brich canvas{width:54px;height:38px}
+#brich span{position:absolute;right:-5px;top:-4px;min-width:20px;padding:2px 4px;font:400 18px/1 "Jersey 10",sans-serif;background:#e8392c;color:#fff}#brich span:empty{display:none}#brich.pronta span{background:var(--verde)}
+.chiede{position:absolute;left:-3px;top:-3px;min-width:18px;padding:1px 3px;font:400 17px/1 "Jersey 10",sans-serif;background:#ff9a3c;color:var(--ink)}.chiede:empty{display:none}
+.richiesta{background:#fffdf3;border:2px solid #d9bd85;border-bottom-width:4px;padding:8px;margin-bottom:8px}.richiesta.pronta{border-color:#5fa544}
+.rtesta{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;align-items:center}.rtesta canvas{width:60px;height:64px;background:#bfe3f2}.rtesta b{display:block;font:400 25px/1 "Jersey 10",sans-serif}.rtesta small{font-size:14px;line-height:1.25;display:block;margin-top:3px}
+.rprod{display:grid;gap:5px;margin:8px 0}.rprod div{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}.rprod canvas{width:36px;height:28px;object-fit:contain}.rprod .avanza{grid-column:2/4;margin:0;display:block}.rprod strong{font-weight:800}.rprod .ok strong{color:#2d6e28}
+.rfondo{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:8px;align-items:center}.rpremio{font:400 23px/1 "Jersey 10",sans-serif;color:#b52c16}.rpremio small{display:block;font:600 13px/1.2 Nunito,sans-serif;color:var(--ink)}.rfondo .compra{font:400 23px/1 "Jersey 10",sans-serif}
+.rcambia{background:none;text-decoration:underline;font-size:13px;min-height:44px;padding:0 4px;color:var(--ink)}
+.rattesa{padding:14px 10px;font-size:15px;background:#ffe9a8;margin-bottom:8px}
+@media(prefers-reduced-motion:no-preference){.grazie .rtesta canvas{animation:su2 .35s ease-in-out infinite alternate}#brich.pronta canvas{animation:dondola 1.2s ease-in-out infinite}}
+.momento{position:absolute;right:-5px;top:-6px;width:24px;height:24px;background:var(--stella) center/contain no-repeat;image-rendering:pixelated;pointer-events:none}.momento[hidden]{display:none}
+#vie [data-stella]::before{content:"";position:absolute;left:-8px;top:-8px;width:24px;height:24px;background:var(--stella) center/contain no-repeat;image-rendering:pixelated}
+@media(prefers-reduced-motion:no-preference){.momento{animation:dondola 1.4s ease-in-out infinite}}
+.stelle{display:flex;gap:1px;justify-content:center}.stelle i{width:22px;height:22px;background:var(--stellona) center/contain no-repeat;image-rendering:pixelated}.stelle .no{filter:grayscale(1) brightness(1.1);opacity:.35}
+.riga.obiettivo{grid-template-columns:56px minmax(0,1fr) 70px}.obiettivo .foto{grid-template-rows:1fr}.obiettivo .avanza{margin-top:6px}
+.pagina{font-size:26px!important;margin:10px 0 0!important}.premiop{font-size:14px;margin:0!important}
+.figurine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.figurina{display:grid;justify-items:center;align-content:space-between;gap:3px;min-height:128px;padding:6px 3px;background:#fffdf3;border:2px solid #d9bd85;border-bottom-width:4px;text-align:center}
+.figurina canvas{width:56px;height:46px;object-fit:contain}.figurina b{font:400 18px/.95 "Jersey 10",sans-serif}.figurina small{font-size:12.5px}.figurina.ignota{background:#e9d3a2}.figurina.ignota canvas{filter:brightness(0) opacity(.4)}.figurina.piena{border-color:#e0a022;background:#fff3bd}
+#brich[data-stella]::before{content:"";position:absolute;left:-7px;top:-7px;width:26px;height:26px;background:var(--stellona) center/contain no-repeat;image-rendering:pixelated}
+#mira{position:fixed;z-index:6;pointer-events:none;border:3px dashed var(--oro);box-shadow:0 0 0 2px #2b1c1088}#mira[hidden]{display:none}
+#freccia{position:absolute;left:50%;bottom:calc(100% - 14px);width:45px;height:51px;margin-left:-22px;image-rendering:pixelated}
+#mira.sotto #freccia{bottom:auto;top:calc(100% - 8px);animation:none;transform:scaleY(-1)}
+#salta{position:absolute;left:8px;top:40px;min-height:44px;padding:0 10px;z-index:2;font:400 20px/1 "Jersey 10",sans-serif;background:#2e1c1acc;color:#fff}
+@media(prefers-reduced-motion:no-preference){#freccia{animation:indica .5s ease-in-out infinite alternate}}@keyframes indica{to{transform:translateY(-9px)}}
+.stat{display:grid;grid-template-columns:1fr auto;margin:6px 0}.stat dt,.stat dd{margin:0;padding:7px 8px}.stat dd{text-align:right;font-weight:800}.stat dt:nth-of-type(odd),.stat dd:nth-of-type(odd){background:#f3e2b6}
+#fcorpo .versione{margin:10px 0;text-align:center;font-size:13px;user-select:none;-webkit-user-select:none}
+.voce{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start;padding:8px 0;border-bottom:2px solid #e2cfa0}.voce .foto{display:grid;place-items:center;width:52px;height:48px}.voce canvas{width:44px;height:40px;object-fit:contain}#fcorpo .voce p{margin:2px 0 0;font-size:15px;line-height:1.35}
+.codice{display:block;width:100%;box-sizing:border-box;margin:6px 0;padding:8px;border:3px solid var(--scuro);background:#fff;color:var(--ink);font:600 16px/1.3 ui-monospace,monospace;word-break:break-all;resize:none}
+#fcorpo .esito{min-height:22px;color:#a32414;font-weight:800}
+@media(max-height:680px){#inizio{padding:12px}#finizio{gap:8px}#ritratto{width:84px}#finizio .neutro{margin-top:0}}
