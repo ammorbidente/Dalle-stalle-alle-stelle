@@ -369,10 +369,20 @@ function carretto(x){if(!haCarretto(S))return;const r=el('div','riga'),d=el('div
 let conferma=0;
 // casa: com'è e come diventa, il valore, le tacche, i prossimi premi; riparazione e pulsante sempre in vista in fondo
 const rigaPremio=(x,px,nome,d,fatti,quanti,ombra)=>{const r=el('div','ppremio'),m=el('div'),v=el('span'),c=icona(px);if(ombra)c.className='ombra';m.append(el('b','',nome),el('small','',d));v.append(el('strong','',`${fatti}/${quanti}`),el('small','','riparazioni'));r.append(c,m,v);x.append(r)};
+// pezzi comuni alle finestre di casa, stagno e pollaio: com'è e come diventa, il guadagno, le tacche
+function viste(x,px){const v=el('div','cviste');px.forEach((o,i)=>{const d=el('div');d.append(icona(o));if(px[1])d.append(el('small','',i?'Dopo':'Adesso'));v.append(d)});x.append(v);return v}
+function confronto(x,voci){const cf=el('div','pconf'+(voci[1]?'':' uno'));voci.forEach(([t,n],i)=>{const d=el('div');d.append(el('small','',t),el('b','',n));if(i)cf.append(el('i','','➜'));cf.append(d)});x.append(cf)}
+function tacche(x,nome,n,max){const tc=el('div','ctacche'),tr=el('div','pcasa');tc.style.gridTemplateColumns=`repeat(${max},1fr)`;for(let i=0;i<max;i++)tc.append(el('i',i<n?'si':i==n?'ora':''));tr.append(el('span','',nome),el('b','',`${n}/${max}`));x.append(tr,tc)}
+// stagno e pollaio: stessa finestra, cambiano disegni e parole
+function schedaZona(o){const n=o.posti().length;apri(o.titolo,x=>{$('foglio').className='prest casa';const fine=n>=o.max;
+ viste(x,(fine?[n]:[n,n+1]).map(k=>o.vista(k,n))).classList.add('zona');confronto(x,(fine?[n]:[n,n+1]).map((k,i)=>[i?'Dopo i lavori':o.cosa,String(k)]));tacche(x,o.livelli[n-1].n,n,o.max);
+ x.append(el('h3','',o.come));const g=el('ol','cpassi');for(const t of o.passi())g.append(el('li','',t));x.append(g);
+ const piede=el('div','ppiede');x.append(piede);if(fine){piede.append(el('p','cfatta',o.finito));return}
+ const q=o.livelli[n],k=o.costi[n],z=el('button','compra largo'),p=el('span','prezzo');z.append(p);piede.append(el('b','cnome',q.fai),el('small','',q.d),z);
+ z.onclick=()=>{if(n==o.posti().length&&paga(k)){o.posti().push(null);o.nuovo?.(n);salva(true);zolle();aggiorna();schedaZona(o);o.festa(n)}};
+ righeF.push(()=>{testo(p,S.coins>=k?`Amplia: ${num(k)} monete`:`${num(S.coins)} / ${num(k)} monete`);z.disabled=S.coins<k})})}
 function casa(){apri(`Casa di ${S.name}`,x=>{$('foglio').className='prest casa';const h=S.house,fine=h>11,volte=n=>'x'+num(Math.round(1.2**n*10)/10);
- const v=el('div','cviste');for(const [t,n] of fine?[['',h]]:[['Adesso',h],['Dopo',h+1]]){const d=el('div');d.append(icona(house(n)));if(t)d.append(el('small','',t));v.append(d)}x.append(v);
- const cf=el('div','pconf');for(const [t,n] of fine?[['Valore dei prodotti',h]]:[['Valore prodotti',h],['Dopo la riparazione',h+1]]){const d=el('div');d.append(el('small','',t),el('b','',volte(n)));if(cf.firstChild)cf.append(el('i','','➜'));cf.append(d)}if(fine)cf.classList.add('uno');x.append(cf);
- const tc=el('div','ctacche');for(let i=0;i<12;i++)tc.append(el('i',i<h?'si':i==h?'ora':''));const tr=el('div','pcasa');tr.append(el('span','','Riparazioni fatte'),el('b','',`${h}/12`));x.append(tr,tc);
+ viste(x,(fine?[h]:[h,h+1]).map(house));confronto(x,fine?[['Valore dei prodotti',volte(h)]]:[['Valore prodotti',volte(h)],['Dopo la riparazione',volte(h+1)]]);tacche(x,'Riparazioni fatte',h,12);
  // i prossimi due premi legati alla casa
  const pr=[];if(!haPub(S))pr.push([GEMMA,'Diamanti extra','Guardando le pubblicità',CASA_PUB]);if(h<CASA_STAGNO)pr.push(S.runs?[pesce(1),'Stagno','Riapre la zona di pesca',CASA_STAGNO]:[pesce(1),'Nuova zona','Un posto da esplorare',CASA_STAGNO,1]);if(S.runs>=PODERI_POLLAIO&&h<CASA_POLLAIO)pr.push([gallina(0),'Pollaio','La zona delle galline',CASA_POLLAIO]);if(!fine)pr.push(haCarretto(S)?[iconaPot('seme'),'Prestigio',"Nuovo podere e semi d'oro",12]:[iconaPot('carro'),'Prestigio e carretto','Vende da solo il raccolto',12]);
  if(pr.length){x.append(el('h3','','Prossimi premi'));for(const [px,n,d,q,o] of pr.slice(0,2))rigaPremio(x,px,n,d,h,q,o)}
@@ -396,7 +406,7 @@ function prestigio(){const pronto=S.house>11;apri('Prestigio',x=>{$('foglio').cl
  const due=el('div','due');for(const [tit,voci] of [['Resta tuo',["Semi d'oro",'Diamanti e acquisti','Album e stelle',...(haCarretto(S)?['Carretto']:[])]],['Ricomincia',['Monete e zolle','Livelli e aiutanti',`Casa (costo x${num(Math.round(rincaro(S.runs+1)/rincaro(S.runs)*10)/10)})`,...(S.house>=CASA_STAGNO||S.runs?[haPollaio(S)||S.runs>=PODERI_POLLAIO?'Stagno e pollaio':'Stagno']:[])]]]){const d=el('div'),u=el('ul');d.append(el('h3','',tit),u);for(const v of voci)u.append(el('li','',v));due.append(d)}x.append(due);
  const piede=el('div','ppiede');x.append(piede);x=piede;
  if(pronto)bot(x,'Riparti con un nuovo podere',b=>{if(Date.now()-conferma>4000){conferma=Date.now();b.textContent='Sicuro? Tocca ancora per ripartire';setTimeout(()=>b.textContent='Riparti con un nuovo podere',4000);return}
-   conferma=0;const o=S;S=nuovo(o.name);S.gold=o.gold+semiOro(o);S.runs=o.runs+1;S.mute=o.mute;S.musica=o.musica;S.gioco=o.gioco;S.pres=o.pres;S.gdia=o.gdia;S.primo=o.primo||(o.runs?0:o.gioco);S.gemme=o.gemme;S.perm=o.perm;S.doppio=o.doppio;S.evento=o.evento;S.pub=o.pub;S.mer={visto:o.mer.visto,fatte:o.mer.fatte,r:[]};S.alb=o.alb;S.alb.mon+=o.life;S.stelle=o.stelle;zolle();$('foglio').close();suono(523,659,784,1047);messaggio(S.runs==1?'Hai ottenuto il carretto: ora il raccolto si vende da solo!':`Nuovo podere! Semi d'oro: ${S.gold}.`);salva(true);aggiorna()},'compra largo');
+   conferma=0;const o=S;S=nuovo(o.name);S.gold=o.gold+semiOro(o);S.runs=o.runs+1;S.mute=o.mute;S.musica=o.musica;S.gioco=o.gioco;S.pres=o.pres;S.gdia=o.gdia;S.primo=o.primo||(o.runs?0:o.gioco);S.gemme=o.gemme;S.perm=o.perm;S.doppio=o.doppio;S.evento=o.evento;S.pub=o.pub;S.mer={visto:o.mer.visto,fatte:o.mer.fatte,r:[]};S.alb=o.alb;S.alb.mon+=o.life;S.stelle=o.stelle;zolle();$('foglio').close();salva(true);aggiorna();viaggio(S.gold-o.gold)},'compra largo');
  else{const bb=el('div','barra'),i=el('i'),r=el('div','pcasa');i.style.width=S.house/12*100+'%';bb.append(i);r.append(el('span','','Prima completa la casa'),el('b','',`${S.house}/12`));x.append(r,bb);bot(x,'Vai alla casa',casa,'compra largo')}})}
 $('bprest').onclick=prestigio;
 $('bcasa').onclick=()=>zona=='stagno'?schedaStagno():zona=='pollaio'?schedaPollaio():casa();$('bcasa2').onclick=casa;
@@ -518,6 +528,45 @@ function lavora(){if(!lav||!$('lavori').open){lav=null;return}
   else if(sta){$('cnome').textContent=STAGNI[sta].n;$('cinfo').textContent=`Livello ${sta+1} su ${MAXCANNE}. Ora hai ${sta+1} canne da pesca!`}
   else $('cinfo').textContent=`Riparazioni: ${lav.L} su 12. Il raccolto ora vale il 20% in più.`+(lav.L==CASA_STAGNO?' E lì vicino hai scoperto qualcosa...':lav.L==CASA_POLLAIO&&haPollaio(S)&&!S.po.visto?' E hai scoperto un vecchio pollaio!':'')+(lav.L>11?' Ora puoi fare il prestigio!':'')}
  requestAnimationFrame(lavora)}
+// ---------- prestigio: i semi d'oro saltano sul carretto e si parte, passa una notte, si arriva al nuovo podere. La partita è già salvata prima di cominciare
+const VH=118,PARTE=1.7,ARRIVA=5,STRADA=620;let via_=null;
+const CARRO_V=ruota=>{const o=new Px(38,20);o.rect(1,5,28,7,'#a56a38').rect(1,5,28,2,'#c98a50').rect(1,11,28,1,'#7a4a28').rect(29,8,8,2,'#7a4a28');for(let x=6;x<28;x+=6)o.rect(x,5,1,7,'#7a4a28');for(const x of [8,22]){o.disc(x,14,4,'#5d3a1e');o.disc(x,14,2,'#c98a50');if(ruota)o.rect(x-3,14,7,1,'#5d3a1e').rect(x,11,1,7,'#5d3a1e');else for(let i=-2;i<3;i++){o.set(x+i,14+i,'#5d3a1e');o.set(x+i,14-i,'#5d3a1e')}}return o.outline()};
+const SEME_V=new Px(7,8).map(['..yy.','.ywyy','.wyyY','yyyyY','.yYY.'],{y:'#ffd23f',w:'#fff6c2',Y:'#d99a2b'},1,1).outline();
+function viaggio(semi){via_={semi,t0:performance.now()+(calmo?-9e3:150),nota:-1,passo:-1,fatto:false,amici:Object.keys(SPECIALI).filter(k=>S.perm[k])};
+ $('vtit').textContent='Si parte!';$('vnome').textContent="I semi d'oro vengono con te";$('vinfo').textContent='Saluta la vecchia casa...';$('vok').textContent='Salta';$('viaggio').showModal();muovi()}
+function muovi(){const w=via_;if(!w||!$('viaggio').open){via_=null;return}
+ const t=(performance.now()-w.t0)/1000,c=$('vtela'),k=Math.max(3,Math.ceil(c.clientWidth*(devicePixelRatio||1)/LW));if(c.width!=LW*k){c.width=LW*k;c.height=VH*k}
+ const g=c.getContext('2d'),u=Math.max(0,Math.min(1,(t-PARTE)/(ARRIVA-PARTE))),liscio=u*u*(3-2*u),cam=Math.round(STRADA*liscio),nuovo=u>.5,f=nuovo?0:2,d=t-ARRIVA,arrivo=d>0,cammina=u>0&&u<1;
+ g.setTransform(k,0,0,k,0,0);g.imageSmoothingEnabled=false;
+ g.drawImage(img('lci'+f,()=>cielo(CIELO[f])),0,0);
+ // notte in mezzo al viaggio: sole che scende, stelle e luna, poi di nuovo giorno
+ const buio=Math.max(0,1-Math.abs(u-.5)/.3),nt=buio*buio*(3-2*buio);
+ if(u<.5){const o=img('solev',()=>{const p=new Px(20,20);p.disc(10,10,8,'#ffd860');p.disc(9,9,5,'#fff0a8');return p});g.drawImage(o,100,8+Math.round(u*150))}
+ const fondo=()=>{const o=img('bgc'+f,()=>sfondo(f,130));for(let i=Math.floor(cam/144)-1;i<=Math.floor(cam/144)+1;i++){const X=i*144-cam;if(X>LW||X<-144)continue;g.save();if(i&1){g.translate(X*2+144,0);g.scale(-1,1)}g.drawImage(o,X,-12);g.restore()}
+  g.fillStyle=f?'#ecd08c':'#b99b62';g.fillRect(0,101,LW,11);g.fillStyle=f?'#d2b16a':'#a08350';g.fillRect(0,111,LW,1);for(let i=0;i<12;i++){const x=((i*37-cam)%170+170)%170-10;g.fillRect(x,103+i*5%8,3,1)}};
+ fondo();
+ g.drawImage(img('h12',()=>house(12)),2-cam,24);g.drawImage(img('h0',()=>house(0)),46+STRADA-cam,24);
+ if(nt>0){g.fillStyle=`rgba(14,18,58,${.74*nt})`;g.fillRect(0,0,LW,VH);g.fillStyle=`rgba(255,250,215,${nt})`;for(let i=0;i<26;i++)g.fillRect(rnd(i,3)*LW|0,rnd(i,9)*36|0,i%5?1:2,i%5?1:2);g.globalAlpha=nt;g.drawImage(img('luna',()=>LUNA),Math.round(100-(u-.2)*110),10);g.globalAlpha=1}
+ if(arrivo){const a=calmo?.3:d*.6;g.fillStyle=`rgba(255,226,110,${Math.min(1,d*3)*.34})`;for(let i=0;i<10;i++){const A=a+i*Math.PI/5;g.beginPath();g.moveTo(56,84);g.lineTo(56+Math.cos(A)*150,84+Math.sin(A)*150);g.lineTo(56+Math.cos(A+.28)*150,84+Math.sin(A+.28)*150);g.fill()}}
+ // carretto, contadino e animali speciali: restano al centro mentre scorre il paesaggio, poi si spostano a sinistra
+ const sx=Math.round(44-34*liscio),su=cammina?Math.floor(t*9)%2:0,N=Math.min(12,Math.max(1,w.semi)),SY=93;
+ const sali=q=>[sx+5+q%6*4,SY-1-(q/6|0)*3];
+ for(let i=0;i<N;i++){const q=calmo?2:(t-.1-i*(1/N))/.55;if(q<1)continue;const [x,y]=sali(i);if(!arrivo||calmo)g.drawImage(SEME_V.img(),x,y-su)}
+ w.amici.forEach((a,i)=>{const posa=cammina?(Math.floor(t*7+i)%2?'a':'b'):'fermo',o=img('sp'+a+posa,()=>animaleG(a,posa)),x=sx+4+i*23,h=arrivo&&!calmo?Math.round(Math.abs(Math.sin(d*7+i))*6*Math.exp(-d*.5)):0;w.dis=w.dis||[];w.dis[i]=()=>g.drawImage(o,x-(o.width>>1),117-o.height-h)});
+ g.drawImage(img('carv'+su,()=>CARRO_V(su)),sx,SY-1);
+ const posa=cammina?(Math.floor(t*8)%2?'p1':'p2'):arrivo?'r':'',salto=arrivo&&!calmo?Math.round(Math.abs(Math.sin(d*8))*8*Math.exp(-d*.7)):0,ff=arrivo?0:2;
+ g.drawImage(img(`m${ff}0${posa}`,()=>man(ff,0,posa)),sx+33,76-salto);for(const h of w.dis||[])h();
+ // i semi volano dalla casa al carretto
+ if(!calmo&&t<PARTE)for(let i=0;i<N;i++){const q=(t-.1-i/N)/.55;if(q<0||q>=1)continue;const [x,y]=sali(i),x0=14+rnd(i,5)*62,y0=50+rnd(i,6)*40;g.drawImage(SEME_V.img(),Math.round(x0+(x-x0)*q),Math.round(y0+(y-y0)*q-Math.sin(q*Math.PI)*36));if(i>w.nota&&q>.8){w.nota=i;if(i%2==0)suono(523+i*45)}}
+ // all'arrivo i semi escono dal carretto e girano attorno al contadino
+ if(arrivo&&!calmo){for(let i=0;i<N;i++){const q=Math.min(1,d*2.4),A=i/N*Math.PI*2+d*1.3,[x,y]=sali(i),X=sx+45+Math.cos(A)*34,Y=78+Math.sin(A)*24;g.drawImage(SEME_V.img(),Math.round(x+(X-x)*q),Math.round(y+(Y-y)*q))}
+  const col=['#ffd23f','#fff6c2','#74c04a','#e8392c'];for(let i=0;i<46;i++){const X=56+(rnd(i,71)-.5)*200*d,Y=70+(-60-rnd(i,72)*100)*d+140*d*d;if(Y>VH)continue;g.fillStyle=col[i%4];g.fillRect(Math.round(X),Math.round(Y),i%3?2:3,i%3?2:3)}}
+ if(arrivo){g.font=`${Math.round(22+(calmo?0:Math.max(0,1-d*4)*14))}px "Jersey 10",sans-serif`;g.textAlign='center';g.lineWidth=3;g.lineJoin='round';g.strokeStyle=INK;g.fillStyle='#ffd23f';const tx=`+${num(S.gold*10)}%`;g.strokeText(tx,LW/2,20);g.fillText(tx,LW/2,20);if(!calmo&&d<.16){g.fillStyle=`rgba(255,255,255,${.75*(1-d/.16)})`;g.fillRect(0,0,LW,VH)}}
+ if(cammina){const n=Math.floor(t*2);if(n!=w.passo){w.passo=n;suono([392,440,523,587,523,440,392,330][n%8])}if($('vtit').textContent!='In viaggio...'){$('vtit').textContent='In viaggio...';$('vnome').textContent='Verso il nuovo podere';$('vinfo').textContent='Dietro le colline c\'è una casa da rimettere a posto.'}}
+ if(arrivo&&!w.fatto){w.fatto=true;suono(523,659,784,1047);$('vtit').textContent='Nuovo podere!';if(!calmo){$('vtit').className='';void $('vtit').offsetWidth;$('vtit').className='salta'}
+  $('vnome').textContent=`+${num(w.semi)} ${NOMI_SEMI(w.semi)}`;$('vinfo').textContent=`Ora i tuoi prodotti valgono il ${num(S.gold*10)}% in più.`+(S.runs==1?' E hai il carretto: vende da solo il raccolto!':S.runs==PODERI_POLLAIO?` E alla riparazione ${CASA_POLLAIO} si aprirà il pollaio!`:'');$('vok').textContent='Si comincia!'}
+ requestAnimationFrame(muovi)}
+$('vok').onclick=()=>{if(via_&&!via_.fatto){via_.t0=performance.now()-ARRIVA*1000;return}$('viaggio').close();suono(587,784)};
 $('cok').onclick=()=>{$('lavori').close();suono(587,784)};
 let dopoNovita=null;
 function novita({foto=[],arrivo=null,cosa,info,titolo='Congratulazioni!',tasto='Continua',acqua=false,fai=null}){$('nfoto').replaceChildren(...foto.map(([px,z])=>{const k=icona(px);k.style.width=k.width*z+'px';return k}));$('nfoto').className=acqua?'acqua':'';$('nfoto').hidden=!!arrivo;$('cnov').hidden=!arrivo;
@@ -721,13 +770,8 @@ function aggiornaSt(){const st=S.st;
   testo(s,t);classe(s,c);if(b.ariaLabel!=a)b.ariaLabel=a})}
 // scheda dello stagno: come quella della casa
 const vista=(n,f=fase(),giu=n>5?56:n>3?74:91)=>{const o=new Px(LW,LH);o.put(sfondoStagno(f,n),-5,-giu);return o};
-function schedaStagno(){const n=S.st.canne.length;apri('Il tuo stagno',x=>{const c=icona(vista(n));c.classList.add('casagr');x.append(c);
- const b=el('div','barra'),i=el('i');i.style.width=n/MAXCANNE*100+'%';b.append(i);x.append(el('h3','',STAGNI[n-1].n),el('p','',`Livello ${n} su ${MAXCANNE}. Canne da pesca: ${n}.`),b);
- if(n<MAXCANNE){const q=STAGNI[n],k=COSTI_CANNE[n];x.append(el('h3','',q.fai),el('p','',q.d));const z=el('button','compra largo'),p=el('span','prezzo');z.append(p);x.append(z);
-  z.onclick=()=>{if(n==S.st.canne.length&&paga(k)){S.st.canne.push(null);salva(true);zolle();aggiorna();schedaStagno();amplia(n)}};
-  righeF.push(()=>{testo(p,S.coins>=k?`Amplia: ${num(k)} monete`:`${num(S.coins)} / ${num(k)} monete`);z.disabled=S.coins<k})}
- else x.append(el('p','','Lo stagno è al completo.'));
- const g=el('ol','passi');for(const t of ['Scegli il pesce in basso e tocca una postazione per lanciare la lenza.','Aspetta: la barra verde si riempie mentre il pesce si avvicina.',`Quando appare «Tira!», tocca. Finché la scritta è dorata il pesce vale il ${50+10*S.st.up.muli}% in più.`])g.append(el('li','',t));x.append(el('h3','','Come si pesca'),g)})}
+const schedaStagno=()=>schedaZona({titolo:'Il tuo stagno',posti:()=>S.st.canne,max:MAXCANNE,livelli:STAGNI,costi:COSTI_CANNE,cosa:'Canne da pesca',vista:(k,n)=>vista(k,fase(),n>4?56:n>2?74:91),festa:n=>amplia(n),finito:'Lo stagno è al completo!',come:'Come si pesca',
+ passi:()=>['Tocca una postazione per lanciare la lenza.','Aspetta che la barra verde si riempia.',`Appare «Tira!»: tocca. Se è dorata vale il ${50+10*S.st.up.muli}% in più.`]});
 function miglioraSt(){apri('Migliora',x=>{const att=['esca','lenza','muli'],aiu=['lontra','rana'];
  const [xp,xt,xa]=schede(x,'stagno',[['pesci','Pesci',pesce(1),()=>PESCI.filter((c,i)=>i<S.st.unl&&S.coins>=costoLivP(S,i)).length],['attrezzi-st','Attrezzi da pesca',iconaPot('lenza'),()=>nomiSt(att)],['aiutanti-st','Aiutanti dello stagno',animaleSt('rana','fermo'),()=>nomiSt(aiu)]]);
  if(S.st.unl>2)xp.append(el('p','nota','I prodotti veloci rendono di più se li raccogli tu, quelli lenti se lasci fare agli aiutanti.'));
@@ -809,13 +853,8 @@ const vistaPo=(n,f=fase())=>{const o=new Px(LW,LH);o.put(sfondoPollaio(f,n),-5,-
 const vistaPoG=(n,f,giu)=>{const o=new Px(LW,LH);o.put(sfondoPollaio(f,n),-5,-giu);return o};
 const SCENE_PO=[null,['Come nuovo!','pioggia',['#c08a50','#8a5a34']],['Che bel rosso!','pittura',['#c8402f','#fff6e6']],['Tutto recintato!','vortice',['#fffaf0','#c8402f']],['Quanto spazio!','lancio',['#4f6d8c','#e8bf4a']],['Chicchirichì!','cascata',['#ffd23f','#fff0a8','#c8402f']]];
 function ampliaPo(n){const giu=n>4?14:36;scena({st:n,po:true,f0:fase(),f1:fase(),s:SCENE_PO[n],a:f=>['pa'+f+n,()=>vistaPoG(n,f,giu)],b:f=>['pb'+f+n,()=>vistaPoG(n+1,f,giu)],x:0,y:0,lato:6},POLLAI[n].fai,'Si comincia!')}
-function schedaPollaio(){const n=S.po.nidi.length;apri('Il tuo pollaio',x=>{const c=icona(vistaPo(n));c.classList.add('casagr');x.append(c);
- const b=el('div','barra'),i=el('i');i.style.width=n/MAXNIDI*100+'%';b.append(i);x.append(el('h3','',POLLAI[n-1].n),el('p','',`Livello ${n} su ${MAXNIDI}. Nidi: ${n}.`),b);
- if(n<MAXNIDI){const q=POLLAI[n],k=COSTI_NIDI[n];x.append(el('h3','',q.fai),el('p','',q.d));const z=el('button','compra largo'),p=el('span','prezzo');z.append(p);x.append(z);
-  z.onclick=()=>{if(n==S.po.nidi.length&&paga(k)){S.po.nidi.push(null);cova(n);salva(true);zolle();aggiorna();schedaPollaio();ampliaPo(n)}};
-  righeF.push(()=>{testo(p,S.coins>=k?`Amplia: ${num(k)} monete`:`${num(S.coins)} / ${num(k)} monete`);z.disabled=S.coins<k})}
- else x.append(el('p','','Il pollaio è al completo.'));
- const g=el('ol','passi');for(const t of ['Le galline depongono da sole: tocca un nido per raccogliere le uova. Se ne accumulano fino a 3.','Tocca la mangiatoia per riempirla: quando è vuota, le galline depongono a metà velocità.','Scegli la gallina in basso: entra nel nido la prossima volta che raccogli.'])g.append(el('li','',t));x.append(el('h3','','Come funziona'),g)})}
+const schedaPollaio=()=>schedaZona({titolo:'Il tuo pollaio',posti:()=>S.po.nidi,max:MAXNIDI,livelli:POLLAI,costi:COSTI_NIDI,cosa:'Nidi',vista:(k,n)=>vistaPoG(k,fase(),n>4?14:36),nuovo:n=>cova(n),festa:n=>ampliaPo(n),finito:'Il pollaio è al completo!',come:'Come funziona',
+ passi:()=>['Tocca un nido per raccogliere: tiene fino a 3 uova.','Tocca la mangiatoia: se è vuota, le uova rallentano.','La gallina scelta entra nel nido al prossimo raccolto.']});
 function miglioraPo(){apri('Migliora',x=>{const att=['grano','mangia','oro'],aiu=['cane','maiale'];
  const [xg,xt,xa]=schede(x,'pollaio',[['galline-po','Galline',gallina(0),()=>GALLINE.filter((c,i)=>i<S.po.unl&&S.coins>=costoLivU(S,i)).length],['cura-po','Mangime e nidi',iconaPot('conc'),()=>nomiPo(att)],['aiutanti-po','Aiutanti del pollaio',animalePo('cane','fermo'),()=>nomiPo(aiu)]]);
  if(S.po.unl>2)xg.append(el('p','nota','I prodotti veloci rendono di più se li raccogli tu, quelli lenti se lasci fare agli aiutanti.'));

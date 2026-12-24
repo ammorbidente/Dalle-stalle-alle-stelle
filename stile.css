@@ -111,9 +111,12 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 .ctacche{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin:4px 0 9px}.ctacche i{height:14px;background:#eadbb4;border:2px solid var(--scuro)}.ctacche .si{background:var(--oro)}.ctacche .ora{background:#a9e07a}
 .ppremio strong{display:block;font:400 22px/1 "Jersey 10",sans-serif}.ppremio .ombra{filter:brightness(0);opacity:.75}
 .cnome{display:block;font:400 25px/1 "Jersey 10",sans-serif}.ppiede>small{display:block;margin:2px 0 6px;font-size:14px;line-height:1.25}#fcorpo .cfatta{margin:0 0 6px;text-align:center;font-weight:800}
+#viaggio{margin:auto}#viaggio .testa{justify-content:center;background:var(--rosso)}#viaggio .testa h2{font-size:38px}#vtela{display:block;width:100%;aspect-ratio:134/118}#vnome{font-size:29px}#vinfo{min-height:66px}
+.cviste.zona{gap:4px;padding:0;background:#5b3a1e}.cviste.zona canvas{max-width:none;background:linear-gradient(#7dcdf5,#c3e9ee)}.cviste.zona small{display:block;margin:0;padding:2px}
+.cpassi{margin:0;padding-left:20px;font-size:14px;line-height:1.3}.cpassi li{margin:3px 0}
 /* i pop-up entrano con un piccolo rimbalzo */
 @media(prefers-reduced-motion:no-preference){
-#lavori[open],#novita[open],#ritorno[open]{animation:entra .22s cubic-bezier(.3,1.5,.6,1)}.salta{animation:salta .35s cubic-bezier(.3,1.8,.5,1)}
+#lavori[open],#viaggio[open],#novita[open],#ritorno[open]{animation:entra .22s cubic-bezier(.3,1.5,.6,1)}.salta{animation:salta .35s cubic-bezier(.3,1.8,.5,1)}
 #nfoto canvas{animation:sbuca .35s cubic-bezier(.3,1.7,.5,1) both}#nfoto canvas:nth-child(2){animation-delay:.1s}#nfoto canvas:nth-child(3){animation-delay:.2s}
 }
 @keyframes entra{from{transform:scale(.8);opacity:0}}@keyframes salta{from{transform:scale(1.5)}}@keyframes sbuca{from{transform:translateY(60px) scale(.4);opacity:0}}
