@@ -8,13 +8,13 @@ const SUF=['','K','M','B','T','aa','ab','ac'];
 const num=n=>{if(n<1e3&&Math.abs(n*2-Math.round(n*2))>1e-6)return (Math.floor(n*100+1e-6)/100+'').replace('.',',');if(n<1e4)return (''+Math.floor(n*2+1e-6)/2).replace('.',',');n=Math.floor(n+1e-6);let i=0;if(n>=1e4)while(n>=1000&&i<SUF.length-1){n/=1000;i++}return i?(n>=100?Math.floor(n):Math.floor(n*10)/10).toString().replace('.',',')+SUF[i]:''+n};
 const soldi=n=>n<100?(Math.round(n*100)/100+'').replace('.',','):num(n);
 const dur=s=>s<10?s.toFixed(0)+'s':s<60?Math.ceil(s)+'s':s<3600?Math.floor(s/60)+'m '+Math.floor(s%60)+'s':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m';
-const fascia=c=>{const a=COLTURE[c].min*velocita(S),b=COLTURE[c].max*velocita(S);return b<=60?`${Math.max(1,Math.round(a))}-${Math.max(2,Math.round(b))}s`:`${Math.max(1,Math.round(a/60))}-${Math.max(2,Math.round(b/60))}m`};
+const fascia=c=>{const v=velocita(S)/(1+effetto(S,'cresce')),a=COLTURE[c].min*v,b=COLTURE[c].max*v;return b<=60?`${Math.max(1,Math.round(a))}-${Math.max(2,Math.round(b))}s`:`${Math.max(1,Math.round(a/60))}-${Math.max(2,Math.round(b/60))}m`};
 const fase=()=>S.house<4?0:S.house<9?1:2;
 const quanti=()=>S.bag.reduce((a,b)=>a+b,0)+(S.st.cesto>0)+(S.po.cesto>0),valore=()=>(S.bag.reduce((a,n,c)=>a+n*prezzo(S,c)*moltV('o',c),0)+S.st.cesto+S.po.cesto)*(S.doppio>0?2:1);
 const moltV=(z,c)=>moltM(S,z,c)*valeP(S,z,c); // prodotto del momento, tempo e stagione
 let zona='orto'; // oppure 'stagno' o 'pollaio'
 let prova=null; // partita vera messa da parte mentre si prova il pollaio
-const banda=(a,b)=>b<=60?`${Math.max(1,Math.round(a))}-${Math.max(2,Math.round(b))}s`:`${Math.max(1,Math.round(a/60))}-${Math.max(2,Math.round(b/60))}m`,fasciaU=c=>banda(GALLINE[c].min*velocitaU(S),GALLINE[c].max*velocitaU(S)),fasciaP=c=>banda(PESCI[c].min*velocitaP(S),PESCI[c].max*velocitaP(S));
+const banda=(a,b)=>b<=60?`${Math.max(1,Math.round(a))}-${Math.max(2,Math.round(b))}s`:`${Math.max(1,Math.round(a/60))}-${Math.max(2,Math.round(b/60))}m`,fasciaU=(c,v=velocitaU(S)/(1+effetto(S,'cova')))=>banda(GALLINE[c].min*v,GALLINE[c].max*v),fasciaP=(c,v=velocitaP(S)/(1+effetto(S,'abbocca')))=>banda(PESCI[c].min*v,PESCI[c].max*v);
 
 // ---------- suoni
 const VOLUME=.35; // volume generale di tutti i suoni, versi compresi
@@ -37,7 +37,7 @@ async function cloud(t0){try{const db=await claude.use('db'),u=await claude.use(
  doc=d}catch{}}
 
 // ---------- prodotti rari: si decide alla semina, così la pianta (o l'ombra del pesce) si riconosce già prima di raccogliere
-const sorteR=c=>S.guida?0:rarita(c,Math.random(),(S.perm.fortuna||0)+effetto(S,'rari')/PERM.fortuna.passo),figR=(z,c,r=0)=>img((z=='o'?`c${c}2`:z=='s'?'pe'+c:'uo'+c)+(r?'r'+r:''),()=>figuraP(z,c,r));
+const sorteR=c=>S.guida?0:rarita(c,Math.random(),((1+PERM.fortuna.passo*(S.perm.fortuna||0))*(1+effetto(S,'rari'))-1)/PERM.fortuna.passo),figR=(z,c,r=0)=>img((z=='o'?`c${c}2`:z=='s'?'pe'+c:'uo'+c)+(r?'r'+r:''),()=>figuraP(z,c,r));
 const etichettaR=(r,x5)=>`${RARI[r].n} x${RARI[r].m}${x5?' · x5!':''}`;
 function scintille(x,y,r,n=6+r*4){for(let j=0;j<n;j++){const a=j/n*2*Math.PI;lancia1({x,y,vx:Math.cos(a)*(26+r*8),vy:Math.sin(a)*(22+r*6)-10,g:24,d:.7+r*.12,c:r==4?arcobaleno(j/n,.6):ALONI[r],s:j%2?2:1})}}
 let codaR=[],mostraT=0;

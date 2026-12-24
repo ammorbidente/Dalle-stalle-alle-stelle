@@ -247,7 +247,7 @@ function nuovaRichiesta(s,rnd=Math.random){const usati=s.mer.r.flatMap(r=>r?.p?r
 // ---------- aiuti che può dare il tempo che fa
 const EFFETTI={cresce:'Piante più veloci: +%',valO:'Valore degli ortaggi: +%',abbocca:'Pesca più veloce: +%',aiuti:'Aiutanti più veloci: +%',valS:'Valore dei pesci: +%',cova:'Uova più veloci: +%',tutto:'Tutto vale +%',rari:'Prodotti rari più frequenti: +%'};
 const effetto=(s,e)=>{const m=effettoM(s);return m&&m[0]==e?m[1]:0};
-const valeP=(s,z,c)=>1+effetto(s,'val'+z.toUpperCase())+effetto(s,'tutto')+(c!=null&&diStagione(s,z,c)?PIU_STAGIONE:0); // quanto valgono di più i prodotti di una zona
+const valeP=(s,z,c)=>Math.round((1+effetto(s,'val'+z.toUpperCase()))*(1+effetto(s,'tutto'))*(c!=null&&diStagione(s,z,c)?1+PIU_STAGIONE:1)*1e6)/1e6; // quanto valgono di più i prodotti di una zona
 // ---------- meteo e stagioni: solo aiuti, mai danni, e solo mentre si gioca. Continuano dopo il prestigio
 // ogni prodotto ha la sua stagione, in cui vale di più. t: quanto è frequente ogni tempo
 const GIORNI_S=3,PIU_STAGIONE=.25,STAGIONI=[
