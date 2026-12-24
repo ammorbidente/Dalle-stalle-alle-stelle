@@ -23,8 +23,8 @@ const RIPARAZIONI=[
 // a ogni nuovo podere la casa costa di più: semi d'oro, stelle e diamanti si accumulano e così ogni partita resta sulle 3 ore.
 // Dal quarto podere rincarano di più le prime riparazioni: le ultime non restano una lunga attesa.
 // eco: versione dei prezzi. Un podere cominciato prima (eco 0) tiene i suoi fino al prestigio
-const RINCARO={2:[1.4,1.1],3:[2.4,.92],4:[2.4,.9,1.25],5:[2.4,.93,1.3]}; // 5: con le decorazioni // 4: con meteo e stagioni, che fanno guadagnare circa un decimo in più
-const rincaro=(runs,h,eco=5)=>{const x=Math.max(0,runs-2),[k,p,m=1]=RINCARO[eco];return(runs?m:1)*(1+runs)**3*(1+k*x)**p*(1+x)**(1.3*(11-h)/11)},tondo=v=>{const k=10**Math.max(0,Math.floor(Math.log10(v))-2);return Math.round(v/k)*k}; // tre cifre
+const RINCARO={2:[1.4,1.1],3:[2.4,.92],4:[2.4,.9,1.25],5:[2.4,.93,1.3],6:[2.4,.93,1.1]}; // 4: con meteo e stagioni; 5: con le decorazioni; 6: senza la cucina
+const rincaro=(runs,h,eco=6)=>{const x=Math.max(0,runs-2),[k,p,m=1]=RINCARO[eco];return(runs?m:1)*(1+runs)**3*(1+k*x)**p*(1+x)**(1.3*(11-h)/11)},tondo=v=>{const k=10**Math.max(0,Math.floor(Math.log10(v))-2);return Math.round(v/k)*k}; // tre cifre
 const costoCasa=s=>(s.eco?tondo(RIPARAZIONI[s.house][2]*rincaro(s.runs,s.house,s.eco)):RIPARAZIONI[s.house][2]*(1+s.runs)**3*(1+.45*Math.max(0,s.runs-3)));
 // le zone si aiutano: allargare lo stagno fa valere di più gli ortaggi, allargare il pollaio ortaggi e pesci. Così nessuna zona diventa inutile
 const FAMA={canna:.3,nido:.8,nidoPesci:.25};
@@ -74,7 +74,7 @@ const rarita=(c,x=Math.random(),l=0)=>{for(let i=4;i;i--){const p=RARI[i].p*FORT
 const vuotoR=()=>[0,1,2,3,4,5].map(()=>[0,0,0,0]); // quanti trovati di ogni rarità, per ogni prodotto
 const trovatiR=(s,z)=>(z?[z]:['o','s','p']).reduce((t,k)=>t+s.alb.r[k].flat().filter(v=>v).length,0);
 const nuovoAlbum=()=>({visto:false,nu:[],pre:{},o:[0,0,0,0,0,0],s:[0,0,0,0,0,0],p:[0,0,0,0,0,0],mon:0,zolle:1,canne:0,nidi:0,gig:0,volo:0,oro:0,cocc:0,sorp:0,r:{o:vuotoR(),s:vuotoR(),p:vuotoR()}});
-const nuovo=(name='')=>({v:1,eco:5,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0},gold:0,runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),mer:{visto:false,fatte:0,r:[]},mom:null,alb:nuovoAlbum(),cuc:nuovaCucina(),met:nuovoMeteo(),dec:nuoveDec(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
+const nuovo=(name='')=>({v:1,eco:6,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0},gold:0,runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),mer:{visto:false,fatte:0,r:[]},mom:null,alb:nuovoAlbum(),met:nuovoMeteo(),dec:nuoveDec(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
 // i primi acquisti restano facili; dopo la soglia ogni passo costa un po' di più del precedente
 const salita=(l,da,k)=>k**Math.max(0,l-da);
 const costoZolla=n=>Math.round(5*2**(n-1)*salita(n,6,1.06));
@@ -207,12 +207,7 @@ const OBIETTIVI=[
  {n:'Luccica!',d:'Uova d\'oro trovate',v:s=>s.alb.oro,q:[5,50,300]},
  {n:'Amici animali',d:'Carezze agli aiutanti',v:s=>s.alb.cocc,q:[20,150,600]},
  {n:'Occhio attento',d:'Sorprese trovate',v:s=>s.alb.sorp,q:[5,40,200]},
- {n:'Una vita in campagna',d:'Giorni passati alla fattoria',v:s=>Math.floor(s.gioco/GIORNATA),q:[5,40,200]},
- // cucina: sempre in fondo alla lista, perché i puntini rossi salvati usano la posizione
- {n:'Buon appetito',d:'Piatti portati in tavola',v:s=>somma(s.cuc.cnt),q:[5,50,250]},
- {n:'Il ricettario',d:'Ricette scoperte',v:s=>s.cuc.note.length,q:[4,8,12]},
- {n:'Chef stellato',d:'Stelle guadagnate dai piatti',v:s=>somma(RICETTE.map((x,i)=>stelleR(s,i))),q:[6,15,27]},
- {n:'Ingrediente segreto',d:'Piatti con ingredienti rari',v:s=>s.cuc.rari,q:[3,25,100]}];
+ {n:'Una vita in campagna',d:'Giorni passati alla fattoria',v:s=>Math.floor(s.gioco/GIORNATA),q:[5,40,200]}]; // nuovi obiettivi sempre in fondo: novità e premi salvati usano la posizione
 const stelleO=(s,i)=>{const v=OBIETTIVI[i].v(s);return OBIETTIVI[i].q.filter(q=>v>=q).length};
 const totO=s=>somma(OBIETTIVI.map((o,i)=>stelleO(s,i))),totA=s=>somma(['o','s','p'].map(z=>somma(s.alb[z].map((x,c)=>stelleA(s,z,c)))+(paginaPiena(s,z)?STELLE_PAGINA:0)));
 // premi: un diamante per ogni stella di obiettivi e figurine, per ogni pagina completa e per ogni rarità trovata. alb.pre: quanti già ritirati, voce per voce
@@ -249,33 +244,9 @@ function nuovaRichiesta(s,rnd=Math.random){const usati=s.mer.r.flatMap(r=>r?.p?r
  for(const t of tutti)if(scelti.length<quanti&&!scelti.includes(t))scelti.push(t);
  const occupati=s.mer.r.map(r=>r?.v),liberi=[0,1,2,3,4].filter(v=>!occupati.includes(v));
  return{v:liberi[Math.floor(rnd()*liberi.length)],g:rnd()<GEMMA_R?1:0,p:scelti.map(({z,c})=>{let n=ritmoR(s,z,c)*60*(.7+rnd()*.6);n=n>10?Math.min(30,Math.round(n/5)*5):Math.max(ZONE[z].posti(s)>3?2:1,Math.round(n));return{z,c,n,f:0}})}}
-// ---------- cucina: ogni raccolto lascia una porzione in dispensa; i piatti danno un aiuto mentre si gioca, uno alla volta. Resta tutto dopo il prestigio
-// i: ingredienti [zona, prodotto, porzioni]; e: che cosa aiuta e quanto; f: secondi di cottura (vanno avanti anche a gioco chiuso)
-const RICETTE=[
- {k:'zuppa',n:'Zuppa dell\'orto',i:[['o',0,20],['o',1,10]],e:'cresce',v:.2,f:120},
- {k:'insalata',n:'Insalata di campo',i:[['o',1,15],['o',2,10]],e:'valO',v:.3,f:150},
- {k:'marmellata',n:'Marmellata di fragole',i:[['o',3,12]],e:'doppio',v:.3,f:180},
- {k:'fritto',n:'Frittura di alborelle',i:[['s',0,15],['o',1,10]],e:'abbocca',v:.2,f:150},
- {k:'polenta',n:'Polenta dorata',i:[['o',4,8],['o',2,10]],e:'aiuti',v:.15,f:210},
- {k:'trota',n:'Trota al forno',i:[['s',2,8],['o',1,12]],e:'valS',v:.3,f:210},
- {k:'pesce',n:'Zuppa del lago',i:[['s',1,10],['s',3,5]],e:'giganti',v:.08,f:240},
- {k:'vellutata',n:'Vellutata di zucca',i:[['o',5,6],['o',0,20]],e:'zucca',v:.4,f:300},
- {k:'frittata',n:'Frittata dell\'aia',i:[['p',0,10],['o',1,10]],e:'cova',v:.2,f:180},
- {k:'crostata',n:'Crostata di fragole',i:[['o',3,10],['p',1,6]],e:'valP',v:.3,f:240},
- {k:'torta',n:'Torta al cioccolato',i:[['p',3,5],['p',2,6]],e:'oro',v:.1,f:300},
- {k:'banchetto',n:'Banchetto reale',i:[['o',5,8],['s',5,4],['p',5,3]],e:'tutto',v:.2,f:480}];
-// m: quanto è più forte l'effetto, t: quanto dura di più, secondo l'ingrediente più raro
-const QUALITA=[{m:1,t:1},{m:1,t:1.5},{m:2,t:2},{m:2.5,t:3},{m:3,t:4}],STELLE_R=[1,10,40],MAXDISP=50,DURATA_P=600;
-const EFFETTI={cresce:'Le piante crescono +%',valO:'Gli ortaggi valgono +%',doppio:'Raccolto doppio +%',abbocca:'I pesci abboccano +%',aiuti:'Gli aiutanti lavorano +%',valS:'I pesci valgono +%',giganti:'Pesci giganti +%',zucca:'Le zucche crescono +%',cova:'Le galline covano +%',valP:'Le uova valgono +%',oro:'Uova d\'oro +%',tutto:'Tutto vale +%',rari:'Prodotti rari +%'};
-const effettoT=(r,q=0)=>EFFETTI[RICETTE[r].e].replace('%',Math.round(RICETTE[r].v*QUALITA[q].m*100)+'%');
-const nuovaCucina=()=>({visto:false,disp:{o:[0,0,0,0,0,0],s:[0,0,0,0,0,0],p:[0,0,0,0,0,0]},rar:{o:[0,0,0,0,0,0],s:[0,0,0,0,0,0],p:[0,0,0,0,0,0]},fuochi:[null,null],tav:null,rari:0,cnt:RICETTE.map(()=>0),note:[]});
-const stelleR=(s,r)=>STELLE_R.filter(n=>s.cuc.cnt[r]>=n).length;
-const durataP_=(s,r,q)=>DURATA_P*QUALITA[q].t+60*stelleR(s,r); // ogni stella: un minuto in più
-const scopertaR=(s,r)=>RICETTE[r].i.every(([z,c])=>s.alb[z][c]>0),bastaR=(s,r)=>RICETTE[r].i.every(([z,c,n])=>s.cuc.disp[z][c]>=n);
-// una porzione rara trova posto solo se la dispensa non è già piena
-const riponi=(s,z,c,n,r=0)=>{const d=s.cuc.disp[z];if(d[c]>=MAXDISP)return;d[c]=Math.min(MAXDISP,d[c]+n);s.cuc.rar[z][c]=Math.max(s.cuc.rar[z][c],r)};
-const cucinaR=(s,r,i,ora)=>{let q=0;for(const [z,c,n] of RICETTE[r].i){s.cuc.disp[z][c]-=n;q=Math.max(q,s.cuc.rar[z][c]);s.cuc.rar[z][c]=0}s.cuc.fuochi[i]={r,q,s:ora,e:ora+RICETTE[r].f*1000}};
-const effetto=(s,e)=>{const t=s.cuc.tav,m=effettoM(s);return(t&&t.f>s.gioco&&RICETTE[t.r].e==e?RICETTE[t.r].v*QUALITA[t.q].m:0)+(m&&m[0]==e?m[1]:0)}; // piatto in tavola e tempo che fa si sommano
+// ---------- aiuti che può dare il tempo che fa
+const EFFETTI={cresce:'Le piante crescono +%',valO:'Gli ortaggi valgono +%',abbocca:'I pesci abboccano +%',aiuti:'Gli aiutanti lavorano +%',valS:'I pesci valgono +%',cova:'Le galline covano +%',tutto:'Tutto vale +%',rari:'Prodotti rari +%'};
+const effetto=(s,e)=>{const m=effettoM(s);return m&&m[0]==e?m[1]:0};
 const valeP=(s,z,c)=>1+effetto(s,'val'+z.toUpperCase())+effetto(s,'tutto')+(c!=null&&diStagione(s,z,c)?PIU_STAGIONE:0); // quanto valgono di più i prodotti di una zona
 // ---------- meteo e stagioni: solo aiuti, mai danni, e solo mentre si gioca. Continuano dopo il prestigio
 // ogni prodotto ha la sua stagione, in cui vale di più. t: quanto è frequente ogni tempo
@@ -315,4 +286,4 @@ const CASA_DEC=8,haDec=s=>s.house>=CASA_DEC||s.runs>0,nuoveDec=()=>({visto:false
 const DONI=[{min:5},{x2:300},{min:10},{x2:600},{min:20},{x2:900},{min:45,x2:900}];
 const haDono=s=>s.house>1||s.runs>0||s.don.n>0;
 const moneteDono=(s,i)=>{const v=resaR(s)*60*(DONI[i].min||0),k=10**Math.max(0,Math.floor(Math.log10(v||1))-1);return v?Math.max(10,Math.round(v/k)*k):0}; // due cifre tonde
-if(typeof module!='undefined')module.exports={guadagnati,dovuti,ritira,CHIAVI_P,DECORAZIONI,POSTI_D,haDec,nuoveDec,bellezza,STAGIONI,METEO,GIORNI_S,PIU_STAGIONE,haMeteo,nuovoMeteo,stagione,fineStagione,diStagione,tempoOra,effettoDi,previsioni,RICETTE,QUALITA,effetto,valeP,riponi,cucinaR,nuovaCucina,FAMA,fama,famaS,RARI,FORTUNA_R,rarita,trovatiR,DONI,haDono,moneteDono,moltiplicaM,resaM,haAlbum,totO,totA,STELLE_MAX,OBIETTIVI,sogliaA,scegliMomento,moltM,haMomento,haRichieste,postiR,resaR,premioR,nuovaRichiesta,ATTESA_R,GALLINE,COSTI_NIDI,MIGLIORIE_PO,costoLivU,costoMigU,prezzoU,durataU,mediaOro,ritmoOffU,haPollaio,costoCasa,rincaro,CASA_STAGNO,PESCI,COSTI_CANNE,MIGLIORIE_ST,costoLivP,costoMigP,prezzoP,durataP,mediaTaglia,ritmoOffP,COLTURE,RIPARAZIONI,MIGLIORIE,MAXZOLLE,nuovo,costoZolla,costoLiv,costoMig,prezzo,durata,ogni,semiOro,ritmoOff,oreOff,oreS,quotaS,PERM,conBonus,oraT,quotaT};
+if(typeof module!='undefined')module.exports={guadagnati,dovuti,ritira,CHIAVI_P,DECORAZIONI,POSTI_D,haDec,nuoveDec,bellezza,STAGIONI,METEO,GIORNI_S,PIU_STAGIONE,haMeteo,nuovoMeteo,stagione,fineStagione,diStagione,tempoOra,effettoDi,previsioni,effetto,valeP,FAMA,fama,famaS,RARI,FORTUNA_R,rarita,trovatiR,DONI,haDono,moneteDono,moltiplicaM,resaM,haAlbum,totO,totA,STELLE_MAX,OBIETTIVI,sogliaA,scegliMomento,moltM,haMomento,haRichieste,postiR,resaR,premioR,nuovaRichiesta,ATTESA_R,GALLINE,COSTI_NIDI,MIGLIORIE_PO,costoLivU,costoMigU,prezzoU,durataU,mediaOro,ritmoOffU,haPollaio,costoCasa,rincaro,CASA_STAGNO,PESCI,COSTI_CANNE,MIGLIORIE_ST,costoLivP,costoMigP,prezzoP,durataP,mediaTaglia,ritmoOffP,COLTURE,RIPARAZIONI,MIGLIORIE,MAXZOLLE,nuovo,costoZolla,costoLiv,costoMig,prezzo,durata,ogni,semiOro,ritmoOff,oreOff,oreS,quotaS,PERM,conBonus,oraT,quotaT};
