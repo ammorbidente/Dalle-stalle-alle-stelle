@@ -1322,6 +1322,21 @@ function passo(){if(!pronto||!S.name||document.hidden)return;const n=Date.now(),
  turno('racc',n,d);turno('semi',n,d);if(haStagno(S)){turnoSt('lontra',n,d);turnoSt('rana',n,d);if(!S.st.visto&&!document.querySelector('dialog[open]'))scopri()}
  if(haPollaio(S)){passoPo(n,d);if(!S.po.visto&&!document.querySelector('dialog[open]'))scopriPo()}
  passoTarta(Math.min(d,1));passoG(Math.min(d,1));passoCodice(Math.min(d,1));passoM();passoR();passoA();passoDono(Math.min(d,1));passoMet();passoDec();if(haCarretto(S)&&quanti())vendi(true);aggiorna()}
+// ---------- più dita insieme: il browser crea il clic solo quando lo schermo lo tocca un dito alla volta. Con due o più lo creiamo noi, uno per dito
+const dita=new Map();
+function ditoSu(e){for(const t of e.changedTouches){const d=dita.get(t.identifier);if(!d||d.t!=e.currentTarget)continue;dita.delete(t.identifier);if(!d.piu)continue;
+ if(e.cancelable)e.preventDefault(); // così non arriva anche il clic del browser
+ if(d.via||Date.now()-d.da>700||!d.t.isConnected)continue; // ha trascinato, oppure era solo appoggiato
+ const su=document.elementFromPoint(t.clientX,t.clientY),b=d.t.closest('button,a,label,input,textarea')||d.t;if(!su||!b.contains(su)||b.disabled)continue;
+ if(b.matches('input,textarea'))b.focus();d.t.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,detail:1,clientX:t.clientX,clientY:t.clientY}))}}
+function ditoVia(e){for(const t of e.changedTouches)dita.delete(t.identifier)}
+document.addEventListener('touchstart',e=>{const vive=new Set([...e.touches].map(t=>t.identifier));for(const k of dita.keys())if(!vive.has(k))dita.delete(k);
+ for(const t of e.changedTouches){dita.set(t.identifier,{t:t.target,x:t.clientX,y:t.clientY,da:Date.now()});
+  // si ascolta sull'elemento toccato: se nel frattempo sparisce dalla pagina, il dito che si alza si sente lo stesso
+  t.target.addEventListener('touchend',ditoSu,{passive:false});t.target.addEventListener('touchcancel',ditoVia)}
+ if(e.touches.length>1)for(const d of dita.values())d.piu=true},{capture:true,passive:true});
+document.addEventListener('touchmove',e=>{for(const t of e.changedTouches){const d=dita.get(t.identifier);if(d&&Math.hypot(t.clientX-d.x,t.clientY-d.y)>14)d.via=true}},{capture:true,passive:true});
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()}); // tenere premuto non apre menu
 function giro(){if(!document.hidden)disegna();requestAnimationFrame(giro)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)salva(true)});addEventListener('pagehide',()=>salva(true));
 for(const k of ['gemmac','gemmaf'])$(k).getContext('2d').drawImage(GEMMA.img(),0,0);
