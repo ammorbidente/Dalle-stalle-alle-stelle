@@ -54,12 +54,12 @@ const quotaS=(s,l=s.up.guad)=>quotaOff(l)+PERM.guad.passo*s.perm.guad,oreS=(s,l=
 // st = stelle dell'album e degli obiettivi: +1% ciascuna
 const conBonus=(v,l,st=0)=>{const x=v*(1+PERM.prod.passo*l)*(1+st/100);return !l&&!st?v:x<100?Math.round(x*100)/100:Math.ceil(x-1e-6)};
 const MIGLIORIE={
- conc:{n:'Concime',d:'+6% a livello',ora:l=>`Crescita +${6*l}%`,c:25,k:3.9,max:12},
- zappa:{n:'Zappa affilata',d:'+4% a livello',ora:l=>`Raccolto doppio ${4*l}%`,c:40,k:3.2,max:15},
+ conc:{n:'Concime',d:"Le piante crescono prima",eti:"Crescita",va:l=>`+${6*l}%`,ora:l=>`Crescita +${6*l}%`,c:25,k:3.9,max:12},
+ zappa:{n:'Zappa affilata',d:"Probabilità di averne due",eti:"Doppio",va:l=>`${4*l}%`,ora:l=>`Raccolto doppio ${4*l}%`,c:40,k:3.2,max:15},
  racc:{n:'Marmotta raccoglitrice',d:'Raccoglie le piante pronte',ora:oraAiuto,c:700,k:5.5,max:10},
  semi:{n:'Coniglietto seminatore',d:'Risemina le zolle vuote',ora:oraAiuto,c:1500,k:5.5,max:10},
- tempo:{off:1,n:'Tempo offline',d:'Durata del lavoro a gioco chiuso',c:600,k:15,max:5,ora:(l,s)=>(oreS(s,l)?'fino a ':'')+oraT(oreS(s,l))+(l<5?` (poi ${oraT(oreS(s,l+1))})`:'')},
- guad:{off:1,n:'Guadagno offline',d:'Rispetto a quando giochi',c:2500,k:5.7,max:10,ora:(l,s)=>quotaT(quotaS(s,l))+(l<10?` (poi ${quotaT(quotaS(s,l+1))})`:'')}};
+ tempo:{off:1,n:'Tempo offline',d:"Durata del lavoro a gioco chiuso",eti:"",va:(l,s)=>oraT(oreS(s,l)),c:600,k:15,max:5,ora:(l,s)=>(oreS(s,l)?'fino a ':'')+oraT(oreS(s,l))+(l<5?` (poi ${oraT(oreS(s,l+1))})`:'')},
+ guad:{off:1,n:'Guadagno offline',d:"Rispetto a quando giochi",eti:"",va:(l,s)=>quotaT(quotaS(s,l)),c:2500,k:5.7,max:10,ora:(l,s)=>quotaT(quotaS(s,l))+(l<10?` (poi ${quotaT(quotaS(s,l+1))})`:'')}};
 const tempoAiuto=l=>(''+ogni(l)).replace('.',',')+'\u00a0s';
 const GIORNATA=840; // secondi di gioco per un giorno intero (14 minuti): un'ora del gioco dura 35 secondi
 const COSTO_VECCHIO_CARRETTO=4000; // rimborso a chi l'aveva comprato quando era un miglioramento
@@ -129,9 +129,9 @@ const STAGNI=[
  {n:'Lago della cascata',fai:'Fai arrivare la cascata',d:'Una grande cascata con l\'arcobaleno e la sesta canna.'}];
 const COSTI_CANNE=[0,1e5,6e5,3e6,15e6,8e7],MAXCANNE=6;
 const MIGLIORIE_ST={
- esca:{n:'Esca profumata',d:'+6% a livello',ora:l=>`Abboccano +${6*l}%`,c:6e4,k:3,max:12},
- lenza:{n:'Lenza robusta',d:'Valgono 2 e 5 volte tanto',ora:l=>`${15+3*l}% grandi, ${3+l}% giganti`,c:9e4,k:3.2,max:10},
- muli:{n:'Mulinello veloce',d:'+10% a livello',ora:l=>`+${50+10*l}% se tiri subito`,c:5e4,k:2.8,max:10},
+ esca:{n:'Esca profumata',d:"I pesci abboccano prima",eti:"Velocità",va:l=>`+${6*l}%`,ora:l=>`Abboccano +${6*l}%`,c:6e4,k:3,max:12},
+ lenza:{n:'Lenza robusta',d:l=>`Valgono il doppio. Giganti (x5): ${3+l}%`,eti:"Grandi",va:l=>`${15+3*l}%`,ora:l=>`${15+3*l}% grandi, ${3+l}% giganti`,c:9e4,k:3.2,max:10},
+ muli:{n:'Mulinello veloce',d:"Se tiri su subito il pesce",eti:"Extra",va:l=>`+${50+10*l}%`,ora:l=>`+${50+10*l}% se tiri subito`,c:5e4,k:2.8,max:10},
  lontra:{n:'Lontra pescatrice',d:'Tira su i pesci',ora:oraAiuto,c:25e4,k:3.6,max:10},
  rana:{n:'Ranocchio lanciatore',d:'Rilancia le lenze vuote',ora:oraAiuto,c:4e5,k:3.6,max:10}};
 const PESO_ST=[1,.5,.22,.09,.036,.015];
@@ -168,9 +168,9 @@ const POLLAI=[
 const COSTI_NIDI=[0,3e8,2e9,1e10,4e10,15e10],MAXNIDI=6;
 const ciboMax=s=>90+30*s.po.up.mangia,VERSATA=4; // secondi di mangime nella mangiatoia; quanti ne aggiunge il maialino a ogni gesto
 const MIGLIORIE_PO={
- grano:{n:'Mangime ricco',d:'+6% a livello',ora:l=>`Velocità +${6*l}%`,c:15e7,k:2.2,max:12},
- mangia:{n:'Mangiatoia grande',d:'Si svuota più tardi',ora:l=>`Dura ${90+30*l}\u00a0s`,c:1e8,k:2,max:10},
- oro:{n:'Paglia dorata',d:'L\'uovo d\'oro vale 5 volte',ora:l=>`${5+2*l}% uova d'oro`,c:2e8,k:2.3,max:10},
+ grano:{n:'Mangime ricco',d:"Le galline depongono prima",eti:"Velocità",va:l=>`+${6*l}%`,ora:l=>`Velocità +${6*l}%`,c:15e7,k:2.2,max:12},
+ mangia:{n:'Mangiatoia grande',d:"Si svuota più tardi",eti:"Dura",va:l=>`${90+30*l}\u00a0s`,ora:l=>`Dura ${90+30*l}\u00a0s`,c:1e8,k:2,max:10},
+ oro:{n:'Paglia dorata',d:"Valgono 5 volte tanto",eti:"Uova d'oro",va:l=>`${5+2*l}%`,ora:l=>`${5+2*l}% uova d'oro`,c:2e8,k:2.3,max:10},
  cane:{n:'Cagnolino raccoglitore',d:'Raccoglie le uova',ora:oraAiuto,c:4e8,k:2.4,max:10},
  maiale:{n:'Maialino del mangime',d:'Riempie la mangiatoia',ora:oraAiuto,c:4e8,k:2.4,max:10}};
 const PESO_PO=[1,.4,.17,.065,.042,.02];
