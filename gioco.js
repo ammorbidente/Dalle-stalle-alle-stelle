@@ -1281,6 +1281,22 @@ function premioG(){apri('Premio giornaliero',x=>{$('foglio').className='dono';co
 
 // ---------- inizio, ritorno e ciclo di gioco
 $('inizio').addEventListener('cancel',e=>e.preventDefault());
+// schermata iniziale: la stalla all'alba e, sopra, le stelle. Il cielo e il prato si disegnano una volta sola, poi si muovono solo stelle e contadino
+let fondoI=null;const CIELO_I=['#141a45','#1f2560','#35307c','#5a3f92','#8d5299','#c96a8e','#f0906f','#ffbf72','#ffe09a'];
+function preparaI(){const s=$('iscena'),w=132,h=Math.max(70,Math.round(w*s.clientHeight/Math.max(1,s.clientWidth))),p=new Px(w,h),t=h-30;
+ for(let y=0;y<t;y++)for(let x=0;x<w;x++){const v=(y/t)**1.25*(CIELO_I.length-1),k=Math.floor(v);p.set(x,y,CIELO_I[Math.min(CIELO_I.length-1,k+(v-k>[.2,.7,.95,.45][x%2+y%2*2]?1:0))])}
+ p.disc(106,t-17,11,'#ffe9a8');p.disc(106,t-17,8,'#fff8dc');
+ const colle=(b,a,f,q,c)=>{for(let x=0;x<w;x++){const y=Math.round(t-b-a*Math.sin(x/f+q));p.rect(x,y,1,h-y,c)}};colle(7,5,21,1,'#6d5a92');colle(2,4,15,3.4,'#4c7a5e');
+ for(let y=t;y<h;y++)for(let x=0;x<w;x++)p.set(x,y,y<t+2?'#8fd05a':rnd(x,y)>.93?'#7cc455':rnd(x+9,y)>.95?'#4f9a3d':'#62b046');
+ p.put(house(0),4,t+10-76);p.rect(8,h-14,50,9,'#5b3520').rect(9,h-13,48,7,'#7a4a2c');for(let x=10;x<56;x+=5)p.rect(x,h-12,3,1,'#93603a');for(let i=0;i<3;i++)p.put(crop(0,2),12+i*15,h-23);
+ const c=$('ritratto');c.width=w;c.height=h;const st=[];for(let i=0;i<46;i++){const x=rnd(i,3)*w|0,y=rnd(i,7)**1.3*t*.62|0;if(x>2&&x<92&&y>t-69)continue;st.push([x,y,rnd(i,5)*6.28,i%6==0])}fondoI={img:p.img(),w,h,t,st}}
+function scenaI(T){if(!fondoI)preparaI();const {img,w,h,t,st}=fondoI,g=$('ritratto').getContext('2d'),q=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(x,y,a,b)};g.drawImage(img,0,0);
+ for(const [x,y,f,grande] of st){const v=calmo?1:Math.sin(T/900+f);if(v<-.55)continue;q(x,y,1,1,v>.2?'#ffffff':'#a9b4ea');if(grande&&v>-.1){q(x-1,y,3,1,'#fff3b8');q(x,y-1,1,3,'#fff3b8')}}
+ const s=T%7000/900;if(!calmo&&s<1)for(let i=0;i<9;i++)q(w-4-s*46+i|0,t*.36+s*20-i*.45|0,1,1,i<3?'#fff':'#c9d0ff');
+ g.drawImage(man(0,!calmo&&T%1400>700?1:0).img(),92,t-12);const a=animale('racc','fermo').img();g.drawImage(a,72,h-a.height-3-(!calmo&&T%3200<160?2:0))}
+let primaI=0;function giroI(T){if(!$('inizio').open)return;if(T-primaI>90){primaI=T;scenaI(T)}if(!calmo)requestAnimationFrame(giroI)}
+function apriInizio(){$('inizio').showModal();$('inome').blur();fondoI=null;primaI=0;requestAnimationFrame(giroI)}
+addEventListener('resize',()=>{if($('inizio').open){fondoI=null;if(calmo)scenaI(0)}});
 $('finizio').onsubmit=e=>{e.preventDefault();const n=$('inome').value.trim();if(!n)return;S.name=n;S.guida=true;$('inizio').close();suono(523,659,784);salva(true);zolle();aggiorna()};
 let ultimo=Date.now();
 function assenza(sec){
@@ -1300,7 +1316,7 @@ function assenza(sec){
  $('rani').replaceChildren(icona(house(S.house)));
  $('rsoldi').textContent='+'+num(v);$('rcosa').replaceChildren(...righe,el('p','sugg',`Gli aiutanti hanno reso il ${quotaT(quotaS(S))} del ritmo normale.`+(sec>max&&S.up.tempo<MIGLIORIE.tempo.max?' Con Tempo offline, in Migliora, lavorano più a lungo.':'')));
  if(!$('ritorno').open)$('ritorno').showModal()}
-function riprendi(){donoT=8;if(S.name){if($('inizio').open)$('inizio').close();if(S.t)assenza((Date.now()-S.t)/1000)}else if(!$('inizio').open)$('inizio').showModal();ultimo=Date.now();Object.assign(om,CASA,{coda:[],fa:null});for(const k in bestie)bestie[k]={r:0,...bordo(k,0)};azzeraSt();azzeraPo();conta.racc=0;conta.semi=S.up.semi?-ogni(S.up.semi)/2:0; // sfalsati: prima si raccoglie, poi si semina
+function riprendi(){donoT=8;if(S.name){if($('inizio').open)$('inizio').close();if(S.t)assenza((Date.now()-S.t)/1000)}else if(!$('inizio').open)apriInizio();ultimo=Date.now();Object.assign(om,CASA,{coda:[],fa:null});for(const k in bestie)bestie[k]={r:0,...bordo(k,0)};azzeraSt();azzeraPo();conta.racc=0;conta.semi=S.up.semi?-ogni(S.up.semi)/2:0; // sfalsati: prima si raccoglie, poi si semina
  zolle();aggiorna();salva()}
 function passo(){if(!pronto||!S.name||document.hidden)return;const n=Date.now(),d=(n-ultimo)/1000;ultimo=n;if(d>20){assenza(d);salva();donoT=8}S.gioco+=Math.min(d,1);if(S.pres.g!=oggi())S.pres={g:oggi(),n:S.pres.n+1};S.doppio=Math.max(0,S.doppio-Math.min(d,1));sorpresa(Math.min(d,1));
  turno('racc',n,d);turno('semi',n,d);if(haStagno(S)){turnoSt('lontra',n,d);turnoSt('rana',n,d);if(!S.st.visto&&!document.querySelector('dialog[open]'))scopri()}
@@ -1310,7 +1326,7 @@ function giro(){if(!document.hidden)disegna();requestAnimationFrame(giro)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)salva(true)});addEventListener('pagehide',()=>salva(true));
 for(const k of ['gemmac','gemmaf'])$(k).getContext('2d').drawImage(GEMMA.img(),0,0);
 document.querySelectorAll('.coin').forEach(c=>c.getContext('2d').drawImage(COIN.img(),0,0));
-$('faccia').getContext('2d').drawImage(man(1).img(),-5,-1);$('ritratto').getContext('2d').drawImage(man(0).img(),0,0);
+$('faccia').getContext('2d').drawImage(man(1).img(),-5,-1);
 function avvia(h){try{const d=JSON.parse(localStorage.getItem(KEY));if(valido(d))carica(d)}catch{}
  if(valido(h?.S)&&h.S.t>=S.t)carica(h.S);const t0=S.t;pronto=true;riprendi();setInterval(passo,100);setInterval(()=>salva(),5000);giro();if(window.claude?.use)cloud(t0)}
 window.claude?.hot?.snapshot(()=>({S:prova?JSON.parse(prova):{...S,t:document.hidden?ultimo:Date.now()}}));
