@@ -404,7 +404,7 @@ function riga(box,px,nome,desc,costo,fai,ora,quanto,liv){const r=el('div','riga'
  righeF.push(()=>{const c=costo();testo(s,desc());testo(v,ora());testo(lv,'Liv '+liv());const w=Math.round(quanto()*100)+'%';if(bi.style.width!=w)bi.style.width=w;testo(p,c==null?'Massimo':num(c));k.disabled=c==null||S.coins<c;k.classList.toggle('max',c==null);k.setAttribute('aria-label',nome+', '+p.textContent)});return k}
 const bot=(x,n,f,c='neutro')=>{const b=el('button',c,n);b.onclick=()=>f(b);x.append(b);return b};
 // schede in alto: una sola sezione alla volta, si ricorda l'ultima aperta e il numero rosso dice quanti acquisti sono possibili
-const scelta={bacheca:0,orto:0,stagno:0,pollaio:0,diamanti:0};
+const scelta={aiuto:0,bacheca:0,orto:0,stagno:0,pollaio:0,diamanti:0};
 function schede(x,z,voci){$('foglio').className='schede';const barra=el('div','linguette'),corpi=[],bott=[];barra.setAttribute('role','tablist');barra.style.gridTemplateColumns=`repeat(${voci.length},minmax(0,1fr))`;x.append(barra);
  const mostra=i=>{scelta[z]=i;corpi.forEach((c,j)=>c.hidden=j!=i);bott.forEach((b,j)=>b.setAttribute('aria-selected',j==i));x.scrollTop=0;if(z=='bacheca'&&$('foglio').open)portaA()};
  voci.forEach(([id,titolo,px,quanti],i)=>{const b=el('button'),n=el('span','quanti'),c=el('div','carte');b.id='l-'+id;c.id='t-'+id;b.setAttribute('role','tab');b.setAttribute('aria-controls',c.id);c.setAttribute('role','tabpanel');c.setAttribute('aria-labelledby',b.id);
@@ -507,33 +507,37 @@ $('bcodice').onclick=()=>apri('Riprendi',campoCodice);
 let promemoria=300;function passoCodice(d){if(!ospite||prova||S.guida)return;promemoria-=d;if(promemoria<=0&&libero()&&Date.now()>msgT){promemoria=600;messaggio('Prima di uscire copia il codice: tocca il tuo nome in alto.')}}
 
 // ---------- statistiche e aiuto
-function statistiche(){let tocchi=0;apri('Statistiche',x=>{const t=el('dl','stat'),v=(n,f)=>{const d=el('dd');t.append(el('dt','',n),d);righeF.push(()=>testo(d,f()))};x.append(el('p','',`La fattoria di ${S.name}`),t);
- v('Tempo giocato',()=>dur(S.gioco));v('Giorni in cui hai giocato',()=>S.pres.n+'');v('Casa',()=>`${S.house} su 12`);v('Prestigi',()=>S.runs+'');if(S.primo)v('Primo prestigio dopo',()=>dur(S.primo));
- v('Monete guadagnate in tutto',()=>num(S.alb.mon+S.life));v('Zolle',()=>S.plots.length+'');v('Ortaggi sbloccati',()=>`${S.unl} su ${COLTURE.length}`);
- if(haStagno(S))v('Pesci sbloccati',()=>`${S.st.unl} su ${PESCI.length}`);if(haPollaio(S))v('Galline sbloccate',()=>`${S.po.unl} su ${GALLINE.length}`);
- v('Richieste completate',()=>S.mer.fatte+'');if(haAlbum(S))v('Stelle',()=>`${S.stelle} su ${STELLE_MAX}`);v('Prodotti rari trovati',()=>num(['o','s','p'].reduce((t,z)=>t+S.alb.r[z].flat().reduce((a,b)=>a+b,0),0)));if(S.dec.visto)v('Decorazioni',()=>`${bellezza(S)} su ${TOT_DEC}`);v('Diamanti',()=>num(S.gemme));
+function statistiche(){let tocchi=0;apri('Statistiche',x=>{$('foglio').className='prest stati';
+ const testa=el('div','stesta'),td=el('div'),tg=el('strong');td.append(el('b','',`La fattoria di ${S.name}`),el('small','','Tempo giocato'),tg);testa.append(icona(house(S.house)),td);x.append(testa);righeF.push(()=>testo(tg,dur(S.gioco)));let t;
+ const parte=n=>{x.append(el('h3','pagina',n));t=el('dl','stat');x.append(t)};
+ // f: il valore; se c'è anche max, sotto compare la barra
+ const v=(px,n,f,max)=>{const r=el('div'),d=el('dd'),b=max&&el('div','avanza'),i=b&&el('i');r.append(icona(px),el('dt','',n),d);if(b){b.append(i);r.append(b)}t.append(r);righeF.push(()=>{const q=f();testo(d,max?`${num(q)} su ${max}`:q+'');if(b){const w=Math.min(100,q/max*100)+'%';if(i.style.width!=w)i.style.width=w;r.classList.toggle('piena',q>=max)}})};
+ parte('La tua storia');v(COIN,'Monete guadagnate in tutto',()=>num(S.alb.mon+S.life));v(DONO,'Giorni in cui hai giocato',()=>S.pres.n+'');v(iconaPot('seme'),'Prestigi',()=>S.runs+'');if(S.primo)v(iconaPot('tempo'),'Primo prestigio dopo',()=>dur(S.primo));v(GEMMA,'Diamanti',()=>num(S.gemme));if(haRichieste(S)||S.mer.fatte)v(BACHECA,'Richieste completate',()=>S.mer.fatte+'');
+ parte('Questo podere');v(house(1),'Riparazioni della casa',()=>S.house,12);v(crop(0,2),'Ortaggi sbloccati',()=>S.unl,COLTURE.length);if(haStagno(S))v(pesce(1),'Pesci sbloccati',()=>S.st.unl,PESCI.length);if(haPollaio(S))v(gallina(0),'Galline sbloccate',()=>S.po.unl,GALLINE.length);v(iconaPot('zappa'),'Zolle',()=>S.plots.length+'');
+ if(haAlbum(S)||S.dec.visto||trovatiR(S)){parte('Le collezioni');if(haAlbum(S))v(STELLA,'Stelle',()=>S.stelle,STELLE_MAX);if(S.dec.visto)v(VASO,'Decorazioni',()=>bellezza(S),TOT_DEC);v(figuraP('o',0,4),'Prodotti rari trovati',()=>num(['o','s','p'].reduce((t,z)=>t+S.alb.r[z].flat().reduce((a,b)=>a+b,0),0)))}
  // strumenti di prova nascosti: cinque tocchi sulla versione
  const ver=el('p','versione','Versione di prova 1');x.append(ver);ver.onclick=()=>{if(++tocchi!=5)return;suono(660,880);
   if(!haPollaio(S))bot(x,'Prova il pollaio in anteprima',()=>{$('foglio').close();iniziaProva()});bot(x,'Rivedi la guida iniziale (prova)',()=>{$('foglio').close();provaGuida()});x.scrollTop=x.scrollHeight}})}
 // solo le cose già sbloccate, così non rovina le sorprese
-function aiutoGioco(){apri('Aiuto',x=>{const v=(px,t,s)=>{const r=el('div','voce'),f=el('div','foto'),d=el('div');f.append(icona(px));d.append(el('b','',t),el('p','',s));r.append(f,d);x.append(r)};
- v(crop(0,2),'Coltivare','Scegli un ortaggio in basso, tocca una zolla per seminare e toccala di nuovo quando è pronto. Poi vendi.');
- v(iconaPot('conc'),'Migliora','Alza il valore dei prodotti, compra attrezzi e chiama gli aiutanti, che lavorano da soli.');
- v(house(1),'Casa','Ogni riparazione fa valere di più quello che vendi. Dopo la numero 12 puoi fare prestigio.');
- if(S.up.racc||S.up.semi||S.runs)v(iconaPot('tempo'),'A gioco chiuso','Gli aiutanti continuano a lavorare per un po\'. Durata e guadagno si alzano in Migliora.');
- if(haStagno(S))v(pesce(0),'Stagno','Lancia la lenza e ritirala quando il pesce abbocca. Si apre dal pulsante in alto a destra. Ogni ampliamento fa valere di più anche gli ortaggi.');
- if(haPollaio(S))v(UOVO(0),'Pollaio','Le galline fanno le uova nei nidi. Tieni piena la mangiatoia: se è vuota vanno a metà velocità. Ogni ampliamento fa valere di più ortaggi e pesci.');
- if(haRichieste(S))v(BACHECA,'Richieste','In bacheca gli abitanti chiedono dei prodotti e pagano un premio in più. Conta quello che raccogli, e non c\'è scadenza.');
- if(haMomento(S))v(STELLA,'Prodotto del momento','Per 10 minuti un prodotto vale da 2 a 4 volte tanto: ha il bordo dorato e il conto alla rovescia. Conviene passare a quello!');
- if(S.met.visto)v(IC.pioggia,'Meteo e stagioni','Ogni tempo dà un piccolo aiuto e ogni stagione fa valere di più alcuni prodotti. Tocca il giorno, in alto a sinistra, per vedere effetti e previsioni.');
- if(S.dec.visto)v(VASO,'Decorazioni','Tocca il vaso di fiori in alto a sinistra: si comprano con le monete e restano per sempre. Ognuna fa valere tutto l\'1% in più, anche se non la metti in mostra.');
- if(haDono(S))v(DONO,'Premio giornaliero','Un regalo al giorno, sempre più ricco fino al settimo; poi si ricomincia. Se salti un giorno riprendi da dove eri. È il pacchetto accanto alla bacheca.');
- if(trovatiR(S))v(figuraP('o',0,3),'Prodotti rari','Ogni tanto cresce qualcosa di speciale: raro, epico, leggendario o mistico. Si riconosce dai colori e vale molto di più.');
- if(haAlbum(S))v(ALBUM,'Album e obiettivi','Danno stelle: ognuna aumenta dell\'1% tutto quello che vendi, per sempre, e regala un diamante. Anche ogni pagina completa e ogni nuova rarità ne regalano uno: tocca la voce per ritirarlo.');
- v(GEMMA,'Diamanti','Arrivano dalle sorprese da toccare mentre giochi e dalle pubblicità. Servono per potenziamenti che restano per sempre.');
- v(animaleG('riccio','fermo'),'Animali speciali','Uno per ogni zona: si sbloccano e si potenziano con i diamanti, e restano per sempre.');
- if(S.house>5||S.runs)v(iconaPot('seme'),'Prestigio','Ricominci con un nuovo podere e ottieni semi d\'oro: ognuno aumenta del 10% il valore di tutto.');
- x.append(el('p','nota','Quando sblocchi qualcosa di nuovo, qui compare la sua spiegazione.'))})}
+function aiutoGioco(){const voci=[[],[],[]],v=(k,...q)=>voci[k].push(q);
+ v(0,crop(0,2),'Coltivare','Scegli un ortaggio in basso, tocca una zolla per seminare e toccala di nuovo quando è pronto. Poi vendi.');
+ v(0,iconaPot('conc'),'Migliora','Alza il valore dei prodotti, compra attrezzi e chiama gli aiutanti, che lavorano da soli.');
+ v(0,house(1),'Casa','Ogni riparazione fa valere di più quello che vendi. Dopo la numero 12 puoi fare prestigio.');
+ if(S.up.racc||S.up.semi||S.runs)v(0,iconaPot('tempo'),'A gioco chiuso','Gli aiutanti continuano a lavorare per un po\'. Durata e guadagno si alzano in Migliora.');
+ if(haStagno(S))v(1,pesce(0),'Stagno','Lancia la lenza e ritirala quando il pesce abbocca. Si apre dal pulsante in alto a destra. Ogni ampliamento fa valere di più anche gli ortaggi.');
+ if(haPollaio(S))v(1,UOVO(0),'Pollaio','Le galline fanno le uova nei nidi. Tieni piena la mangiatoia: se è vuota vanno a metà velocità. Ogni ampliamento fa valere di più ortaggi e pesci.');
+ if(haRichieste(S))v(1,BACHECA,'Richieste','In bacheca gli abitanti chiedono dei prodotti e pagano un premio in più. Conta quello che raccogli, e non c\'è scadenza.');
+ if(haMomento(S))v(1,STELLA,'Prodotto del momento','Per 10 minuti un prodotto vale da 2 a 4 volte tanto: ha il bordo dorato e il conto alla rovescia. Conviene passare a quello!');
+ if(S.met.visto)v(1,IC.pioggia,'Meteo e stagioni','Ogni tempo dà un piccolo aiuto e ogni stagione fa valere di più alcuni prodotti. Tocca il giorno, in alto a sinistra, per vedere effetti e previsioni.');
+ if(S.dec.visto)v(1,VASO,'Decorazioni','Tocca il vaso di fiori in alto a sinistra: si comprano con le monete e restano per sempre. Ognuna fa valere tutto l\'1% in più, anche se non la metti in mostra.');
+ if(haDono(S))v(2,DONO,'Premio giornaliero','Un regalo al giorno, sempre più ricco fino al settimo; poi si ricomincia. Se salti un giorno riprendi da dove eri. È il pacchetto accanto alla bacheca.');
+ if(trovatiR(S))v(2,figuraP('o',0,3),'Prodotti rari','Ogni tanto cresce qualcosa di speciale: raro, epico, leggendario o mistico. Si riconosce dai colori e vale molto di più.');
+ if(haAlbum(S))v(2,ALBUM,'Album e obiettivi','Danno stelle: ognuna aumenta dell\'1% tutto quello che vendi, per sempre, e regala un diamante. Anche ogni pagina completa e ogni nuova rarità ne regalano uno: tocca la voce per ritirarlo.');
+ v(2,GEMMA,'Diamanti','Arrivano dalle sorprese da toccare mentre giochi e dalle pubblicità. Servono per potenziamenti che restano per sempre.');
+ v(2,animaleG('riccio','fermo'),'Animali speciali','Uno per ogni zona: si sbloccano e si potenziano con i diamanti, e restano per sempre.');
+ if(S.house>5||S.runs)v(0,iconaPot('seme'),'Prestigio','Ricominci con un nuovo podere e ottieni semi d\'oro: ognuno aumenta del 10% il valore di tutto.');
+ apri('Aiuto',x=>{const T=[['base','Le basi',crop(0,2)],['mondo','La fattoria',house(9)],['premi','Premi',GEMMA]].map((t,k)=>[...t,voci[k]]).filter(t=>t[3].length),B=schede(x,'aiuto',T.map(([k,n,px])=>['a'+k,n,px,()=>0]));$('foglio').classList.add('guida');
+  T.forEach(([,,,L],k)=>{for(const [px,t,s] of L){const r=el('div','voce'),f=el('div','foto'),d=el('div');f.append(icona(px));d.append(el('b','',t),el('p','',s));r.append(f,d);B[k].append(r)}B[k].append(el('p','sugg','Quando sblocchi qualcosa di nuovo, qui compare la sua spiegazione.'))})})}
 $('bnome').onclick=()=>apri(S.name,x=>{x.append(el('p','',`Monete guadagnate: ${num(S.life)}. Semi d'oro: ${S.gold}. Poderi completati: ${S.runs}.`));
  const l=el('label','','Cambia nome');l.htmlFor='nuovonome';const n=el('input');n.id='nuovonome';n.maxLength=14;n.value=S.name;n.oninput=()=>{const v=n.value.trim();if(v){S.name=v;$('ftit').textContent=v;aggiorna()}};n.onchange=()=>{n.value=S.name;salva(true)};x.append(l,n);
  bot(x,S.musica?'Spegni la musica':'Accendi la musica',b=>{S.musica=!S.musica;b.textContent=S.musica?'Spegni la musica':'Accendi la musica';musica();salva()});
@@ -1287,9 +1291,13 @@ function assenza(sec){
  const k=Math.floor(ritmoOff(S)*q),kp=Math.floor(ritmoOffP(S)*q),ku=Math.floor(ritmoOffU(S)*q),v=k*prezzo(S,c)+kp*prezzoP(S,cp)+ku*prezzoU(S,cu);if(!v)return;S.coins+=v;S.life+=v;
  if(sec<120){messaggio(`Mentre non c'eri: +${num(v)} monete.`);return}
  $('rtempo').textContent=`Gioco chiuso per ${dur(sec)}.`+(sec>max?` Gli aiutanti hanno lavorato per ${oraT(oreS(S))}, il loro massimo.`:'');
- const parti=[];if(k)parti.push(`${COLTURE[c].n}: ${num(k)} ${k==1?'raccolto venduto':'raccolti venduti'}`);if(kp)parti.push(`${PESCI[cp].n}: ${num(kp)} ${kp==1?'pesce venduto':'pesci venduti'}`);if(ku)parti.push(`${GALLINE[cu].uovo}: ${num(ku)} ${ku==1?'venduto':'vendute'}`);
- $('rani').replaceChildren(...(k?['racc','semi'].map(a=>icona(animale(a,'fermo'))):[]),...(kp?['lontra','rana'].map(a=>icona(animaleSt(a,a=='rana'?'fermo':'lavoro'))):[]),...(ku?['cane','maiale'].map(a=>icona(animalePo(a,'fermo'))):[]));
- $('rsoldi').textContent='+'+num(v);$('rcosa').textContent=parti.join('. ')+`, al ${quotaT(quotaS(S))} del ritmo normale.`;
+ // una riga per zona: chi ha lavorato, cosa ha venduto e quanto ha reso
+ const riga=(chi,nome,q,cosa,m)=>{const r=el('div','rriga'),a=el('div','rchi'),d=el('div');a.append(...chi.map(o=>icona(o)));d.append(el('b','',nome),el('small','',`${num(q)} ${cosa}`));r.append(a,d,el('strong','','+'+num(m)));return r},righe=[];
+ if(k)righe.push(riga(['racc','semi'].map(a=>animale(a,'fermo')),COLTURE[c].n,k,k==1?'raccolto venduto':'raccolti venduti',k*prezzo(S,c)));
+ if(kp)righe.push(riga([animaleSt('lontra','lavoro'),animaleSt('rana','fermo')],PESCI[cp].n,kp,kp==1?'pesce venduto':'pesci venduti',kp*prezzoP(S,cp)));
+ if(ku)righe.push(riga(['cane','maiale'].map(a=>animalePo(a,'fermo')),GALLINE[cu].uovo,ku,ku==1?'venduto':'vendute',ku*prezzoU(S,cu)));
+ $('rani').replaceChildren(icona(house(S.house)));
+ $('rsoldi').textContent='+'+num(v);$('rcosa').replaceChildren(...righe,el('p','sugg',`Gli aiutanti hanno reso il ${quotaT(quotaS(S))} del ritmo normale.`+(sec>max&&S.up.tempo<MIGLIORIE.tempo.max?' Con Tempo offline, in Migliora, lavorano più a lungo.':'')));
  if(!$('ritorno').open)$('ritorno').showModal()}
 function riprendi(){donoT=8;if(S.name){if($('inizio').open)$('inizio').close();if(S.t)assenza((Date.now()-S.t)/1000)}else if(!$('inizio').open)$('inizio').showModal();ultimo=Date.now();Object.assign(om,CASA,{coda:[],fa:null});for(const k in bestie)bestie[k]={r:0,...bordo(k,0)};azzeraSt();azzeraPo();conta.racc=0;conta.semi=S.up.semi?-ogni(S.up.semi)/2:0; // sfalsati: prima si raccoglie, poi si semina
  zolle();aggiorna();salva()}
