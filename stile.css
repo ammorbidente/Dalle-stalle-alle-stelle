@@ -16,7 +16,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:8px;pad
 #campo{overflow-y:auto;overscroll-behavior:contain;background:#6cc244}
 #scena{position:relative}#cv{display:block;width:100%}
 #bcasa2{position:absolute;background:none;left:5%;width:49%}
-#zolle button,#canne button,#nidi button{position:absolute;background:none;padding:0;display:grid;place-items:center}
+#zolle button,#canne button,#nidi button,#alberi button{position:absolute;background:none;padding:0;display:grid;place-items:center}
 .cartello{background:#d3a066;border:3px solid var(--scuro);color:var(--ink);padding:3px 8px 4px;font:400 23px/1 "Jersey 10",sans-serif;white-space:nowrap}
 .cartello.no{background:#a59a86}
 .tempo{align-self:end;height:30.4%;display:grid;place-items:center;font:800 12px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;color:#fff;text-shadow:1px 0 #2a1a10,-1px 0 #2a1a10,0 1px #2a1a10,0 -1px #2a1a10,1px 1px #2a1a10,-1px -1px #2a1a10,1px -1px #2a1a10,-1px 1px #2a1a10}
@@ -25,16 +25,16 @@ header{display:flex;justify-content:space-between;align-items:center;gap:8px;pad
 @keyframes su{to{transform:translate(-50%,-46px);opacity:0}}
 footer{background:var(--legno);padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));color:var(--carta)}
 #aiuto{margin:0 2px 11px;min-height:22px;text-align:center}
-#semi,#pesci,#galline{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
-#semi button,#pesci button,#galline button{position:relative;display:grid;grid-template-rows:40px 20px 15px;height:81px;padding:0;background:#4a2d17;color:#ead9b5;border:3px solid var(--scuro);line-height:1}
+#semi,#pesci,#galline,#frutti{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#semi button,#pesci button,#galline button,#frutti button{position:relative;display:grid;grid-template-rows:40px 20px 15px;height:81px;padding:0;background:#4a2d17;color:#ead9b5;border:3px solid var(--scuro);line-height:1}
 /* figura su cielo e prato, come nelle finestre; sotto prezzo e tempo */
 .fig{position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(#a9d8ee 0 76%,#7fc25a 76%)}.fig canvas{height:33px}#pesci .fig,#galline .fig{background:linear-gradient(#7cc3e6,#4a9bcb)}#galline .fig{background:linear-gradient(#c9e8f2 0 70%,#e0bd6c 70%)}#pesci .fig canvas,#galline .fig canvas{height:auto;width:88%;max-width:46px}
 .fig i{position:absolute;left:0;bottom:0;height:5px;background:var(--oro)}
 .val{display:flex;align-items:center;justify-content:center;gap:3px}.val b{font:400 20px/1 "Jersey 10",sans-serif;color:var(--oro)}.val canvas{width:12px;height:12px}.tmp{font-size:12px;text-align:center}
-#semi [aria-pressed=true],#pesci [aria-pressed=true],#galline [aria-pressed=true]{background:var(--carta);color:var(--ink);border-color:var(--oro);transform:translateY(-5px);box-shadow:0 5px 0 #2b1c1066}[aria-pressed=true]>.val b{color:var(--ink)}
-.pross .val b{color:#ead9b5}#semi .pross.ok,#pesci .pross.ok,#galline .pross.ok{background:var(--verde);border-color:#a9e07a;color:#fff}.pross.ok .val b{color:#fff}.pross .fig i{background:#74c04a}
-#semi .mom,#pesci .mom,#galline .mom{border-color:#ff9d2e;box-shadow:0 0 0 2px #ffd23f}.mom .tmp{font-weight:800;color:#ffb648}.mom[aria-pressed=true] .tmp{color:#b52c16}
-#semi .chiuso .fig,#pesci .chiuso .fig,#galline .chiuso .fig{background:#38210f}.chiuso .fig canvas{filter:brightness(0) opacity(.5)}.pross:not(.ok) .fig{filter:saturate(.35) brightness(.8)}.chiuso .val canvas{display:none}.chiuso .val b{color:#8a6a48}
+#semi [aria-pressed=true],#pesci [aria-pressed=true],#galline [aria-pressed=true],#frutti [aria-pressed=true]{background:var(--carta);color:var(--ink);border-color:var(--oro);transform:translateY(-5px);box-shadow:0 5px 0 #2b1c1066}[aria-pressed=true]>.val b{color:var(--ink)}
+.pross .val b{color:#ead9b5}#semi .pross.ok,#pesci .pross.ok,#galline .pross.ok,#frutti .pross.ok{background:var(--verde);border-color:#a9e07a;color:#fff}.pross.ok .val b{color:#fff}.pross .fig i{background:#74c04a}
+#semi .mom,#pesci .mom,#galline .mom,#frutti .mom{border-color:#ff9d2e;box-shadow:0 0 0 2px #ffd23f}.mom .tmp{font-weight:800;color:#ffb648}.mom[aria-pressed=true] .tmp{color:#b52c16}
+#semi .chiuso .fig,#pesci .chiuso .fig,#galline .chiuso .fig,#frutti .chiuso .fig{background:#38210f}.chiuso .fig canvas{filter:brightness(0) opacity(.5)}.pross:not(.ok) .fig{filter:saturate(.35) brightness(.8)}.chiuso .val canvas{display:none}.chiuso .val b{color:#8a6a48}
 #azioni{display:grid;grid-template-columns:1.35fr 1.05fr .85fr 1.15fr;gap:5px;margin-top:8px}
 #azioni button{min-height:52px;font-size:25px;background:var(--carta);border-bottom:5px solid #0004;color:var(--ink);position:relative;padding:2px}
 #azioni #bvendi{background:var(--oro)}#azioni #bvendi:disabled{background:#8a6a48;color:#ead9b5;cursor:default}
@@ -82,8 +82,8 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 #lavori{margin:auto}#lavori .testa{justify-content:center;background:var(--rosso)}#lavori .testa h2{font-size:38px}
 #clav,#cnov{display:block;width:100%;aspect-ratio:134/92}#cnome{font-size:32px}#cinfo{min-height:44px}
 [hidden]{display:none!important}
-#vie{position:absolute;right:8px;top:8px;display:flex;gap:6px}#bzona,#bzona2{position:relative;min-height:44px;padding:0 13px;font:400 25px/1 "Jersey 10",sans-serif;background:#d3a066;border:3px solid var(--scuro);color:var(--ink)}
-#bzona.nuovo::after,#bzona2.nuovo::after{content:"";position:absolute;right:-6px;top:-6px;width:13px;height:13px;background:#e8392c}
+#vie{position:absolute;right:8px;top:8px;display:flex;gap:6px}#bzona,#bzona2,#bzona3{position:relative;min-height:44px;padding:0 13px;font:400 25px/1 "Jersey 10",sans-serif;background:#d3a066;border:3px solid var(--scuro);color:var(--ink)}
+#bzona.nuovo::after,#bzona2.nuovo::after,#bzona3.nuovo::after{content:"";position:absolute;right:-6px;top:-6px;width:13px;height:13px;background:#e8392c}
 #nfoto.acqua{background:linear-gradient(#a5d8f0 0 38%,#4a9bcb 38%);padding-bottom:18px}
 .gesto{align-self:start;font:400 20px/1 "Jersey 10",sans-serif;background:var(--carta);color:var(--ink);border:2px solid var(--scuro);padding:1px 6px 3px;white-space:nowrap}
 .gesto.tira{font-size:25px;background:#fff}.gesto.oro{background:#ffd23f}
@@ -131,7 +131,7 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 .volante{position:fixed;left:0;top:0;width:24px;height:24px;pointer-events:none;z-index:9}
 @media(prefers-reduced-motion:no-preference){
 .incassa{animation:incassa .3s}#azioni button:active,.compra:active{transform:translateY(2px) scale(.97)}
-#semi [aria-pressed=true] .fig canvas,#pesci [aria-pressed=true] .fig canvas,#galline [aria-pressed=true] .fig canvas{animation:dondola 1.6s ease-in-out infinite}
+#semi [aria-pressed=true] .fig canvas,#pesci [aria-pressed=true] .fig canvas,#galline [aria-pressed=true] .fig canvas,#frutti [aria-pressed=true] .fig canvas{animation:dondola 1.6s ease-in-out infinite}
 .foto canvas{animation:dondola 2.4s ease-in-out infinite}
 }
 @keyframes incassa{40%{transform:scale(1.13);background:#7a5a1e}}@keyframes dondola{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-1px)}}
@@ -415,3 +415,11 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 .moff{display:grid;grid-template-columns:54px minmax(0,1fr) 104px;gap:9px;align-items:center;margin-top:6px;padding:6px 8px 6px 6px;background:#fffdf6;border:2px solid #bfa6d6;border-bottom-width:4px}.moff>div>b{display:block;font:400 22px/1 "Jersey 10",sans-serif}.moff small{display:block;margin-top:2px;font-size:13.5px;line-height:1.2}.mfoto{display:grid;place-items:center;height:54px;background:#4b2a73;border:2px solid var(--scuro)}.mfoto canvas{max-width:42px;max-height:40px;width:40px;height:auto;object-fit:contain}
 .moff .compra{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:50px;padding:0 5px}.moff .compra canvas{width:20px;height:auto}.moff .compra b{font:400 23px/1 "Jersey 10",sans-serif}.moff.preso{background:#dff0cf;border-color:#74a95a}.moff.preso .compra canvas{display:none}.moff.scatto{animation:salta .35s cubic-bezier(.3,1.8,.5,1)}
 @media(max-width:350px){.moff{grid-template-columns:44px minmax(0,1fr) 88px;gap:7px}.moff>div>b{font-size:20px}.moff small{font-size:12.5px}}
+
+/* frutteto */
+#frutti .fig canvas{height:auto;width:78%;max-width:36px}#alberi .tempo{height:26%}#alberi .gesto.miele{background:#ffb52e;color:#3a2214}
+#vie.qua button{width:46px;padding:0;display:grid;place-items:center}#vie.qua button[hidden]{display:none}#vie.qua canvas{width:32px;height:30px;object-fit:contain}
+.gem .regina .foto{background:linear-gradient(#bfe3f2 0 68%,#8cc765 68%)}:is(#t-frutta-fr,#t-cura-fr,#t-aiutanti-fr) .riga .foto,#t-gfrutta .tessere .foto{background:linear-gradient(#bfe3f2 0 62%,#8cc765 62%)}
+.segnalibri{grid-template-columns:repeat(4,minmax(0,1fr))}
+#bcasa[data-l]{font-size:clamp(17px,5.2vw,21px);letter-spacing:-.2px}
+.segnalibri button{font-size:17px;grid-template-columns:22px auto;column-gap:3px;padding:3px 2px}.segnalibri canvas{width:22px;height:22px}@media(max-width:350px){.segnalibri button{font-size:15px;grid-template-columns:18px auto;column-gap:2px}.segnalibri canvas{width:18px}}
