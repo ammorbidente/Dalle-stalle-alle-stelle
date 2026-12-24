@@ -242,7 +242,7 @@ function toccaScena(x,y,ferma,su){const T=Date.now(),st=zona!='orto',po=zona=='p
  // in movimento gli animali non si possono toccare: il tocco va a quello che c'è sotto. Da fermi reagiscono,
  // ma se la zolla è da seminare o raccogliere (o la canna da usare) quella viene prima, e chi lavora in fretta non li disturba
  const m=su?(po?bn:st?bc:bz).findIndex(q=>q[0]==su):-1,posto=(po?S.po.nidi:st?S.st.canne:S.plots)[m],utile=!!su&&!(posto&&T<posto.e),lavora=dito.z==zona&&T-dito.t<1200;
- for(const k of po?['maiale','cane','gatto']:st?['rana','lontra','tarta']:['semi','racc','riccio']){const sp=k in SPECIALI,b=(sp?bestieG:po?bestiePo:st?bestieSt:bestie)[k];if((sp?S.perm:po?S.po.up:st?S.st.up:S.up)[k]&&b&&tra(b.x,b.y-7,su?10:13,su?12:14)){if(T-(b.mosso||0)<150||lavora)continue;if(!utile)ferma();coccola(k,b);if(!su)return;break}}
+ for(const k of po?['maiale','cane','gatto']:st?['rana','lontra','tarta']:['semi','racc','riccio']){const sp=k in SPECIALI,b=(sp?bestieG:po?bestiePo:st?bestieSt:bestie)[k];if((sp?S.perm:po?S.po.up:st?S.st.up:S.up)[k]&&b&&tra(b.x,b.y-7,su?10:13,su?12:14)){if(T-(b.mosso||0)<150||lavora)continue;if(su&&!utile)ferma();coccola(k,b);if(!su)return;break}}
  if(su){if(utile&&m>=0){const [X,Y]=po?NIDI[m]:st?POSTI[m]:centro(m);dito={x:X,y:Y,t:T,z:zona}}return}
  const o=po?{x:fattore.x+11,y:175}:st?{x:pescatore.x+11,y:175}:{x:om.x+15,y:om.y+15};
  if(tra(o.x,o.y,10,17)){(po?fattore:st?pescatore:om).salto=T;verso('contadino');const F=st&&!po?FRASI_ST:FRASI;ultimaFrase=(ultimaFrase+1+Math.floor(Math.random()*(F.length-1)))%F.length;fumetto(o.x,o.y-20,F[ultimaFrase]);return}
