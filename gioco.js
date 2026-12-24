@@ -499,10 +499,10 @@ function campoCodice(x){const l=el('label','','Incolla qui il codice'),a=el('tex
  bot(x,'Riprendi la partita',async b=>{const r=await leggiCodice(a.value);if(!r){sicuro=0;b.textContent='Riprendi la partita';e.textContent=a.value.trim()?'Il codice non è completo: copialo tutto, da FATT fino al punto finale.':'Prima incolla il codice qui sopra.';suono(160);return}
   if(S.name&&Date.now()-sicuro>4000){sicuro=Date.now();b.textContent=`Sicuro? Tocca ancora: sostituisci questa partita con quella di ${r.name.slice(0,14)}`;return}
   r.name=r.name.slice(0,14);carica(r);cambia('orto');$('foglio').close();riprendi();salva(true);suono(523,659,784);messaggio(`Bentornata, fattoria di ${S.name}!`)},'compra largo');x.append(e)}
-function codice(){apri('Il tuo codice',x=>{x.append(el('p','',ospite?'Qui il gioco non può ricordare la tua partita. Prima di uscire copia il codice e conservalo, per esempio in una chat con te. Quando torni lo incolli e riparti da dove eri.':'Il codice contiene tutta la tua partita: serve per continuarla su un altro telefono o browser.'));
+function codice(){apri('Il tuo codice',X=>{$('foglio').className='prest opz';const x=el('div','ocarta'),y=el('div','ocarta');X.append(x,y);x.append(el('h3','pagina','Salva la partita'),el('p','',ospite?'Qui il gioco non può ricordare la tua partita. Prima di uscire copia il codice e conservalo, per esempio in una chat con te. Quando torni lo incolli e riparti da dove eri.':'Il codice contiene tutta la tua partita: serve per continuarla su un altro telefono o browser.'));
   const a=el('textarea','codice');a.id='codice';a.readOnly=true;a.rows=3;a.setAttribute('aria-label','Il tuo codice');x.append(a);const b=bot(x,'Copia il codice',async b=>{a.value=await creaCodice();const ok=await copia(a);b.textContent=ok?'Copiato! Ora incollalo in un posto sicuro':'Tieni premuto sul codice e scegli Copia';if(ok)suono(660,880)},'compra largo');b.disabled=true;creaCodice().then(c=>{a.value=c;b.disabled=false});
-  x.append(el('p','nota','Il codice vale per questo momento: se giochi ancora, copiane uno nuovo.'),el('h3','','Hai già un codice?'));campoCodice(x)})}
-$('bcodice').onclick=()=>apri('Riprendi',campoCodice);
+  x.append(el('p','sugg','Il codice vale per questo momento: se giochi ancora, copiane uno nuovo.'));y.append(el('h3','pagina','Hai già un codice?'));campoCodice(y)})}
+$('bcodice').onclick=()=>apri('Riprendi',x=>{$('foglio').className='prest opz';const y=el('div','ocarta');x.append(y);y.append(el('h3','pagina','Continua la tua fattoria'));campoCodice(y)});
 // a chi gioca senza account lo si ricorda ogni tanto, senza finestre
 let promemoria=300;function passoCodice(d){if(!ospite||prova||S.guida)return;promemoria-=d;if(promemoria<=0&&libero()&&Date.now()>msgT){promemoria=600;messaggio('Prima di uscire copia il codice: tocca il tuo nome in alto.')}}
 
@@ -538,15 +538,16 @@ function aiutoGioco(){const voci=[[],[],[]],v=(k,...q)=>voci[k].push(q);
  if(S.house>5||S.runs)v(0,iconaPot('seme'),'Prestigio','Ricominci con un nuovo podere e ottieni semi d\'oro: ognuno aumenta del 10% il valore di tutto.');
  apri('Aiuto',x=>{const T=[['base','Le basi',crop(0,2)],['mondo','La fattoria',house(9)],['premi','Premi',GEMMA]].map((t,k)=>[...t,voci[k]]).filter(t=>t[3].length),B=schede(x,'aiuto',T.map(([k,n,px])=>['a'+k,n,px,()=>0]));$('foglio').classList.add('guida');
   T.forEach(([,,,L],k)=>{for(const [px,t,s] of L){const r=el('div','voce'),f=el('div','foto'),d=el('div');f.append(icona(px));d.append(el('b','',t),el('p','',s));r.append(f,d);B[k].append(r)}B[k].append(el('p','sugg','Quando sblocchi qualcosa di nuovo, qui compare la sua spiegazione.'))})})}
-$('bnome').onclick=()=>apri(S.name,x=>{x.append(el('p','',`Monete guadagnate: ${num(S.life)}. Semi d'oro: ${S.gold}. Poderi completati: ${S.runs}.`));
- const l=el('label','','Cambia nome');l.htmlFor='nuovonome';const n=el('input');n.id='nuovonome';n.maxLength=14;n.value=S.name;n.oninput=()=>{const v=n.value.trim();if(v){S.name=v;$('ftit').textContent=v;aggiorna()}};n.onchange=()=>{n.value=S.name;salva(true)};x.append(l,n);
- bot(x,S.musica?'Spegni la musica':'Accendi la musica',b=>{S.musica=!S.musica;b.textContent=S.musica?'Spegni la musica':'Accendi la musica';musica();salva()});
- bot(x,S.mute?'Accendi gli effetti sonori':'Spegni gli effetti sonori',b=>{S.mute=!S.mute;b.textContent=S.mute?'Accendi gli effetti sonori':'Spegni gli effetti sonori';suono(660);salva()});
+$('bnome').onclick=()=>apri(S.name,x=>{$('foglio').className='prest opz';
+ const testa=el('div','otesta'),d=el('div'),l=el('label','','Come ti chiami'),n=el('input'),nu=el('div','onumeri');l.htmlFor='nuovonome';n.id='nuovonome';n.maxLength=14;n.value=S.name;n.autocomplete='off';n.oninput=()=>{const v=n.value.trim();if(v){S.name=v;$('ftit').textContent=v;aggiorna()}};n.onchange=()=>{n.value=S.name;salva(true)};d.append(l,n);testa.append(icona(man(fase())),d);x.append(testa,nu);
+ for(const [px,f,t] of [[COIN,()=>num(S.life),'in questo podere'],[iconaPot('seme'),()=>num(S.gold),"semi d'oro"],[house(9),()=>S.runs+'',S.runs==1?'podere finito':'poderi finiti']]){const q=el('div'),b=el('b');q.append(icona(px),b,el('small','',t));nu.append(q);righeF.push(()=>testo(b,f()))}
+ const riga=(px,t,s,f,cl='')=>{const b=el('button','ovoce '+cl),w=el('span');w.append(el('b','',t),el('small','',s));b.append(icona(px),w);b.onclick=()=>f(b);x.append(b);return b};
+ // interruttori: si vede sempre se sono accesi o spenti
+ const leva=(px,t,s,acceso,cambia)=>{const b=riga(px,t,s,()=>{cambia();mostra();salva()},'oleva'),k=el('i');b.append(k);b.setAttribute('role','switch');const mostra=()=>{b.setAttribute('aria-checked',acceso());k.textContent=acceso()?'Sì':'No'};mostra()};
+ x.append(el('h3','pagina','Suoni'));leva(NOTA_I,'Musica','Il flauto in sottofondo',()=>!!S.musica,()=>{S.musica=!S.musica;musica()});leva(CASSA_I,'Effetti sonori','Raccolti, animali e acquisti',()=>!S.mute,()=>{S.mute=!S.mute;suono(660)});
  if(prova){bot(x,'Esci dalla prova',()=>{$('foglio').close();esciProva()});return}
- bot(x,'Codice di salvataggio',codice);
- bot(x,'Aiuto',aiutoGioco);
- bot(x,'Statistiche',statistiche);
- bot(x,'Cancella la partita',b=>{if(Date.now()-conferma>4000){conferma=Date.now();b.textContent='Sicuro? Tocca ancora: perdi tutto';return}S=nuovo();try{localStorage.removeItem(KEY)}catch{}if(doc)doc.delete().catch(()=>{});$('foglio').close();riprendi()})});
+ x.append(el('h3','pagina','La tua partita'));riga(DISCO_I,'Codice di salvataggio','Per continuare su un altro telefono',codice,'vai');riga(BARRE_I,'Statistiche','Tutti i tuoi numeri',statistiche,'vai');riga(LIBRO_I,'Aiuto','Come funziona ogni cosa',aiutoGioco,'vai');
+ bot(x,'Cancella la partita',b=>{if(Date.now()-conferma>4000){conferma=Date.now();b.textContent='Sicuro? Tocca ancora: perdi tutto';setTimeout(()=>b.textContent='Cancella la partita',4000);return}conferma=0;S=nuovo();try{localStorage.removeItem(KEY)}catch{}if(doc)doc.delete().catch(()=>{});$('foglio').close();riprendi()},'ocanc')});
 // ---------- pop-up di riparazioni e ampliamenti: i pezzi nuovi volano al loro posto, ogni volta in modo diverso
 // modo: lancio (li tira il contadino), pioggia (dall'alto), cade (un pezzo unico), vortice, pittura (una passata di colore), spinta (raddrizza)
 const LW=134,LH=92,INIZIO=.3,FINE=1.25,SCENE=[

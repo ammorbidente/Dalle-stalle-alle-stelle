@@ -327,6 +327,12 @@ function sfondoPollaio(f,n){const o=new Px(144,ALTO_ST);o.put(sfondo(f,ALTO_ST+1
 // ---------- mercato: la bacheca e gli abitanti che fanno richieste
 // il vaso di fiori: pulsante delle decorazioni
 const VASO=new Px(17,16).map(['..rr.......bb..','.rrrr..yy.bbbb.','.ryrr.yyyybbyb.','.rrrr.yoyybbbb.','..rr..yyyy.bb..','..g....yy...g..','..gG...g...Gg..','...gG..g..Gg...','.oooooooooooooo','.OOOOOOOOOOOOOO','..mooooooooooM.','..mmooooooooMM.','...mooooooooM..','...mmoooooMMM..'],{r:'#e8483a',b:'#8f6fe0',y:'#ffd23f',o:'#d9793a',O:'#b4582a',m:'#e8935a',M:'#a34f26',g:'#3f8f3a',G:'#5fae44'},1,1).outline();
+// icone delle impostazioni
+const IMP=(r,p)=>new Px(16,14).map(r,p,1,1).outline(),NOTA_I=IMP(['....vvvvvvvv','....vvvvvvvv','....v......v','....v......v','....v......v','....v......v','..vvv....vvv','.vVvv...vVvv','.vvvv...vvvv','..vv.....vv.'],{v:'#8f6fe0',V:'#c5b2ff'}),
+ CASSA_I=IMP(['.....g....b..','....gg.....b.','ggggGg..b..b.','gGGGGg...b..b','gGGGGg...b..b','gGGGGg...b..b','gGGGGg...b..b','ggggGg..b..b.','....gg.....b.','.....g....b..'],{g:'#c98a4a',G:'#f0bd78',b:'#3f9ed6'}),
+ DISCO_I=IMP(['bbwwwwwwwbb.','bbwwwkkwwbbb','bbwwwkkwwbbb','bbwwwwwwwbbb','bbbbbbbbbbbb','bBBBBBBBBBBb','bBwwwwwwwwBb','bBwkkkkkkwBb','bBwwwwwwwwBb','bBwkkkkwwwBb','bBwwwwwwwwBb'],{b:'#3f8fd0',B:'#2a6ba6',w:'#fff6da',k:'#8a7a62'}),
+ LIBRO_I=IMP(['..rrrrrrrr..','.rrrrrrrrrr.','.rrryyyyrrr.','.rryyrryyrr.','.rrrrrryyrr.','.rrrrryyrrr.','.rrrryyrrrr.','.rrrrrrrrrr.','.rrrryyrrrr.','.rrrrrrrrrr.','..rrrrrrrr..'],{r:'#c9472f',y:'#ffe58a'}),
+ BARRE_I=IMP(['.........gg.','.........gg.','.........gg.','.....yy..gg.','.....yy..gg.','.....yy..gg.','.rr..yy..gg.','.rr..yy..gg.','.rr..yy..gg.','.rr..yy..gg.'],{g:'#5fa544',y:'#ffc02e',r:'#e8604a'});
 const BACHECA=new Px(17,12).map(['.mmmmmmmmmmmmm.','mMMMMMMMMMMMMMm','mMwwwwwMwwwwwMm','mMwrwwwMwwbwwMm','mMwkkkwMwkkkwMm','mMwwwwwMwwwwwMm','mMwkkwwMwkkwwMm','mMwwwwwMwwwwwMm','mMMMMMMMMMMMMMm','.mmmmmmmmmmmmm.'],{m:'#b98248',M:'#8a5630',D:'#6b4224',w:'#fff6da',k:'#a08a66',r:'#e8392c',b:'#3f8fd0'},1,1).outline();
 const VOLTI=[
  {p:{h:'#e4e2ea',H:'#bdb9c9',s:'#f6c9a0',S:'#d99a74',k:'#7a5fb0',e:'#1d1210',q:'#f09a86',m:'#b0483a',c:'#8f6fc4',C:'#6b4d9c'},r:mez(['....hhh','...hhHH','..hhhhh','.hhhhhh','.hhssss','.hsssss','.hsssss','.ssesss','.ssessS','.sqssSS','..ssmmm','...ssss','..ccCss','.cccccC'])},
