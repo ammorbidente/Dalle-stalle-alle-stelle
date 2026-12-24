@@ -191,3 +191,18 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 
 .momento[hidden]{display:none}@media(max-width:350px){.val canvas{display:none}.val b{font-size:18px}.tmp{font-size:11.5px}.momento{font-size:16px;right:-4px}}
 @media(max-width:350px){.tmp{white-space:nowrap;font-size:11px;letter-spacing:-.2px}}
+#bdono{position:absolute;left:8px;top:96px;width:56px;height:48px;padding:0;background:none;display:grid;place-items:center;z-index:2}#bdono[hidden]{display:none}#bdono canvas{width:51px;height:45px}
+#foglio.dono #fcorpo{padding:10px 12px 14px;overflow-x:hidden}#fcorpo .dsub{margin:0 0 10px;text-align:center;font-size:16px;line-height:1.25}
+.dgriglia{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.dcarta{position:relative;display:grid;grid-template-rows:auto 44px minmax(34px,auto);justify-items:center;align-items:center;padding:4px 2px 5px;background:#fff;border:3px solid #d9c08a;text-align:center}
+.dcarta small{font-size:13px;line-height:1.2}.dcarta>canvas{height:40px;max-width:56px;object-fit:contain}.dtesto b{display:block;font:400 20px/1 "Jersey 10",sans-serif}
+.dcarta.grande{grid-column:1/-1;background:#fff0c2;border-color:#d99a1f;grid-template-rows:auto 58px auto}.dcarta.grande>canvas:not(.dvola){height:54px;max-width:78px}.dcarta.grande .dtesto{display:flex;gap:16px}.dcarta.grande .dtesto b{font-size:24px}
+.dcarta.preso{background:#dcedbf;border-color:#8fb25c}.dcarta.preso>canvas{opacity:.5}.dcarta.preso b{color:#2f6b2c}
+.dcarta.oggi{background:var(--oro);border-color:var(--rosso);z-index:1}.dcarta.oggi small{font-weight:800;background:var(--rosso);color:#fff;padding:1px 9px}
+.dcarta>canvas.dvola{position:absolute;left:calc(50% - 11px);top:calc(50% - 11px);width:22px;height:22px;opacity:0;pointer-events:none}#fcorpo .nota.festa{background:none;color:#b52c16;font-weight:800;text-align:center;font-size:16px}
+@media(prefers-reduced-motion:no-preference){#bdono canvas{animation:dondola 1.2s ease-in-out infinite}.dcarta.oggi:not(.aperta)>canvas{animation:dondola 1.2s ease-in-out infinite}.dcarta.aperta>canvas:not(.dvola){animation:dapre .45s ease-out}.dcarta .dvola{animation:dvola .95s cubic-bezier(.2,.7,.4,1) forwards}}
+@keyframes dapre{0%{transform:scale(1)}30%{transform:scale(1.15,.75)}60%{transform:scale(.9,1.35) translateY(-5px)}100%{transform:scale(1)}}
+@keyframes dvola{0%{opacity:1;transform:scale(.4)}65%{opacity:1;transform:translate(var(--x),var(--y)) scale(1)}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 34px)) scale(.9)}}
+#foglio.dono #fcorpo{padding-bottom:0}#foglio.dono .ppiede{z-index:2}#foglio.dono .ppiede .nota{margin-bottom:8px}
+@media(max-width:350px){.dono .borsa{display:none}.dono .testa h2{margin-right:auto}.dtesto b{font-size:17px}}
+@media(max-height:640px){#fcorpo .dsub{display:none}.dgriglia{gap:5px}.dcarta{grid-template-rows:auto 34px auto;padding:2px 2px 3px}.dcarta>canvas{height:32px}.dcarta.grande{grid-template-rows:auto 42px auto}.dcarta.grande>canvas:not(.dvola){height:40px}#foglio.dono .ppiede .nota{padding:5px 8px;font-size:13px;margin-bottom:5px}#foglio.dono{max-height:96%}}
