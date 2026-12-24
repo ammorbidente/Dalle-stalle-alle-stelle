@@ -23,8 +23,9 @@ const RIPARAZIONI=[
 // a ogni nuovo podere la casa costa di più: semi d'oro, stelle e diamanti si accumulano e così ogni partita resta sulle 3 ore.
 // Dal quarto podere rincarano di più le prime riparazioni: le ultime non restano una lunga attesa.
 // eco: versione dei prezzi. Un podere cominciato prima (eco 0) tiene i suoi fino al prestigio
-const rincaro=(runs,h)=>{const x=Math.max(0,runs-2);return(1+runs)**3*(1+1.4*x)**1.1*(1+x)**(1.3*(11-h)/11)},tondo=v=>{const k=10**Math.max(0,Math.floor(Math.log10(v))-2);return Math.round(v/k)*k}; // tre cifre
-const costoCasa=s=>(s.eco?tondo(RIPARAZIONI[s.house][2]*rincaro(s.runs,s.house)):RIPARAZIONI[s.house][2]*(1+s.runs)**3*(1+.45*Math.max(0,s.runs-3)));
+const RINCARO={2:[1.4,1.1],3:[2.4,.92]};
+const rincaro=(runs,h,eco=3)=>{const x=Math.max(0,runs-2),[k,p]=RINCARO[eco];return(1+runs)**3*(1+k*x)**p*(1+x)**(1.3*(11-h)/11)},tondo=v=>{const k=10**Math.max(0,Math.floor(Math.log10(v))-2);return Math.round(v/k)*k}; // tre cifre
+const costoCasa=s=>(s.eco?tondo(RIPARAZIONI[s.house][2]*rincaro(s.runs,s.house,s.eco)):RIPARAZIONI[s.house][2]*(1+s.runs)**3*(1+.45*Math.max(0,s.runs-3)));
 // le zone si aiutano: allargare lo stagno fa valere di più gli ortaggi, allargare il pollaio ortaggi e pesci. Così nessuna zona diventa inutile
 const FAMA={canna:.3,nido:.8,nidoPesci:.25};
 const fama=(z,canne,nidi)=>z=='o'?(1+FAMA.canna*(canne-1))*(1+FAMA.nido*(nidi-1)):1+FAMA.nidoPesci*(nidi-1),famaS=(s,z)=>fama(z,s.st.canne.length,s.po.nidi.length);
@@ -45,7 +46,7 @@ const PERM={
 const costoAn=primo=>l=>l?8+4*l:primo;
 const SPECIALI={riccio:{n:'Riccio annaffiatore',max:10,passo:.05,costo:costoAn(20)},   // piante più veloci
  tarta:{n:'Tartaruga cercatesori',max:10,passo:.05,costo:costoAn(30)},                 // tesori in proporzione al pescato
- gatto:{n:'Gattino portafortuna',max:10,passo:.01,costo:costoAn(50)}};                 // più uova d'oro
+ gatto:{n:'Gattino portafortuna',max:10,passo:.02,costo:costoAn(50)}};                 // più uova d'oro
 const CASA_PUB=5,haPub=s=>s.house>=CASA_PUB||s.runs>0; // da quando si possono guardare le pubblicità
 const nuoviPerm=()=>({cinque:0,fortuna:0,pesca5:0,riccio:0,tarta:0,gatto:0,guad:0,tempo:0,col:[0,0,0,0,0,0],pes:[0,0,0,0,0,0],uov:[0,0,0,0,0,0]});
 const quotaS=(s,l=s.up.guad)=>quotaOff(l)+PERM.guad.passo*s.perm.guad,oreS=(s,l=s.up.tempo)=>oreOff(l)+PERM.tempo.passo*s.perm.tempo;
@@ -73,7 +74,7 @@ const rarita=(c,x=Math.random(),l=0)=>{for(let i=4;i;i--){const p=RARI[i].p*FORT
 const vuotoR=()=>[0,1,2,3,4,5].map(()=>[0,0,0,0]); // quanti trovati di ogni rarità, per ogni prodotto
 const trovatiR=(s,z)=>(z?[z]:['o','s','p']).reduce((t,k)=>t+s.alb.r[k].flat().filter(v=>v).length,0);
 const nuovoAlbum=()=>({visto:false,nu:[],o:[0,0,0,0,0,0],s:[0,0,0,0,0,0],p:[0,0,0,0,0,0],mon:0,zolle:1,canne:0,nidi:0,gig:0,volo:0,oro:0,cocc:0,sorp:0,r:{o:vuotoR(),s:vuotoR(),p:vuotoR()}});
-const nuovo=(name='')=>({v:1,eco:2,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0},gold:0,runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),mer:{visto:false,fatte:0,r:[]},mom:null,alb:nuovoAlbum(),cuc:nuovaCucina(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
+const nuovo=(name='')=>({v:1,eco:3,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0},gold:0,runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),mer:{visto:false,fatte:0,r:[]},mom:null,alb:nuovoAlbum(),cuc:nuovaCucina(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
 // i primi acquisti restano facili; dopo la soglia ogni passo costa un po' di più del precedente
 const salita=(l,da,k)=>k**Math.max(0,l-da);
 const costoZolla=n=>Math.round(5*2**(n-1)*salita(n,6,1.06));
@@ -206,7 +207,12 @@ const OBIETTIVI=[
  {n:'Luccica!',d:'Uova d\'oro trovate',v:s=>s.alb.oro,q:[5,50,300]},
  {n:'Amici animali',d:'Carezze agli aiutanti',v:s=>s.alb.cocc,q:[20,150,600]},
  {n:'Occhio attento',d:'Sorprese trovate',v:s=>s.alb.sorp,q:[5,40,200]},
- {n:'Una vita in campagna',d:'Giorni passati alla fattoria',v:s=>Math.floor(s.gioco/GIORNATA),q:[5,40,200]}];
+ {n:'Una vita in campagna',d:'Giorni passati alla fattoria',v:s=>Math.floor(s.gioco/GIORNATA),q:[5,40,200]},
+ // cucina: sempre in fondo alla lista, perché i puntini rossi salvati usano la posizione
+ {n:'Buon appetito',d:'Piatti portati in tavola',v:s=>somma(s.cuc.cnt),q:[5,50,250]},
+ {n:'Il ricettario',d:'Ricette scoperte',v:s=>s.cuc.note.length,q:[4,8,12]},
+ {n:'Chef stellato',d:'Stelle guadagnate dai piatti',v:s=>somma(RICETTE.map((x,i)=>stelleR(s,i))),q:[6,15,27]},
+ {n:'Ingrediente segreto',d:'Piatti con ingredienti rari',v:s=>s.cuc.rari,q:[3,25,100]}];
 const stelleO=(s,i)=>{const v=OBIETTIVI[i].v(s);return OBIETTIVI[i].q.filter(q=>v>=q).length};
 const totO=s=>somma(OBIETTIVI.map((o,i)=>stelleO(s,i))),totA=s=>somma(['o','s','p'].map(z=>somma(s.alb[z].map((x,c)=>stelleA(s,z,c)))+(paginaPiena(s,z)?STELLE_PAGINA:0)));
 const STELLE_MAX=OBIETTIVI.length*3+18*3+3*STELLE_PAGINA;
@@ -258,7 +264,7 @@ const RICETTE=[
 const QUALITA=[{m:1,t:1},{m:1,t:1.5},{m:2,t:2},{m:2.5,t:3},{m:3,t:4}],STELLE_R=[1,10,40],MAXDISP=50,DURATA_P=600;
 const EFFETTI={cresce:'Le piante crescono +%',valO:'Gli ortaggi valgono +%',doppio:'Raccolto doppio +%',abbocca:'I pesci abboccano +%',aiuti:'Gli aiutanti lavorano +%',valS:'I pesci valgono +%',giganti:'Pesci giganti +%',zucca:'Le zucche crescono +%',cova:'Le galline covano +%',valP:'Le uova valgono +%',oro:'Uova d\'oro +%',tutto:'Tutto vale +%'};
 const effettoT=(r,q=0)=>EFFETTI[RICETTE[r].e].replace('%',Math.round(RICETTE[r].v*QUALITA[q].m*100)+'%');
-const nuovaCucina=()=>({visto:false,disp:{o:[0,0,0,0,0,0],s:[0,0,0,0,0,0],p:[0,0,0,0,0,0]},rar:{o:[0,0,0,0,0,0],s:[0,0,0,0,0,0],p:[0,0,0,0,0,0]},fuochi:[null,null],tav:null,cnt:RICETTE.map(()=>0),note:[]});
+const nuovaCucina=()=>({visto:false,disp:{o:[0,0,0,0,0,0],s:[0,0,0,0,0,0],p:[0,0,0,0,0,0]},rar:{o:[0,0,0,0,0,0],s:[0,0,0,0,0,0],p:[0,0,0,0,0,0]},fuochi:[null,null],tav:null,rari:0,cnt:RICETTE.map(()=>0),note:[]});
 const stelleR=(s,r)=>STELLE_R.filter(n=>s.cuc.cnt[r]>=n).length;
 const durataP_=(s,r,q)=>DURATA_P*QUALITA[q].t+60*stelleR(s,r); // ogni stella: un minuto in più
 const scopertaR=(s,r)=>RICETTE[r].i.every(([z,c])=>s.alb[z][c]>0),bastaR=(s,r)=>RICETTE[r].i.every(([z,c,n])=>s.cuc.disp[z][c]>=n);
