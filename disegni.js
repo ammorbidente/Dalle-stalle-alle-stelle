@@ -235,6 +235,7 @@ const ICONE={
  muli:['mmmmmmmmmmmmm','MMMMMkkMMMMMM','.....kk......','...GggggG....','..GgbbbbgG...','..gbbwwbbg...','..gbwkkwbgkkk','..gbbwwbbg..r','..GgbbbbgG..r','...GggggG....'],
  carro:['..rr..v...r..','.rrrrvvv.rrr.','mmmmmmmmmmmmm','mMmMmMmMmMmMm','mmmmmmmmmmmmm','.MMMMMMMMMMM.','..kkk...kkk..','.kgwgk.kgwgk.','.kwgwk.kwgwk.','..kkk...kkk..']};
 const iconaPot=k=>new Px(15,ICONE[k].length+2).map(ICONE[k],PI,1,1).outline();
+ICONE.trif=['...vv.vv....','..vVvvvVv...','..vvvvvvv...','...vvyvv....','..vvyyyvv...','.vvvvyvvvv..','.vVvv.vvVv..','..vv.G.vv...','.....GG.....','......GG....'];Object.assign(PI,{v:PI.v||'#4fa845',V:PI.V||'#2f7d38'});
 ICONE.seme=['.....yy.....','....ywyy....','...ywwyyy...','...ywyyyy...','..ywwyyyyY..','..ywyyyyyY..','..yyyyyyyY..','..yyyyyyYY..','...yyyyYY...','....YYYY....'];
 
 // ---------- diamanti e sorprese

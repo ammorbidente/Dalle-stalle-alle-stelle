@@ -36,12 +36,13 @@ async function cloud(t0){try{const db=await claude.use('db'),u=await claude.use(
 // ---------- azioni
 const semina=i=>{if(S.plots[i])return;const n=Date.now();S.plots[i]={c:S.sel,s:n,e:n+durata(S,S.sel)*1000};if(zona=='orto'&&pronto){const [x,y]=centro(i);schizzo(x-7,y,['#8a5630','#ffe08a'],4,.5);schizzo(x+7,y,['#5d3418','#ffe08a'],4,.5)}};
 const centro=i=>[21+i%4*34,Y0+(i/4|0)*23+13];
-function raccogli(i){const p=S.plots[i];if(!p||Date.now()<p.e)return 0;const n=Math.random()<S.up.zappa*.04?2:1,m=maestria(S,p.c);S.bag[p.c]+=n;S.cnt[p.c]+=n;segnaR('o',p.c,n);S.plots[i]=null;su(i,'+'+n);if(zona=='orto'){const [x,y]=centro(i),o=img(`c${p.c}2`,()=>crop(p.c,2));schizzo(x,y,['#74c04a','#3f8f3a','#8a5630'],9);for(const v of [-7,7])lancia1({x:x+v,y:y-5,vx:v*1.5,vy:-66,g:120,d:.75,o,giro:v>0?4:-4})}if(maestria(S,p.c)>m){suono(523,659,784,1047);messaggio(`${COLTURE[p.c].n}: traguardo raggiunto, ora vale di più!`)}return n}
+function raccogli(i){const p=S.plots[i];if(!p||Date.now()<p.e)return 0;const x5=Math.random()<PERM.cinque.passo*(S.perm.cinque||0),n=(Math.random()<S.up.zappa*.04?2:1)*(x5?5:1),m=maestria(S,p.c);S.bag[p.c]+=n;S.cnt[p.c]+=n;segnaR('o',p.c,n);S.plots[i]=null;su(i,'+'+n,x5?'cinque':'');if(zona=='orto'){const [x,y]=centro(i),o=img(`c${p.c}2`,()=>crop(p.c,2));schizzo(x,y,['#74c04a','#3f8f3a','#8a5630'],9);for(const v of x5?[-16,-8,0,8,16]:[-7,7])lancia1({x:x+v*(x5?.5:1),y:y-5,vx:v*(x5?2.2:1.5),vy:x5?-92+Math.abs(v):-66,g:120,d:x5?1.1:.75,o,giro:v>0?4:-4});
+  if(x5)for(let j=0;j<10;j++){const a=j/5*Math.PI;lancia1({x,y:y-8,vx:Math.cos(a)*46,vy:Math.sin(a)*34-12,g:30,d:1,o:segno('stella')})}}if(maestria(S,p.c)>m){suono(523,659,784,1047);messaggio(`${COLTURE[p.c].n}: traguardo raggiunto, ora vale di più!`)}return n}
 function vendi(auto){const v=valore();if(!quanti())return;S.coins=Math.round((S.coins+v)*100)/100;S.life+=v;S.bag.fill(0);S.st.cesto=0;S.po.cesto=0;if(!auto){monete();suono(880,1175);fluttua(50,$('campo').scrollTop+$('campo').clientHeight-60,'+'+num(v)+' monete','oro')}}
 function paga(c){if(S.coins<c)return false;S.coins-=c;return true}
 function tocca(i){const p=S.plots[i];scossaZ[i]=Date.now();
  if(i>=S.plots.length){const c=costoZolla(S.plots.length);if(paga(c)){S.plots.push(null);manda(i,'z');{const [x,y]=centro(i);schizzo(x,y,['#8a5630','#b98248','#86bd48'],22,1.5)}suono(392,523,659);zolle();aggiorna();salva()}else{suono(160);messaggio(`Per la nuova zolla servono ancora ${num(Math.ceil(c-S.coins))} monete.`)}return}
- if(!p){semina(i);manda(i,'z');suono(330)}else if(Date.now()>=p.e){manda(i,'r',p.c);raccogli(i);suono(587,784)}
+ if(!p){semina(i);manda(i,'z');suono(330)}else if(Date.now()>=p.e){manda(i,'r',p.c);raccogli(i)>4?suono(587,784,988,1175,1568):suono(587,784)}
  else messaggio(`${COLTURE[p.c].n}: pronta tra ${dur((p.e-Date.now())/1000)}.`);
  aggiorna()}
 
@@ -94,8 +95,8 @@ function aiuto(){let t=msg;if(Date.now()>msgT){if(S.guida)t=passoGuida().t;else 
  else if(S.house<12){const c=RIPARAZIONI[S.house],k=costoCasa(S);t=S.coins>=k?`Puoi permetterti: ${c[0].toLowerCase()}!`:`${c[0]}: ${num(S.coins)} / ${num(k)}`}
  else t='La casa è completa! Tocca Prestigio per ripartire più forte.'}}
  if($('aiuto').textContent!=t)$('aiuto').textContent=t}
-function fluttua(x,y,t,c=''){const e=el('span','su '+c,t);e.style.left=x+'%';e.style.top=y+'px';$('scena').append(e);setTimeout(()=>e.remove(),c=='piccolo'?1400:900)}
-const su=(i,t)=>zona=='orto'&&fluttua((5+i%4*34+16)/1.44,(Y0+(i/4|0)*23)*scala(),t);
+function fluttua(x,y,t,c=''){const e=el('span','su '+c,t);e.style.left=x+'%';e.style.top=y+'px';$('scena').append(e);setTimeout(()=>e.remove(),c=='piccolo'?1400:c=='cinque'?1600:900)}
+const su=(i,t,c)=>zona=='orto'&&fluttua((5+i%4*34+16)/1.44,(Y0+(i/4|0)*23)*scala(),t,c);
 
 // ---------- giorno e notte: conta solo il tempo passato a giocare
 // momenti: [posizione 0-1 (0 = ore 6), colori del cielo, velo [r,g,b,forza], nuvole, quanto è notte]
@@ -1043,7 +1044,7 @@ function cartaG2(b,k){const [t,i,v,d]=TESTI_G[k];const r=cartaP(b,animaleG(k,'fe
 function diamanti(){if(!S.gdia&&haPub(S))scelta.diamanti=0;apri('Diamanti',x=>{const st=haStagno(S),PP=PERM.prod,[co,...resto]=schede(x,'diamanti',[['gortaggi','Ortaggi',crop(1,2),()=>0],...(st?[['gpesci','Pesci',pesce(1),()=>0]]:[]),...(haPollaio(S)?[['guova','Uova',UOVO(5),()=>0]]:[]),['usa','Fattoria',iconaPot('tempo'),()=>0],['ottieni','Ottieni',GEMMA,()=>0]]),pe=st&&resto.shift(),uo=haPollaio(S)&&resto.shift(),[u,o]=resto;
  const nota=(b,t)=>b.append(el('div','nota',t)),extra=l=>`+${l*5}%`;
  const prodotti=(b,L,liv,unl,dis,val,altri)=>{nota(b,'Potenziamenti permanenti: restano anche dopo il prestigio.');L.forEach((p,i)=>{if(i<unl||liv[i])cartaP(b,dis(i),p.n,PP,liv,i,()=>poi(liv[i],PP.max,extra),()=>`Valore: ${soldi(val(S,i))}`)});if(L.some((p,i)=>i>=unl&&!liv[i]))nota(b,altri)};
- cartaG2(co,'riccio');if(pe)cartaG2(pe,'tarta');if(uo)cartaG2(uo,'gatto');
+ cartaG2(co,'riccio');cartaP(co,iconaPot('trif'),PERM.cinque.n,PERM.cinque,S.perm,'cinque',()=>poi(S.perm.cinque||0,10,l=>`${l}%`),()=>'Probabilità che una pianta ne valga 5').querySelector('.compra').dataset.k='cinque';if(pe)cartaG2(pe,'tarta');if(uo)cartaG2(uo,'gatto');
  prodotti(co,COLTURE,S.perm.col,S.unl,i=>crop(i,2),prezzo,'Sblocca altri ortaggi per poterli potenziare.');
  if(pe)prodotti(pe,PESCI,S.perm.pes,S.st.unl,pesce,prezzoP,'Sblocca altri pesci per poterli potenziare.');
  if(uo)prodotti(uo,GALLINE,S.perm.uov,S.po.unl,i=>gallina(i),prezzoU,'Sblocca altre galline per poterle potenziare.');
