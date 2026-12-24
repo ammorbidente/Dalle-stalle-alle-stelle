@@ -19,7 +19,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:8px;pad
 #zolle button,#canne button,#nidi button{position:absolute;background:none;padding:0;display:grid;place-items:center}
 .cartello{background:#d3a066;border:3px solid var(--scuro);color:var(--ink);padding:3px 8px 4px;font:400 23px/1 "Jersey 10",sans-serif;white-space:nowrap}
 .cartello.no{background:#a59a86}
-.tempo{align-self:end;font:800 13px/1 Nunito,sans-serif;color:#fff;background:#2e1c1acc;padding:2px 5px;margin-bottom:9%}
+.tempo{align-self:end;height:30.4%;display:grid;place-items:center;font:800 12px/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;color:#fff;text-shadow:1px 0 #2a1a10,-1px 0 #2a1a10,0 1px #2a1a10,0 -1px #2a1a10,1px 1px #2a1a10,-1px -1px #2a1a10,1px -1px #2a1a10,-1px 1px #2a1a10}
 .su{position:absolute;pointer-events:none;font:400 20px/1 "Jersey 10",sans-serif;color:#fff;text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink);animation:su .9s ease-out forwards;transform:translateX(-50%);white-space:nowrap}
 .su.oro{color:var(--oro)}
 @keyframes su{to{transform:translate(-50%,-46px);opacity:0}}
@@ -85,7 +85,7 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 #nfoto.acqua{background:linear-gradient(#a5d8f0 0 38%,#4a9bcb 38%);padding-bottom:18px}
 .gesto{align-self:start;font:400 20px/1 "Jersey 10",sans-serif;background:var(--carta);color:var(--ink);border:2px solid var(--scuro);padding:1px 6px 3px;white-space:nowrap}
 .gesto.tira{font-size:25px;background:#fff}.gesto.oro{background:#ffd23f}
-#canne .tempo{align-self:start;margin:0}#nidi .tempo{align-self:end;margin:0 0 12%}
+#canne .tempo{height:19.4%}#nidi .tempo{height:23.3%}
 .passi{margin:4px 0 8px;padding-left:22px}.passi li{margin:5px 0}
 /* finestra dei potenziamenti: altezza fissa, linguette sempre in vista */
 .borsa{display:flex;align-items:center;gap:6px;margin-left:auto;margin-right:10px;font:400 27px/1 "Jersey 10",sans-serif;color:var(--oro);white-space:nowrap}.borsa .coin{width:22px;height:22px}

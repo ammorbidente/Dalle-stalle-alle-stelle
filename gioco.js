@@ -125,7 +125,7 @@ function luci(g,T,L){const a=Math.max(0,(L.notte-.3)/.7);if(!a)return; // finest
  // le piante mature restano ben visibili al buio (non dove passa qualcuno, per non disegnarle sopra di lui)
  const chi=[[om.x+15,om.y+20],...Object.keys(bestie).filter(k=>S.up[k]).map(k=>[bestie[k].x,bestie[k].y-5]),...(S.perm.riccio&&bestieG.riccio?[[bestieG.riccio.x,bestieG.riccio.y-5]]:[])];
  g.globalAlpha=.7*a;S.plots.forEach((p,i)=>{if(!p||T<p.e)return;const x=5+i%4*34,y=Y0+(i/4|0)*23,c=img(`c${p.c}2`,()=>crop(p.c,2)),b=!calmo&&Math.floor(T/250+i)%3==0?1:0;
-  for(const m of [9,23])if(!chi.some(q=>Math.abs(q[0]-x-m)<15&&Math.abs(q[1]-y-9)<20))g.drawImage(c,x+m-(c.width>>1),y+16-c.height-b)});g.globalAlpha=1;
+  for(const m of [8,24])if(!chi.some(q=>Math.abs(q[0]-x-m)<15&&Math.abs(q[1]-y-9)<20))g.drawImage(c,x+m-(c.width>>1),y+15-c.height-b)});g.globalAlpha=1;
  if(S.house>2){const s=S.house>4?0:1;for(const x of [16,47]){const X=4+x+s,Y=40-TAGLIO+49;vx(X+1,Y+1,9,9);g.fillStyle=`rgba(255,217,102,${.92*a})`;for(const i of [1,6])for(const j of [1,6])g.fillRect(X+i,Y+j,4,j==1?4:4)}}
  if(S.house>11){vx(72,89,6,6);g.fillStyle=`rgba(255,217,102,${.92*a})`;g.fillRect(72,89,6,6)}
  lucciole(g,T,a,alt())}
@@ -303,11 +303,11 @@ function disegna(){if(zona=='stagno')return disegnaStagno();if(zona=='pollaio')r
  g.drawImage(img('h'+S.house,()=>house(S.house)),4,40-TAGLIO);
  for(let i=0;i<righe()*4;i++){const x=5+i%4*34,y=Y0+(i/4|0)*23;
   if(i>=S.plots.length){g.drawImage(img('wd',()=>weed),x+3,y+7);if(i>S.plots.length)i%2?g.drawImage(img('rk',()=>rock),x+15,y+6):g.drawImage(img('st',()=>stump),x+16,y+4);continue}
-  g.drawImage(img('t'+(f==0),()=>tile(f==0)),x,y);const p=S.plots[i];if(!p)continue;
-  const q=T>=p.e?1:Math.max(0,(T-p.s)/(p.e-p.s)),s=q>=1?2:q>.45?1:0,c=img(`c${p.c}${s}`,()=>crop(p.c,s)),b=q>=1&&!calmo&&Math.floor(T/250+i)%3==0?1:0,nata=s==2?p.e:s==1?p.s+(p.e-p.s)*.45:p.s;
-  pianta(g,c,x+9,y+16-b,i,T,nata);pianta(g,c,x+23,y+16-b,i,T,nata+70);
+  const p=S.plots[i];g.drawImage(img('t'+(f==0)+!!p,()=>tile(f==0,!!p)),x,y);if(!p)continue;
+  const q=T>=p.e?1:Math.max(0,(T-p.s)/(p.e-p.s)),s=q>=1?2:q>.7?3:q>.35?1:0,c=img(`c${p.c}${s}`,()=>crop(p.c,s)),b=q>=1&&!calmo&&Math.floor(T/250+i)%3==0?1:0,nata=p.s+(p.e-p.s)*[0,.35,1,.7][s];
+  pianta(g,c,x+8,y+15-b,i,T,nata);pianta(g,c,x+24,y+15-b,i,T,nata+70);
   if(q>=1&&!calmo){const l=(T/900+i*.37)%1;if(l<.3){const X=x+5+rnd(i,Math.floor(T/900+i*.37)%50)*22|0,Y=y+2+rnd(i+9,Math.floor(T/900+i*.37)%50)*9|0,z=l>.08&&l<.22;g.fillStyle='#fffbd0';g.fillRect(X,Y,1,1);if(z){g.fillRect(X-1,Y,3,1);g.fillRect(X,Y-1,1,3)}}}
-  if(q<1){g.fillStyle='#2e1c1a';g.fillRect(x+2,y+16,28,3);g.fillStyle='#92d65c';g.fillRect(x+3,y+17,Math.floor(26*q),1)}}
+  if(q<1)barraTempo(g,x+1,y+15,30,q)}
  bestiola('racc',g,T);bestiola('semi',g,T);animaleInScena(g,T);contadino(g,T,f,t);
  g.globalCompositeOperation='source-atop';const [vr,vg,vb,va]=L.velo;g.fillStyle=`rgba(${vr|0},${vg|0},${vb|0},${va})`;g.fillRect(0,0,144,H);g.globalCompositeOperation='source-over';
  luci(g,T,L);sfarfalla(g,T,L);disegnaSorpresa(g,T);particelle(g,T);if(!calmo)uccelli(g,T,L);dietro(g,T,L,f);orologio();
@@ -341,7 +341,7 @@ function aggiorna(){if(zona=='stagno'&&!haStagno(S)||zona=='pollaio'&&!haPollaio
  if(zona=='stagno')aggiornaSt();else if(zona=='pollaio')aggiornaPo();else classe($('bmig'),Object.keys(MIGLIORIE).some(k=>S.up[k]<MIGLIORIE[k].max&&S.coins>=costoMig(S,k))||COLTURE.some((c,i)=>i<S.unl&&S.coins>=costoLiv(S,i))?'nuovo':'');
  if(zona=='orto')classe($('bcasa'),S.house<12&&S.coins>=costoCasa(S)?'nuovo':'');
  classe($('bprest'),S.house>11?'pronto':'');testo($('pstato'),S.house>11?'Pronto!':`Casa ${S.house}/12`);
- if(zona=='orto')bz.forEach(([b,s],i)=>{const p=S.plots[i];let t='',c='',a;if(i>=S.plots.length){const z=costoZolla(i);t='+ '+num(z);c='cartello'+(S.coins<z?' no':'');a=`Compra una zolla per ${num(z)} monete`}else if(p){const r=(p.e-Date.now())/1000;if(r>9){t=dur(r);c='tempo'}a=COLTURE[p.c].n+(r>0?', sta crescendo':', da raccogliere')}else a='Zolla vuota, semina '+COLTURE[S.sel].n;testo(s,t);classe(s,c);if(b.ariaLabel!=a)b.ariaLabel=a});
+ if(zona=='orto')bz.forEach(([b,s],i)=>{const p=S.plots[i];let t='',c='',a;if(i>=S.plots.length){const z=costoZolla(i);t='+ '+num(z);c='cartello'+(S.coins<z?' no':'');a=`Compra una zolla per ${num(z)} monete`}else if(p){const r=(p.e-Date.now())/1000;if(r>0){t=dur(Math.ceil(r));c='tempo'}a=COLTURE[p.c].n+(r>0?', sta crescendo':', da raccogliere')}else a='Zolla vuota, semina '+COLTURE[S.sel].n;testo(s,t);classe(s,c);if(b.ariaLabel!=a)b.ariaLabel=a});
  aiuto();if($('foglio').open)rinfresca()}
 
 // ---------- fogli (Migliora, Casa, Contadino)
@@ -741,7 +741,7 @@ function disegnaStagno(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Math
   g.fillStyle=oro?'#ffe27a':ab?'#ffffff':n==1?'#b3bf8a':'#a9dcf2';const R=ab&&!calmo?1+Math.floor(T/150)%2:0;
   for(let a=0;a<40;a++){if(!p&&a%4>1)continue;const A=a/40*2*Math.PI;g.fillRect(Math.round(x+Math.cos(A)*(17+R)),Math.round(y+Math.sin(A)*(9+R)),1,1)}
   // l'ombra del pesce gira nel cerchio e si stringe verso l'esca
-  if(p&&q>.1){const o=img('om'+p.c,()=>pesce(p.c,true)),A=calmo?0:T/700+i,z=ab?0:(1-q)*11+3,ox=x+Math.cos(A)*z,oy=y+4+Math.sin(A)*z*.35;g.globalAlpha=.25+.4*q;g.save();if(Math.sin(A)>0&&!ab){g.translate(Math.round(ox)*2,0);g.scale(-1,1)}g.drawImage(o,Math.round(ox-o.width/2),Math.round(oy-o.height/2));g.restore();g.globalAlpha=1}
+  if(p&&q>.1){const cd=calmo?0:[0,1,0,-1][Math.floor(T/(ab?70:170)+i)%4],o=img('om'+p.c+cd,()=>pesce(p.c,true,cd)),A=calmo?0:T/700+i,z=ab?0:(1-q)*11+3,ox=x+Math.cos(A)*z,oy=y+4+Math.sin(A)*z*.35;g.globalAlpha=.45+.5*q;g.save();if(Math.sin(A)>0&&!ab){g.translate(Math.round(ox)*2,0);g.scale(-1,1)}g.drawImage(o,Math.round(ox-o.width/2),Math.round(oy-o.height/2));g.restore();g.globalAlpha=1}
   // pontile con la canna
   const px=x-15,py=y+12,tx=x-3,ty=y-13+(ab?3+(calmo?0:Math.floor(T/110)%2):0);
   g.fillStyle='#5a341c';g.fillRect(px-3,py+4,2,5);g.fillRect(px+27,py+4,2,5);g.fillStyle='#b98248';g.fillRect(px-4,py,34,5);g.fillStyle='#d9a665';g.fillRect(px-4,py,34,1);g.fillStyle='#8a5a30';for(let a=4;a<34;a+=7)g.fillRect(px-4+a,py+1,1,4);
@@ -750,11 +750,11 @@ function disegnaStagno(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Math
   else{const L=T-p.s<350?(T-p.s)/350:1,by=y+(ab?2:calmo?0:Math.floor(T/700+i)%2),fx=Math.round(px+(x+2-px)*L),fy=Math.round(py+(by-py)*L-Math.sin(L*Math.PI)*16);
    riga2(g,tx+1,ty,fx,fy-3,'#f4f1e4');g.fillStyle='#e8392c';g.fillRect(fx-2,fy-3,5,ab?2:3);if(!ab){g.fillStyle='#fff';g.fillRect(fx-2,fy,5,2)}
    // barra dell'attesa, come nell'orto
-   g.fillStyle=INK;g.fillRect(x-13,py+1,28,3);g.fillStyle=oro?'#ffd23f':ab?'#fff':'#92d65c';g.fillRect(x-12,py+2,Math.floor(26*q),1)}});
+   barraTempo(g,x-15,py-1,31,q,ab?'pronto':'')}});
  vitaRiva(g,T,n);scuoti(g,T,f);guizza(g,T);bestiolaSt('lontra',g,T);bestiolaSt('rana',g,T);animaleInScena(g,T);
  const P=pescatore,dtp=Math.min(.1,(T-(P.ora||T))/1000);P.ora=T;const dxp=P.meta-P.x,corre=Math.abs(dxp)>.5&&!calmo;if(calmo)P.x=P.meta;else if(corre)P.x+=Math.sign(dxp)*Math.min(Math.abs(dxp),95*dtp);
  const pp=corre?(Math.floor(T/120)%2?'p1f':'p2f'):T<P.fino?P.posa:'f',bo=pp=='f'?Math.floor(T/600)%2:0;g.drawImage(img(`m${f}${pp}${bo}`,()=>man(f,bo,pp)),Math.round(P.x)-3,160-gioia({gioia:P.salto},T));
- for(let j=salti.length-1;j>=0;j--){const a=salti[j],q=(T-a.t)/700;if(q>1){salti.splice(j,1);continue}const o=img('pe'+a.c,()=>pesce(a.c)),z=a.tg==5?1.7:a.tg==2?1.3:1,w=o.width*z,x=a.x+((a.mano?P.x+12:a.x+8)-a.x)*q,y=a.y+((a.mano?168:a.y)-a.y)*q-Math.sin(q*Math.PI)*26;
+ for(let j=salti.length-1;j>=0;j--){const a=salti[j],q=(T-a.t)/700;if(q>1){salti.splice(j,1);continue}const o=img('pe'+a.c,()=>pesce(a.c)),z=a.tg==5?1.5:a.tg==2?1.25:1,w=o.width*z,x=a.x+((a.mano?P.x+12:a.x+8)-a.x)*q,y=a.y+((a.mano?168:a.y)-a.y)*q-Math.sin(q*Math.PI)*26;
   g.save();g.translate(Math.round(x),Math.round(y));if(!calmo)g.rotate((q-.5)*1.6);g.drawImage(o,-w/2,-o.height*z/2,w,o.height*z);g.restore();if(q<.4){g.fillStyle='#e6f7ff';for(let i=0;i<6;i++)g.fillRect(Math.round(a.x+(i-2.5)*4*(q+.4)*2),Math.round(a.y-Math.sin(q/.4*Math.PI)*(5+i%3*3)),1,2)}}
  g.globalCompositeOperation='source-atop';const [vr,vg,vb,va]=L.velo;g.fillStyle=`rgba(${vr|0},${vg|0},${vb|0},${va})`;g.fillRect(0,0,144,H);g.globalCompositeOperation='source-over';
  const a=Math.max(0,(L.notte-.3)/.7);if(a){g.fillStyle=`rgba(230,236,255,${.5*a})`;const lx=8+128*Math.max(0,Math.min(1,(L.p-.6)/.37));if(n>2)for(let i=0;i<9;i++){const w=2+(i*7)%5+(calmo?0:Math.round(Math.sin(T/500+i)*1.5));g.fillRect(Math.round(lx-w/2),(n>4?98:134)+i*4,Math.max(1,w),1)}lucciole(g,T,a,H);if(n>4)for(const x of LANTERNE){g.fillStyle=`rgba(255,205,90,${.2*a})`;g.fillRect(x-9,150,20,22);g.fillRect(x-6,153,14,16);g.fillStyle=`rgba(255,225,120,${a})`;g.fillRect(x-1,158,4,6)}}
@@ -764,7 +764,7 @@ function disegnaStagno(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Math
 // bottoni sopra ai galleggianti
 let bc=[];
 function canne(){$('canne').textContent='';bc=[];
- S.st.canne.forEach((p,i)=>{const [x,y]=POSTI[i],b=el('button'),s=el('span');b.id='c'+i;Object.assign(b.style,{left:(x-23)/1.44+'%',width:46/1.44+'%',top:(y-19)/ALTO_ST*100+'%',height:36/ALTO_ST*100+'%'});b.append(s);b.onclick=()=>toccaSt(i);$('canne').append(b);bc.push([b,s])})}
+ S.st.canne.forEach((p,i)=>{const [x,y]=POSTI[i],b=el('button'),s=el('span');b.id='c'+i;Object.assign(b.style,{left:(x-23)/1.44+'%',width:46/1.44+'%',top:(y-18)/ALTO_ST*100+'%',height:36/ALTO_ST*100+'%'});b.append(s);b.onclick=()=>toccaSt(i);$('canne').append(b);bc.push([b,s])})}
 let bp=[];PESCI.forEach((c,i)=>{const b=el('button'),t=el('span');b.id='p'+i;b.append(icona(pesce(i)),t);b.onclick=()=>{const st=S.st;if(i<st.unl){st.sel=i;suono(440)}
   else if(i==st.unl&&paga(c.sblocco)){st.unl++;st.sel=i;suono(392,523,659,784);salva();novita({arrivo:{z:'stagno',i},cosa:`Ora puoi pescare ${c.art}!`,info:`Tempo: ${esteso(fasciaP(i))}. Valore: ${num(prezzoP(S,i))} monete.`})}
   else{suono(160);messaggio(i==st.unl?`${c.n}: si sblocca con ${num(c.sblocco)} monete.`:'Prima sblocca il pesce precedente.')}aggiorna()};$('pesci').append(b);vesti(b,t);bp.push([b,t])});
@@ -776,12 +776,12 @@ function aggiornaSt(){const st=S.st;
  bc.forEach(([b,s],i)=>{const p=st.canne[i],r=p?(p.e-Date.now())/1000:0;let t='',c='',a;
   if(!p){if(!st.up.rana){t='Lancia';c='gesto'}a='Lancia la lenza, '+PESCI[st.sel].n}
   else if(r<=0){const oro=-r<FINESTRA;if(!st.up.lontra||oro){t='Tira!';c='gesto tira'+(oro?' oro':'')}a=PESCI[p.c].n+', ha abboccato: tira su'}
-  else{if(r>9){t=dur(r);c='tempo'}a=PESCI[p.c].n+', in attesa'}
+  else{t=dur(Math.ceil(r));c='tempo';a=PESCI[p.c].n+', in attesa'}
   testo(s,t);classe(s,c);if(b.ariaLabel!=a)b.ariaLabel=a})}
 // scheda dello stagno: come quella della casa
 const vista=(n,f=fase(),giu=n>5?56:n>3?74:91)=>{const o=new Px(LW,LH);o.put(sfondoStagno(f,n),-5,-giu);return o};
 const schedaStagno=()=>schedaZona({titolo:'Il tuo stagno',posti:()=>S.st.canne,max:MAXCANNE,livelli:STAGNI,costi:COSTI_CANNE,cosa:'Canne da pesca',vista:(k,n)=>vista(k,fase(),n>4?56:n>2?74:91),festa:n=>amplia(n),finito:'Lo stagno è al completo!',come:'Come si pesca',
- passi:()=>['Tocca una postazione per lanciare la lenza.','Aspetta che la barra verde si riempia.',`Appare «Tira!»: tocca. Se è dorata vale il ${50+10*S.st.up.muli}% in più.`]});
+ passi:()=>['Tocca una postazione per lanciare la lenza.','Aspetta che la barra si riempia.',`Appare «Tira!»: tocca. Se è dorata vale il ${50+10*S.st.up.muli}% in più.`]});
 function miglioraSt(){apri('Migliora',x=>{const att=['esca','lenza','muli'],aiu=['lontra','rana'];
  const [xp,xt,xa]=schede(x,'stagno',[['pesci','Pesci',pesce(1),()=>PESCI.filter((c,i)=>i<S.st.unl&&S.coins>=costoLivP(S,i)).length],['attrezzi-st','Attrezzi da pesca',iconaPot('lenza'),()=>nomiSt(att)],['aiutanti-st','Aiutanti dello stagno',animaleSt('rana','fermo'),()=>nomiSt(aiu)]]);
  if(S.st.unl>2)xp.append(el('p','nota','I prodotti veloci rendono di più se li raccogli tu, quelli lenti se lasci fare agli aiutanti.'));
@@ -828,9 +828,9 @@ function disegnaPollaio(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Mat
  animaleInScena(g,T);
  // nidi, dal fondo in avanti: gallina, paglia, uova pronte e barra
  for(const i of [3,4,5,0,1,2]){const p=po.nidi[i];if(!p)continue;const [x,y]=NIDI[i],q=quanteUova(p,T),fame=po.cibo<=0,v=(T/1000+i*1.7)%5,posa=di==1?'chiude':!calmo&&v<.35&&!q?'giu':'',vicino=!calmo&&!q&&p.e-T<900?Math.floor(T/80)%2:0,su=q&&!calmo?Math.round(Math.abs(Math.sin(T/260+i))*2)+2:fame?-1:0;
-  const o=img('ga'+p.c+posa,()=>gallina(p.c,posa));g.drawImage(o,x-10+vicino,y-12-su);g.drawImage(img('nido',()=>NIDO),x-16,y);
-  for(let j=0;j<q;j++){const u=img('uo'+p.c,()=>UOVO(p.c));g.drawImage(u,x-4+(j-(q-1)/2)*8,y-1+(calmo?0:Math.floor(T/220+j)%4==0?-1:0))}
-  g.fillStyle=INK;g.fillRect(x-13,y+8,26,3);g.fillStyle=q>=MAXUOVA?'#ff8a7a':q?'#fff':fame?'#e8a04a':'#92d65c';g.fillRect(x-12,y+9,Math.floor(24*(q?1:Math.max(0,(T-p.s)/(p.e-p.s)))),1)}
+  const o=img('ga'+p.c+posa,()=>gallina(p.c,posa));g.drawImage(o,x-11+vicino,y-15-su);g.drawImage(img('nido',()=>NIDO),x-16,y);
+  for(let j=0;j<q;j++){const u=img('uo'+p.c,()=>UOVO(p.c));g.drawImage(u,x-4+(j-(q-1)/2)*8,y-3+(calmo?0:Math.floor(T/220+j)%4==0?-1:0))}
+  barraTempo(g,x-15,y+7,30,q?1:(T-p.s)/(p.e-p.s),q>=MAXUOVA?'pieno':q?'pronto':fame?'lento':'')}
  // mangiatoia
  {const [x,y]=TROGOLO,q=po.cibo/ciboMax(S);g.fillStyle=INK;g.fillRect(x-1,y,38,10);g.fillRect(x+3,y+10,4,3);g.fillRect(x+29,y+10,4,3);g.fillStyle='#8fa0ab';g.fillRect(x,y+1,36,8);g.fillStyle='#c3ced5';g.fillRect(x,y+1,36,1);g.fillStyle='#4b3a2a';g.fillRect(x+2,y+2,32,5);const h=Math.ceil(q*5);if(h){g.fillStyle='#e8b23a';g.fillRect(x+2,y+7-h,32,h);g.fillStyle='#ffe08a';for(let j=0;j<8;j++)g.fillRect(x+3+j*4,y+7-h,2,1)}}
  bestiolaPo('cane',g,T);bestiolaPo('maiale',g,T);
@@ -840,7 +840,7 @@ function disegnaPollaio(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Mat
  sfarfalla(g,T,L);disegnaSorpresa(g,T);particelle(g,T);if(!calmo)uccelli(g,T,L);dietro(g,T,L,f);orologio();
  $('campo').style.background=mix(['#a9a050','#86bd48','#6cc244'][f],'#'+[vr,vg,vb].map(v=>(v|0).toString(16).padStart(2,'0')).join(''),va)}
 let bn=[],bg=[],bma=null;
-function nidi(){$('nidi').textContent='';bn=[];S.po.nidi.forEach((p,i)=>{const [x,y]=NIDI[i],b=el('button'),s=el('span');b.id='n'+i;Object.assign(b.style,{left:(x-23)/1.44+'%',width:46/1.44+'%',top:(y-16)/ALTO_ST*100+'%',height:29/ALTO_ST*100+'%'});b.append(s);b.onclick=()=>toccaNido(i);$('nidi').append(b);bn.push([b,s])});
+function nidi(){$('nidi').textContent='';bn=[];S.po.nidi.forEach((p,i)=>{const [x,y]=NIDI[i],b=el('button'),s=el('span');b.id='n'+i;Object.assign(b.style,{left:(x-23)/1.44+'%',width:46/1.44+'%',top:(y-16)/ALTO_ST*100+'%',height:30/ALTO_ST*100+'%'});b.append(s);b.onclick=()=>toccaNido(i);$('nidi').append(b);bn.push([b,s])});
  const b=el('button'),s=el('span'),[x,y]=TROGOLO;b.id='mangia';Object.assign(b.style,{left:(x-2)/1.44+'%',width:40/1.44+'%',top:(y-8)/ALTO_ST*100+'%',height:23/ALTO_ST*100+'%'});b.append(s);b.onclick=riempi;$('nidi').append(b);bma=[b,s]}
 GALLINE.forEach((c,i)=>{const b=el('button'),t=el('span');b.id='g'+i;b.append(icona(gallina(i)),t);b.onclick=()=>{const po=S.po;if(i<po.unl){po.sel=i;suono(440);messaggio(`${c.n}: va nel nido appena raccogli le uova.`)}
   else if(i==po.unl&&paga(c.sblocco)){po.unl++;po.sel=i;suono(392,523,659,784);salva();novita({arrivo:{z:'pollaio',i},cosa:`${c.n} ora è con te!`,info:`${c.uovo}. Tempo: ${esteso(fasciaU(i))}. Valore: ${num(prezzoU(S,i))} monete.`})}
@@ -857,7 +857,7 @@ function aiutoPo(){const po=S.po,tot=po.cnt.reduce((a,b)=>a+b,0);
 function aggiornaPo(){const po=S.po;
  carte('p',bg,GALLINE,po.unl,po.sel,fasciaU,i=>prezzoU(S,i),'depone','Gallina bloccata');
  classe($('bmig'),nomiPo(Object.keys(MIGLIORIE_PO))||GALLINE.some((c,i)=>i<po.unl&&S.coins>=costoLivU(S,i))?'nuovo':'');classe($('bcasa'),S.coins>=costoPollaio()?'nuovo':'');
- bn.forEach(([b,s],i)=>{const p=po.nidi[i];if(!p)return;const r=(p.e-Date.now())/1000,q=quanteUova(p);testo(s,r>9?dur(r):'');classe(s,r>9?'tempo':'');const a=GALLINE[p.c].n+(q?`, ${q==1?'un uovo pronto':q+' uova pronte'}`:', sta covando');if(b.ariaLabel!=a)b.ariaLabel=a});
+ bn.forEach(([b,s],i)=>{const p=po.nidi[i];if(!p)return;const r=(p.e-Date.now())/1000,q=quanteUova(p);testo(s,r>0?dur(Math.ceil(r)):'');classe(s,r>0?'tempo':'');const a=GALLINE[p.c].n+(q?`, ${q==1?'un uovo pronto':q+' uova pronte'}`:', sta covando');if(b.ariaLabel!=a)b.ariaLabel=a});
  if(bma){const v=po.cibo<=0;testo(bma[1],v?'Vuota!':'');classe(bma[1],v?'gesto vuota':'');bma[0].ariaLabel=`Mangiatoia, piena al ${Math.round(po.cibo/ciboMax(S)*100)}%. Tocca per riempirla`}}
 const vistaPo=(n,f=fase())=>{const o=new Px(LW,LH);o.put(sfondoPollaio(f,n),-5,-(n>5?14:44));return o};
 const vistaPoG=(n,f,giu)=>{const o=new Px(LW,LH);o.put(sfondoPollaio(f,n),-5,-giu);return o};
