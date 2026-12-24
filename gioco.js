@@ -95,7 +95,7 @@ function aiuto(){let t=msg;if(Date.now()>msgT){if(S.guida)t=passoGuida().t;else 
  else if(S.house<12){const c=RIPARAZIONI[S.house],k=costoCasa(S);t=S.coins>=k?`Puoi permetterti: ${c[0].toLowerCase()}!`:`${c[0]}: ${num(S.coins)} / ${num(k)}`}
  else t='La casa è completa! Tocca Prestigio per ripartire più forte.'}}
  if($('aiuto').textContent!=t)$('aiuto').textContent=t}
-function fluttua(x,y,t,c=''){const e=el('span','su '+c,t);e.style.left=x+'%';e.style.top=y+'px';$('scena').append(e);setTimeout(()=>e.remove(),c=='piccolo'?1400:c=='cinque'?1600:900)}
+function fluttua(x,y,t,c=''){const e=el('span','su '+c,t);if(c=='cinque')e.dataset.t='x5!';e.style.left=x+'%';e.style.top=y+'px';$('scena').append(e);setTimeout(()=>e.remove(),c=='piccolo'?1400:c=='cinque'?1600:900);return e}
 const su=(i,t,c)=>zona=='orto'&&fluttua((5+i%4*34+16)/1.44,(Y0+(i/4|0)*23)*scala(),t,c);
 
 // ---------- giorno e notte: conta solo il tempo passato a giocare
@@ -649,14 +649,16 @@ const salti=[],pescatore={fino:0,posa:'f',x:38,meta:38};
 const vai=i=>pescatore.meta=[pescatore.x<62?38:86,38,86][i%3];
 const lancia=i=>{if(S.st.canne[i])return;const n=Date.now();S.st.canne[i]={c:S.st.sel,s:n,e:n+durataP(S,S.st.sel)*1000}};
 function tira(i,mano){const st=S.st,p=st.canne[i],n=Date.now();if(!p||n<p.e)return;
- const tg=taglia(S),volo=mano&&n-p.e<=FINESTRA*1000,v=Math.round(prezzoP(S,p.c)*moltM(S,'s',p.c)*tg*(volo?bonusVolo(S):1)),m=maestriaP(S,p.c);
+ const tg=taglia(S),volo=mano&&n-p.e<=FINESTRA*1000,x5=Math.random()<PERM.pesca5.passo*(S.perm.pesca5||0),v=Math.round(prezzoP(S,p.c)*moltM(S,'s',p.c)*tg*(volo?bonusVolo(S):1)*(x5?5:1)),m=maestriaP(S,p.c);
  st.cesto+=v;if(S.perm.tarta)st.perla=(st.perla||0)+v*SPECIALI.tarta.passo*S.perm.tarta;st.cnt[p.c]++;if(tg==5)S.alb.gig++;if(volo)S.alb.volo++;segnaR('s',p.c,1);st.canne[i]=null;
- if(zona=='stagno'){const [x,y]=POSTI[i];schizzo(x,y,['#e6f7ff','#a9dcf2','#7cc6e6'],tg==5?26:12,tg==5?1.6:1);for(let j=0;j<2;j++)lancia1({x,y,t:n+j*140,d:.8,anello:13,c:'#d9f3fd'});if(tg>1)for(let j=0;j<6;j++)lancia1({x,y:y-8,vx:caso(-40,40),vy:caso(-50,-15),g:60,d:.9,o:segno('stella')});salti.push({c:p.c,t:n,x,y,tg,mano});if(salti.length>8)salti.shift();fluttua(x/1.44,(y-14)*scala(),(tg==5?'Gigante! ':tg==2?'Grande! ':volo?'Al volo! ':'')+'+'+num(v),tg>1||volo?'oro':'')}
+ if(zona=='stagno'){const [x,y]=POSTI[i];schizzo(x,y,['#e6f7ff','#a9dcf2','#7cc6e6'],tg==5?26:12,tg==5?1.6:1);for(let j=0;j<2;j++)lancia1({x,y,t:n+j*140,d:.8,anello:13,c:'#d9f3fd'});if(tg>1)for(let j=0;j<6;j++)lancia1({x,y:y-8,vx:caso(-40,40),vy:caso(-50,-15),g:60,d:.9,o:segno('stella')});salti.push({c:p.c,t:n,x,y,tg,mano});if(salti.length>8)salti.shift();if(x5){for(const q of [-1.5,-.5,.5,1.5])lancia1({x:x+q*7,y:y-6,vx:q*26,vy:-88+Math.abs(q)*8,g:120,d:1.2,o:img('pe'+p.c,()=>pesce(p.c)),giro:q>0?3:-3});for(let j=0;j<10;j++){const a=j/5*Math.PI;lancia1({x,y:y-10,vx:Math.cos(a)*46,vy:Math.sin(a)*34-12,g:30,d:1,o:segno('stella')})}
+   const e=fluttua(Math.max(17,Math.min(83,x/1.44)),(y-14)*scala(),'+'+num(v),'cinque');e.dataset.t=(tg==5?'Gigante ':tg==2?'Grande ':volo?'Al volo ':'')+'x5!';if(e.textContent.length>4)e.classList.add('lungo')}
+  else fluttua(x/1.44,(y-14)*scala(),(tg==5?'Gigante! ':tg==2?'Grande! ':volo?'Al volo! ':'')+'+'+num(v),tg>1||volo?'oro':'')}
  if(maestriaP(S,p.c)>m){suono(523,659,784,1047);messaggio(`${PESCI[p.c].n}: traguardo raggiunto, ora vale di più!`)}
- return{tg,volo}}
+ return{tg,volo,x5}}
 function toccaSt(i){const st=S.st,p=st.canne[i],n=Date.now();
  vai(i);if(!p){lancia(i);pescatore.posa='z1f';pescatore.fino=n+350;suono(300,240)}
- else if(n>=p.e){const q=tira(i,true);pescatore.posa='rf';pescatore.fino=n+900;q.tg==5?suono(523,659,784,1047,1319):q.volo||q.tg>1?suono(587,784,988):suono(587,784)}
+ else if(n>=p.e){const q=tira(i,true);pescatore.posa='rf';pescatore.fino=n+900;q.x5?suono(587,784,988,1175,1568):q.tg==5?suono(523,659,784,1047,1319):q.volo||q.tg>1?suono(587,784,988):suono(587,784)}
  else messaggio(`${PESCI[p.c].n}: non ha ancora abboccato, aspetta che il galleggiante affondi.`);
  aggiorna()}
 const costoStagno=()=>S.st.canne.length<MAXCANNE?COSTI_CANNE[S.st.canne.length]:1/0;
@@ -1044,7 +1046,7 @@ function cartaG2(b,k){const [t,i,v,d]=TESTI_G[k];const r=cartaP(b,animaleG(k,'fe
 function diamanti(){if(!S.gdia&&haPub(S))scelta.diamanti=0;apri('Diamanti',x=>{const st=haStagno(S),PP=PERM.prod,[co,...resto]=schede(x,'diamanti',[['gortaggi','Ortaggi',crop(1,2),()=>0],...(st?[['gpesci','Pesci',pesce(1),()=>0]]:[]),...(haPollaio(S)?[['guova','Uova',UOVO(5),()=>0]]:[]),['usa','Fattoria',iconaPot('tempo'),()=>0],['ottieni','Ottieni',GEMMA,()=>0]]),pe=st&&resto.shift(),uo=haPollaio(S)&&resto.shift(),[u,o]=resto;
  const nota=(b,t)=>b.append(el('div','nota',t)),extra=l=>`+${l*5}%`;
  const prodotti=(b,L,liv,unl,dis,val,altri)=>{nota(b,'Potenziamenti permanenti: restano anche dopo il prestigio.');L.forEach((p,i)=>{if(i<unl||liv[i])cartaP(b,dis(i),p.n,PP,liv,i,()=>poi(liv[i],PP.max,extra),()=>`Valore: ${soldi(val(S,i))}`)});if(L.some((p,i)=>i>=unl&&!liv[i]))nota(b,altri)};
- cartaG2(co,'riccio');cartaP(co,iconaPot('trif'),PERM.cinque.n,PERM.cinque,S.perm,'cinque',()=>poi(S.perm.cinque||0,10,l=>`${l}%`),()=>'Probabilità che una pianta ne valga 5').querySelector('.compra').dataset.k='cinque';if(pe)cartaG2(pe,'tarta');if(uo)cartaG2(uo,'gatto');
+ cartaG2(co,'riccio');cartaP(co,iconaPot('trif'),PERM.cinque.n,PERM.cinque,S.perm,'cinque',()=>poi(S.perm.cinque||0,10,l=>`${l}%`),()=>'Probabilità che una pianta ne valga 5').querySelector('.compra').dataset.k='cinque';if(pe){cartaG2(pe,'tarta');cartaP(pe,iconaPot('ferro'),PERM.pesca5.n,PERM.pesca5,S.perm,'pesca5',()=>poi(S.perm.pesca5||0,10,l=>`${l}%`),()=>'Probabilità che un pesce valga 5 volte tanto').querySelector('.compra').dataset.k='pesca5'}if(uo)cartaG2(uo,'gatto');
  prodotti(co,COLTURE,S.perm.col,S.unl,i=>crop(i,2),prezzo,'Sblocca altri ortaggi per poterli potenziare.');
  if(pe)prodotti(pe,PESCI,S.perm.pes,S.st.unl,pesce,prezzoP,'Sblocca altri pesci per poterli potenziare.');
  if(uo)prodotti(uo,GALLINE,S.perm.uov,S.po.unl,i=>gallina(i),prezzoU,'Sblocca altre galline per poterle potenziare.');
