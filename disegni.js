@@ -325,6 +325,8 @@ function sfondoPollaio(f,n){const o=new Px(144,ALTO_ST);o.put(sfondo(f,ALTO_ST+1
  return o}
 
 // ---------- mercato: la bacheca e gli abitanti che fanno richieste
+// il vaso di fiori: pulsante delle decorazioni
+const VASO=new Px(17,16).map(['..rr.......bb..','.rrrr..yy.bbbb.','.ryrr.yyyybbyb.','.rrrr.yoyybbbb.','..rr..yyyy.bb..','..g....yy...g..','..gG...g...Gg..','...gG..g..Gg...','.oooooooooooooo','.OOOOOOOOOOOOOO','..mooooooooooM.','..mmooooooooMM.','...mooooooooM..','...mmoooooMMM..'],{r:'#e8483a',b:'#8f6fe0',y:'#ffd23f',o:'#d9793a',O:'#b4582a',m:'#e8935a',M:'#a34f26',g:'#3f8f3a',G:'#5fae44'},1,1).outline();
 const BACHECA=new Px(17,12).map(['.mmmmmmmmmmmmm.','mMMMMMMMMMMMMMm','mMwwwwwMwwwwwMm','mMwrwwwMwwbwwMm','mMwkkkwMwkkkwMm','mMwwwwwMwwwwwMm','mMwkkwwMwkkwwMm','mMwwwwwMwwwwwMm','mMMMMMMMMMMMMMm','.mmmmmmmmmmmmm.'],{m:'#b98248',M:'#8a5630',D:'#6b4224',w:'#fff6da',k:'#a08a66',r:'#e8392c',b:'#3f8fd0'},1,1).outline();
 const VOLTI=[
  {p:{h:'#e4e2ea',H:'#bdb9c9',s:'#f6c9a0',S:'#d99a74',k:'#7a5fb0',e:'#1d1210',q:'#f09a86',m:'#b0483a',c:'#8f6fc4',C:'#6b4d9c'},r:mez(['....hhh','...hhHH','..hhhhh','.hhhhhh','.hhssss','.hsssss','.hsssss','.ssesss','.ssessS','.sqssSS','..ssmmm','...ssss','..ccCss','.cccccC'])},
