@@ -373,7 +373,7 @@ const icona=(px,h)=>{const o=px.img(),c=el('canvas');c.width=o.width;c.height=o.
 function vesti(b,t){const f=el('div','fig'),v=el('span','val');f.append(b.querySelector('canvas'),el('i'));v.append(icona(COIN),el('b'));t.className='tmp';b.prepend(f,v)}
 const tondoC=v=>v<1e3?Math.round(v*100)/100:Math.round(v); // sopra le mille monete niente mezzi: il prezzo deve stare nella carta
 function carte(z,lista,L,unl,sel,tempo,prezzo,verbo,cosa){lista.forEach(([b,t],i)=>{const o=i<unl,pros=i==unl,m=o?moltM(S,z,i):1,k=L[i].sblocco,v=b.children[1].lastChild,r=S.mom?Math.max(0,S.mom.f-S.gioco):0;
- classe(b,o?m>1?'mom':'':pros?S.coins>=k?'pross ok':'pross':'chiuso');testo(v,o?num(tondoC(prezzo(i)*m*valeP(S,z,i))):pros?num(k):'?');testo(t,m>1?`${Math.floor(r/60)}:${String(Math.floor(r%60)).padStart(2,'0')}`:o?tempo(i):pros?S.coins>=k?'Apri':Math.floor(S.coins/k*100)+'%':'');
+ classe(b,o?m>1?'mom':'':pros?S.coins>=k?'pross ok':'pross':'chiuso');testo(v,o?num(tondoC(prezzo(i)*m*valeP(S,z,i))):pros?num(k):'?');testo(t,m>1?`${Math.floor(r/60)}:${String(Math.floor(r%60)).padStart(2,'0')}`:o?tempo(i):pros?S.coins>=k?'Sblocca':Math.floor(S.coins/k*100)+'%':'');
  const w=m>1?r/MOMENTO:pros?Math.min(1,S.coins/k):0;b.firstChild.lastChild.style.width=Math.round(w*100)+'%';
  b.setAttribute('aria-pressed',sel==i);const a=o?`${L[i].n}, ${verbo} in ${tempo(i)}, vale ${num(tondoC(prezzo(i)*m*valeP(S,z,i)))} monete`+(m>1?`, prodotto del momento x${num(m)}`:''):pros?`Sblocca ${L[i].n}: ${num(k)} monete`:cosa;if(b.ariaLabel!=a)b.ariaLabel=a;
  const e=b.querySelector('.momento');if(e){e.hidden=m==1;testo(e,'x'+num(m))}})}

@@ -376,3 +376,4 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 .nota{text-wrap:pretty}#aiuto,.sugg,.tessere small,.aiuto small,#novita p,#lavori p{text-wrap:balance}
 :is(#novita,#lavori,#viaggio) .testa h2{text-align:center}:is(#novita,#lavori,#viaggio) .rit h3,#viaggio p,#fguida{text-wrap:balance}
 @media(max-width:350px){#novita .testa h2{font-size:34px}}
+.pross.ok .tmp{font-weight:800;white-space:nowrap;letter-spacing:-.2px}@media(max-width:350px){.pross.ok .tmp{font-size:10.5px;letter-spacing:-.3px}}
