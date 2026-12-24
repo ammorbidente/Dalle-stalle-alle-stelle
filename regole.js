@@ -107,8 +107,8 @@ const EVENTO=[300,600],DURATA_EVENTO=22; // secondi di gioco fra una sorpresa e 
 const premioEvento=(x=Math.random())=>x<.7?1:x<.95?2:5;
 const PUBBLICITA={premio:2,alGiorno:5,secondi:5},PACCHETTI=[50,150,500],NEGOZIO=false; // NEGOZIO: diventa true quando i diamanti si potranno comprare davvero
 const USI={lampo:{n:'Raccolto lampo',c:8},doppio:{n:'Guadagno doppio',c:8,sec:600},salto:{n:'Salto nel tempo',c:20,sec:1800}};
-// quanto renderebbero gli aiutanti a ritmo pieno in un certo tempo
-const resaAiutanti=(s,sec)=>{const q=quotaS(s);return Math.floor(ritmoOff(s)/q*sec)*prezzo(s,s.sel)+Math.floor(ritmoOffP(s)/q*sec)*prezzoP(s,s.st.sel)+(haPollaio(s)?Math.floor(ritmoOffU(s)/q*sec)*prezzoU(s,s.po.sel):0)};
+// quanto renderebbero gli aiutanti a ritmo pieno in un certo tempo, come se si giocasse: contano anche pesci grandi, uova d'oro e i bonus fortunati
+const resaAiutanti=(s,sec)=>{const q=quotaS(s),p=s.perm;return Math.floor(Math.floor(ritmoOff(s)/q*sec)*prezzo(s,s.sel)*(1+4*PERM.cinque.passo*p.cinque)+Math.floor(ritmoOffP(s)/q*sec)*prezzoP(s,s.st.sel)*mediaTaglia(s)*(1+4*PERM.pesca5.passo*p.pesca5)*(1+SPECIALI.tarta.passo*p.tarta)+Math.floor(ritmoOffU(s)/q*sec)*prezzoU(s,s.po.sel)*mediaOro(s))};
 // ---------- stagno: si apre con la settima riparazione della casa. I pesci lenti rendono di più per canna, ma vanno sbloccati e migliorati
 const CASA_STAGNO=7,haStagno=s=>s.house>=CASA_STAGNO;
 const PESCI=[
@@ -233,8 +233,8 @@ const ATTESA_R=180,PREMIO_R=45,GEMMA_R=.12; // secondi di gioco prima della pros
 // zone: o orto, s stagno, p pollaio
 const ZONE={o:{lista:COLTURE,unl:s=>s.unl,posti:s=>s.plots.length,dur:durata,val:prezzo},s:{lista:PESCI,unl:s=>haStagno(s)?s.st.unl:0,posti:s=>s.st.canne.length,dur:durataP,val:prezzoP},p:{lista:GALLINE,unl:s=>haPollaio(s)?s.po.unl:0,posti:s=>s.po.nidi.length,dur:durataU,val:prezzoU}};
 const ritmoR=(s,z,c)=>Math.min(ZONE[z].posti(s)/(ZONE[z].dur(s,c,.5)+1.5),.8);
-// guadagno al secondo di chi gioca con calma, col prodotto migliore di ogni zona
-const resaR=s=>{let t=0;for(const z in ZONE){let m=0;for(let c=0;c<ZONE[z].unl(s);c++)m=Math.max(m,ritmoR(s,z,c)*ZONE[z].val(s,c));t+=m}return t*.5};
+// guadagno al secondo di chi gioca con calma, col prodotto migliore di ogni zona. Contano anche raccolto doppio, pesci grandi e uova d'oro: così i premi non restano indietro a fine partita
+const resaR=s=>{let t=0;for(const z in ZONE){let m=0;for(let c=0;c<ZONE[z].unl(s);c++)m=Math.max(m,ritmoR(s,z,c)*ZONE[z].val(s,c));t+=m*(z=='o'?1+.04*s.up.zappa:z=='s'?mediaTaglia(s):mediaOro(s))}return t*.5};
 const premioR=(s,r)=>{const q=resaR(s)*PREMIO_R;return Math.ceil(r.p.reduce((a,p)=>a+Math.max(q,2*p.n*ZONE[p.z].val(s,p.c)),0))};
 const completa=r=>!!r?.p&&r.p.every(p=>p.f>=p.n);
 function nuovaRichiesta(s,rnd=Math.random){const usati=s.mer.r.flatMap(r=>r?.p?r.p.map(p=>p.z+p.c):[]),tutti=[];
