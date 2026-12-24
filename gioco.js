@@ -376,18 +376,23 @@ function casa(){apri(`Casa di ${S.name}`,x=>{const c=icona(house(S.house));c.cla
  if(S.runs>=PODERI_POLLAIO&&S.house<CASA_POLLAIO)x.append(el('p','ricompensa',`Alla riparazione numero ${CASA_POLLAIO} si apre il pollaio.`));
  if(S.house<12&&!haCarretto(S))x.append(el('p','ricompensa','Completa la casa per sbloccare il nuovo podere e la sua ricompensa: il carretto che vende da solo il raccolto.'));
  if(S.house>11)bot(x,'Vai al prestigio',prestigio,'compra largo')})}
-// ---------- prestigio: si vede sempre, si può usare a casa completata
+// ---------- prestigio: si vede sempre, si può usare a casa completata. Ordine fisso: quanto guadagni, i premi, cosa resta, il pulsante sempre in vista
+const NOMI_SEMI=q=>q==1?"seme d'oro":"semi d'oro";
 function prestigio(){const pronto=S.house>11;apri('Prestigio',x=>{$('foglio').className='prest';
- const t=el('div','semi-oro'),n=el('b'),s=el('small');const dd=el('div');dd.append(n,s);t.append(icona(iconaPot('seme')),dd);x.append(t);
- righeF.push(()=>{const q=semiOro(S);testo(n,(pronto?'+':'')+`${q} ${q==1?"seme d'oro":"semi d'oro"}`);testo(s,`${pronto?'Li ottieni ripartendo adesso':'È quanto hai maturato finora'}. Prossimo seme: ${num(S.life)} / ${num(monetePerSemi(q+1))} monete guadagnate.`)});
- x.append(el('p','',`Ricominci con un nuovo podere, ma più forte: ogni seme d'oro aumenta per sempre del 10% il valore di raccolti, pesci e uova.`+(S.gold?` Ora ne hai ${S.gold}: +${S.gold*10}%.`:'')));
- x.append(el('p','nota',`Al prossimo podere le riparazioni della casa costeranno ${num(Math.round(rincaro(S.runs+1)/rincaro(S.runs)*10)/10)} volte quelle di adesso, ma anche i semi d'oro in palio aumentano.`));
- if(!haCarretto(S))x.append(el('p','ricompensa','Ricompensa del primo prestigio: il carretto del mercato, che vende da solo per sempre.'));
- if(S.runs<PODERI_POLLAIO)x.append(el('p','ricompensa',`Dopo ${PODERI_POLLAIO} prestigi si apre una terza zona: il pollaio! Ne hai fatti ${S.runs}.`));
- const due=el('div','due'),a=el('div'),b=el('div');a.append(el('h3','','Conservi'),el('p','',"Semi d'oro, diamanti e potenziamenti permanenti, album e stelle, carretto del mercato, nome e giorno."));b.append(el('h3','','Ricominci da zero'),el('p','','Monete, zolle, colture, potenziamenti, casa, stagno e pollaio.'));due.append(a,b);x.append(due);
- if(pronto)bot(x,'Riparti con un nuovo podere',b=>{if(Date.now()-conferma>4000){conferma=Date.now();b.textContent='Sicuro? Tocca ancora per ripartire';return}
+ x.append(el('p','psub',"Lasci questo podere e ne inizi uno nuovo, più ricco."));
+ // quanto guadagni
+ const t=el('div','pvale'),su=el('div','psemi'),n=el('b'),cf=el('div','pconf'),lato=(e)=>{const d=el('div'),b=el('b');d.append(el('small','',e),b);cf.append(d);return b},ora=lato('Valore ora');cf.append(el('i','','➜'));const poi=lato('Nuovo podere');
+ su.append(icona(iconaPot('seme')),n);const bs=el('div','barra'),is=el('i'),ps=el('small');bs.append(is);t.append(su,cf,bs,ps);x.append(t);
+ righeF.push(()=>{const q=semiOro(S),da=q?monetePerSemi(q):0,a=monetePerSemi(q+1);testo(n,`+${q} ${NOMI_SEMI(q)}`);testo(ora,`+${num(S.gold*10)}%`);testo(poi,`+${num((S.gold+q)*10)}%`);is.style.width=Math.max(0,Math.min(1,(S.life-da)/(a-da)))*100+'%';testo(ps,`Prossimo seme: ${num(S.life)} / ${num(a)} monete`)});
+ // premi dei prestigi: solo quelli che mancano
+ const premi=[];if(!haCarretto(S))premi.push([iconaPot('carro'),'Carretto','Vende da solo il raccolto',1]);if(S.runs<PODERI_POLLAIO)premi.push([gallina(0),'Pollaio',`Nuova zona, dalla riparazione ${CASA_POLLAIO}`,PODERI_POLLAIO]);
+ if(premi.length){x.append(el('h3','','Premi'));for(const [px,nome,d,quanti] of premi){const r=el('div','ppremio'),m=el('div'),c=el('div','ptacche');m.append(el('b','',nome),el('small','',d));for(let i=0;i<quanti;i++)c.append(el('i',i<S.runs?'si':''));const v=el('span');v.append(c,el('small','',`${S.runs}/${quanti} ${quanti==1?'prestigio':'prestigi'}`));r.append(icona(px),m,v);x.append(r)}}
+ // cosa resta e cosa no
+ const due=el('div','due');for(const [tit,voci] of [['Resta tuo',["Semi d'oro",'Diamanti e acquisti','Album e stelle',...(haCarretto(S)?['Carretto']:[])]],['Ricomincia',['Monete e zolle','Livelli e aiutanti',`Casa (costo x${num(Math.round(rincaro(S.runs+1)/rincaro(S.runs)*10)/10)})`,...(S.house>=CASA_STAGNO||S.runs?[haPollaio(S)||S.runs>=PODERI_POLLAIO?'Stagno e pollaio':'Stagno']:[])]]]){const d=el('div'),u=el('ul');d.append(el('h3','',tit),u);for(const v of voci)u.append(el('li','',v));due.append(d)}x.append(due);
+ const piede=el('div','ppiede');x.append(piede);x=piede;
+ if(pronto)bot(x,'Riparti con un nuovo podere',b=>{if(Date.now()-conferma>4000){conferma=Date.now();b.textContent='Sicuro? Tocca ancora per ripartire';setTimeout(()=>b.textContent='Riparti con un nuovo podere',4000);return}
    conferma=0;const o=S;S=nuovo(o.name);S.gold=o.gold+semiOro(o);S.runs=o.runs+1;S.mute=o.mute;S.musica=o.musica;S.gioco=o.gioco;S.pres=o.pres;S.gdia=o.gdia;S.primo=o.primo||(o.runs?0:o.gioco);S.gemme=o.gemme;S.perm=o.perm;S.doppio=o.doppio;S.evento=o.evento;S.pub=o.pub;S.mer={visto:o.mer.visto,fatte:o.mer.fatte,r:[]};S.alb=o.alb;S.alb.mon+=o.life;S.stelle=o.stelle;zolle();$('foglio').close();suono(523,659,784,1047);messaggio(S.runs==1?'Hai ottenuto il carretto: ora il raccolto si vende da solo!':`Nuovo podere! Semi d'oro: ${S.gold}.`);salva(true);aggiorna()},'compra largo');
- else{const bb=el('div','barra'),i=el('i');i.style.width=S.house/12*100+'%';bb.append(i);x.append(el('h3','','Prima completa la casa'),el('p','',`Riparazioni fatte: ${S.house} su 12.`),bb);bot(x,'Vai alla casa',casa)}})}
+ else{const bb=el('div','barra'),i=el('i'),r=el('div','pcasa');i.style.width=S.house/12*100+'%';bb.append(i);r.append(el('span','','Prima completa la casa'),el('b','',`${S.house}/12`));x.append(r,bb);bot(x,'Vai alla casa',casa,'compra largo')}})}
 $('bprest').onclick=prestigio;
 $('bcasa').onclick=()=>zona=='stagno'?schedaStagno():zona=='pollaio'?schedaPollaio():casa();$('bcasa2').onclick=casa;
 // ---------- codice di salvataggio: tutta la partita in un testo da copiare e incollare altrove
