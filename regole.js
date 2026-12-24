@@ -59,7 +59,13 @@ const haCarretto=s=>s.runs>0; // ricompensa del primo nuovo podere
 const MAXZOLLE=24,TRAGUARDI=[10,60,300,1500,6000,25e3,1e5];
 const nuovoStagno=()=>({visto:false,canne:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],cesto:0,perla:0,up:{esca:0,lenza:0,muli:0,lontra:0,rana:0}});
 const nuovoPollaio=()=>({visto:false,nidi:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],cibo:90,cesto:0,up:{grano:0,mangia:0,oro:0,cane:0,maiale:0}});
-const nuovoAlbum=()=>({visto:false,vo:0,va:0,o:[0,0,0,0,0,0],s:[0,0,0,0,0,0],p:[0,0,0,0,0,0],mon:0,zolle:1,canne:0,nidi:0,gig:0,volo:0,oro:0,cocc:0,sorp:0});
+// ---------- rarità: 0 comune, 1 raro, 2 epico, 3 leggendario, 4 mistico. p: probabilità, m: quanto vale in più, min: minuti di guadagno in regalo la prima volta
+const RARI=[{n:'Comune',p:0,m:1,min:0},{n:'Raro',p:1/30,m:2,min:1},{n:'Epico',p:1/150,m:5,min:3},{n:'Leggendario',p:1/800,m:15,min:10},{n:'Mistico',p:1/5000,m:50,min:30}];
+const FORTUNA_R=[1,1,1.2,1.4,1.7,2]; // chi cresce piano si raccoglie meno spesso: più fortuna per compensare
+const rarita=(c,x=Math.random())=>{for(let i=4;i;i--){const p=RARI[i].p*FORTUNA_R[c];if(x<p)return i;x-=p}return 0};
+const vuotoR=()=>[0,1,2,3,4,5].map(()=>[0,0,0,0]); // quanti trovati di ogni rarità, per ogni prodotto
+const trovatiR=(s,z)=>(z?[z]:['o','s','p']).reduce((t,k)=>t+s.alb.r[k].flat().filter(v=>v).length,0);
+const nuovoAlbum=()=>({visto:false,vo:0,va:0,o:[0,0,0,0,0,0],s:[0,0,0,0,0,0],p:[0,0,0,0,0,0],mon:0,zolle:1,canne:0,nidi:0,gig:0,volo:0,oro:0,cocc:0,sorp:0,vr:0,r:{o:vuotoR(),s:vuotoR(),p:vuotoR()}});
 const nuovo=(name='')=>({v:1,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0},gold:0,runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),mer:{visto:false,fatte:0,r:[]},mom:null,alb:nuovoAlbum(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
 // i primi acquisti restano facili; dopo la soglia ogni passo costa un po' di più del precedente
 const salita=(l,da,k)=>k**Math.max(0,l-da);
@@ -231,4 +237,4 @@ function nuovaRichiesta(s,rnd=Math.random){const usati=s.mer.r.flatMap(r=>r?.p?r
 const DONI=[{min:5},{x2:300},{min:10},{x2:600},{min:20},{x2:900},{min:45,x2:900}];
 const haDono=s=>s.house>1||s.runs>0||s.don.n>0;
 const moneteDono=(s,i)=>{const v=resaR(s)*60*(DONI[i].min||0),k=10**Math.max(0,Math.floor(Math.log10(v||1))-1);return v?Math.max(10,Math.round(v/k)*k):0}; // due cifre tonde
-if(typeof module!='undefined')module.exports={DONI,haDono,moneteDono,moltiplicaM,resaM,haAlbum,totO,totA,STELLE_MAX,OBIETTIVI,sogliaA,scegliMomento,moltM,haMomento,haRichieste,postiR,resaR,premioR,nuovaRichiesta,ATTESA_R,GALLINE,COSTI_NIDI,MIGLIORIE_PO,costoLivU,costoMigU,prezzoU,durataU,mediaOro,ritmoOffU,haPollaio,costoCasa,rincaro,CASA_STAGNO,PESCI,COSTI_CANNE,MIGLIORIE_ST,costoLivP,costoMigP,prezzoP,durataP,mediaTaglia,ritmoOffP,COLTURE,RIPARAZIONI,MIGLIORIE,MAXZOLLE,nuovo,costoZolla,costoLiv,costoMig,prezzo,durata,ogni,semiOro,ritmoOff,oreOff,oreS,quotaS,PERM,conBonus,oraT,quotaT};
+if(typeof module!='undefined')module.exports={RARI,FORTUNA_R,rarita,trovatiR,DONI,haDono,moneteDono,moltiplicaM,resaM,haAlbum,totO,totA,STELLE_MAX,OBIETTIVI,sogliaA,scegliMomento,moltM,haMomento,haRichieste,postiR,resaR,premioR,nuovaRichiesta,ATTESA_R,GALLINE,COSTI_NIDI,MIGLIORIE_PO,costoLivU,costoMigU,prezzoU,durataU,mediaOro,ritmoOffU,haPollaio,costoCasa,rincaro,CASA_STAGNO,PESCI,COSTI_CANNE,MIGLIORIE_ST,costoLivP,costoMigP,prezzoP,durataP,mediaTaglia,ritmoOffP,COLTURE,RIPARAZIONI,MIGLIORIE,MAXZOLLE,nuovo,costoZolla,costoLiv,costoMig,prezzo,durata,ogni,semiOro,ritmoOff,oreOff,oreS,quotaS,PERM,conBonus,oraT,quotaT};

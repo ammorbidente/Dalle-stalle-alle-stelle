@@ -33,16 +33,28 @@ async function cloud(t0){try{const db=await claude.use('db'),u=await claude.use(
  if(s.exists){const r=JSON.parse(s.data().j);if(valido(r)&&r.t>t0+2000){prova=null;carica(r);riprendi()}}else if(s.metadata?.fromCache)return;
  doc=d}catch{}}
 
+// ---------- prodotti rari: si decide alla semina, così la pianta (o l'ombra del pesce) si riconosce già prima di raccogliere
+const sorteR=c=>S.guida?0:rarita(c),figR=(z,c,r=0)=>img((z=='o'?`c${c}2`:z=='s'?'pe'+c:'uo'+c)+(r?'r'+r:''),()=>figuraP(z,c,r));
+const etichettaR=(r,x5)=>`${RARI[r].n} x${RARI[r].m}${x5?' · x5!':''}`;
+function scintille(x,y,r,n=6+r*4){for(let j=0;j<n;j++){const a=j/n*2*Math.PI;lancia1({x,y,vx:Math.cos(a)*(26+r*8),vy:Math.sin(a)*(22+r*6)-10,g:24,d:.7+r*.12,c:r==4?arcobaleno(j/n,.6):ALONI[r],s:j%2?2:1})}}
+let codaR=[],mostraT=0;
+function trovaR(z,c,r,v,mano){const T=S.alb.r[z][c],nuovo=!T[r-1]++;let b=0;if(nuovo){b=Math.max(10,Math.round(resaR(S)*60*RARI[r].min));S.coins+=b;S.life+=b}
+ if(mano||r>2||nuovo)suono(...[[784,1047],[659,880,1175],[659,880,1175,1568],[784,988,1319,1568,2093]][r-1]);
+ if(nuovo||r>2){codaR.push({z,c,r,v,b,nuovo});if(codaR.length>3)codaR.splice(0,codaR.length-3);cartello()}if(nuovo)salva(true)}
+// cartello che scende dall'alto: non si tocca e non ferma il gioco
+function cartello(){if(mostraT||!codaR.length)return;const q=codaR.shift(),e=$('trovato'),t=el('div'),a=el('b','',RARI[q.r].n+'!'),d=q.nuovo?`Nuovo nella collezione: +${num(q.b)} monete`:`Vale x${RARI[q.r].m}: +${num(q.v)} monete`;a.append(' ',el('span','',nomeP(q.z,q.c)));t.append(a,el('small','',d));
+ e.replaceChildren(icona(figuraP(q.z,q.c,q.r)),t);e.className='r'+q.r;e.hidden=false;mostraT=setTimeout(()=>{e.hidden=true;mostraT=0;cartello()},q.r>2?3600:2800)}
+
 // ---------- azioni
-const semina=i=>{if(S.plots[i])return;const n=Date.now();S.plots[i]={c:S.sel,s:n,e:n+durata(S,S.sel)*1000};if(zona=='orto'&&pronto){const [x,y]=centro(i);schizzo(x-7,y,['#8a5630','#ffe08a'],4,.5);schizzo(x+7,y,['#5d3418','#ffe08a'],4,.5)}};
+const semina=i=>{if(S.plots[i])return;const n=Date.now();S.plots[i]={c:S.sel,s:n,e:n+durata(S,S.sel)*1000,r:sorteR(S.sel)};if(zona=='orto'&&pronto){const [x,y]=centro(i);schizzo(x-7,y,['#8a5630','#ffe08a'],4,.5);schizzo(x+7,y,['#5d3418','#ffe08a'],4,.5)}};
 const centro=i=>[21+i%4*34,Y0+(i/4|0)*23+13];
-function raccogli(i){const p=S.plots[i];if(!p||Date.now()<p.e)return 0;const x5=Math.random()<PERM.cinque.passo*(S.perm.cinque||0),n=(Math.random()<S.up.zappa*.04?2:1)*(x5?5:1),m=maestria(S,p.c);S.bag[p.c]+=n;S.cnt[p.c]+=n;segnaR('o',p.c,n);S.plots[i]=null;su(i,'+'+n,x5?'cinque':'');if(zona=='orto'){const [x,y]=centro(i),o=img(`c${p.c}2`,()=>crop(p.c,2));schizzo(x,y,['#74c04a','#3f8f3a','#8a5630'],9);for(const v of x5?[-16,-8,0,8,16]:[-7,7])lancia1({x:x+v*(x5?.5:1),y:y-5,vx:v*(x5?2.2:1.5),vy:x5?-92+Math.abs(v):-66,g:120,d:x5?1.1:.75,o,giro:v>0?4:-4});
+function raccogli(i,mano){const p=S.plots[i];if(!p||Date.now()<p.e)return 0;const x5=Math.random()<PERM.cinque.passo*(S.perm.cinque||0),n=(Math.random()<S.up.zappa*.04?2:1)*(x5?5:1),m=maestria(S,p.c),r=p.r||0,vr=r?Math.round(prezzo(S,p.c)*moltM(S,'o',p.c)*n*RARI[r].m):0;if(r){S.st.cesto+=Math.max(0,Math.round(vr-prezzo(S,p.c)*moltM(S,'o',p.c)*n));trovaR('o',p.c,r,vr,mano)}S.bag[p.c]+=n;S.cnt[p.c]+=n;segnaR('o',p.c,n);S.plots[i]=null;{const e=su(i,r?'+'+num(vr):'+'+n,r?'cinque r'+r:x5?'cinque':'');if(e&&r){e.style.left=Math.max(r>2?19:15,Math.min(r>2?81:85,parseFloat(e.style.left)))+'%';e.dataset.t=etichettaR(r,x5);if(e.textContent.length>4)e.classList.add('lungo')}}if(zona=='orto'){const [x,y]=centro(i),o=figR('o',p.c,r);if(r)scintille(x,y-4,r);schizzo(x,y,['#74c04a','#3f8f3a','#8a5630'],9);for(const v of x5?[-16,-8,0,8,16]:[-7,7])lancia1({x:x+v*(x5?.5:1),y:y-5,vx:v*(x5?2.2:1.5),vy:x5?-92+Math.abs(v):-66,g:120,d:x5?1.1:.75,o,giro:v>0?4:-4});
   if(x5)for(let j=0;j<10;j++){const a=j/5*Math.PI;lancia1({x,y:y-8,vx:Math.cos(a)*46,vy:Math.sin(a)*34-12,g:30,d:1,o:segno('stella')})}}if(maestria(S,p.c)>m){suono(523,659,784,1047);messaggio(`${COLTURE[p.c].n}: traguardo raggiunto, ora vale di più!`)}return n}
 function vendi(auto){const v=valore();if(!quanti())return;S.coins=Math.round((S.coins+v)*100)/100;S.life+=v;S.bag.fill(0);S.st.cesto=0;S.po.cesto=0;if(!auto){monete();suono(880,1175);fluttua(50,$('campo').scrollTop+$('campo').clientHeight-60,'+'+num(v)+' monete','oro')}}
 function paga(c){if(S.coins<c)return false;S.coins-=c;return true}
 function tocca(i){const p=S.plots[i];scossaZ[i]=Date.now();
  if(i>=S.plots.length){const c=costoZolla(S.plots.length);if(paga(c)){S.plots.push(null);manda(i,'z');{const [x,y]=centro(i);schizzo(x,y,['#8a5630','#b98248','#86bd48'],22,1.5)}suono(392,523,659);zolle();aggiorna();salva()}else{suono(160);messaggio(`Per la nuova zolla servono ancora ${num(Math.ceil(c-S.coins))} monete.`)}return}
- if(!p){semina(i);manda(i,'z');suono(330)}else if(Date.now()>=p.e){manda(i,'r',p.c);raccogli(i)>4?suono(587,784,988,1175,1568):suono(587,784)}
+ if(!p){semina(i);manda(i,'z');suono(330)}else if(Date.now()>=p.e){manda(i,'r',[p.c,p.r]);raccogli(i,true)>4?suono(587,784,988,1175,1568):suono(587,784)}
  else messaggio(`${COLTURE[p.c].n}: pronta tra ${dur((p.e-Date.now())/1000)}.`);
  aggiorna()}
 
@@ -95,7 +107,7 @@ function aiuto(){let t=msg;if(Date.now()>msgT){if(S.guida)t=passoGuida().t;else 
  else if(S.house<12){const c=RIPARAZIONI[S.house],k=costoCasa(S);t=S.coins>=k?`Puoi permetterti: ${c[0].toLowerCase()}!`:`${c[0]}: ${num(S.coins)} / ${num(k)}`}
  else t='La casa è completa! Tocca Prestigio per ripartire più forte.'}}
  if($('aiuto').textContent!=t)$('aiuto').textContent=t}
-function fluttua(x,y,t,c=''){const e=el('span','su '+c,t);if(c=='cinque')e.dataset.t='x5!';e.style.left=x+'%';e.style.top=y+'px';$('scena').append(e);setTimeout(()=>e.remove(),c=='piccolo'?1400:c=='cinque'?1600:900);return e}
+function fluttua(x,y,t,c=''){const e=el('span','su '+c,t);const grande=c.startsWith('cinque');if(grande)e.dataset.t='x5!';e.style.left=x+'%';e.style.top=y+'px';$('scena').append(e);setTimeout(()=>e.remove(),c=='piccolo'?1400:grande?1600:900);return e}
 const su=(i,t,c)=>zona=='orto'&&fluttua((5+i%4*34+16)/1.44,(Y0+(i/4|0)*23)*scala(),t,c);
 
 // ---------- giorno e notte: conta solo il tempo passato a giocare
@@ -124,7 +136,7 @@ function luci(g,T,L){const a=Math.max(0,(L.notte-.3)/.7);if(!a)return; // finest
  const vx=(x,y,w,h)=>{g.fillStyle=`rgba(255,205,90,${.16*a})`;g.globalCompositeOperation='source-atop';g.fillRect(x-4,y-4,w+8,h+8);g.fillRect(x-2,y-2,w+4,h+4);g.globalCompositeOperation='source-over'};
  // le piante mature restano ben visibili al buio (non dove passa qualcuno, per non disegnarle sopra di lui)
  const chi=[[om.x+15,om.y+20],...Object.keys(bestie).filter(k=>S.up[k]).map(k=>[bestie[k].x,bestie[k].y-5]),...(S.perm.riccio&&bestieG.riccio?[[bestieG.riccio.x,bestieG.riccio.y-5]]:[])];
- g.globalAlpha=.7*a;S.plots.forEach((p,i)=>{if(!p||T<p.e)return;const x=5+i%4*34,y=Y0+(i/4|0)*23,c=img(`c${p.c}2`,()=>crop(p.c,2)),b=!calmo&&Math.floor(T/250+i)%3==0?1:0;
+ g.globalAlpha=.7*a;S.plots.forEach((p,i)=>{if(!p||T<p.e)return;const x=5+i%4*34,y=Y0+(i/4|0)*23,c=figR('o',p.c,p.r),b=!calmo&&Math.floor(T/250+i)%3==0?1:0;
   for(const m of [8,24])if(!chi.some(q=>Math.abs(q[0]-x-m)<15&&Math.abs(q[1]-y-9)<20))g.drawImage(c,x+m-(c.width>>1),y+15-c.height-b)});g.globalAlpha=1;
  if(S.house>2){const s=S.house>4?0:1;for(const x of [16,47]){const X=4+x+s,Y=40-TAGLIO+49;vx(X+1,Y+1,9,9);g.fillStyle=`rgba(255,217,102,${.92*a})`;for(const i of [1,6])for(const j of [1,6])g.fillRect(X+i,Y+j,4,j==1?4:4)}}
  if(S.house>11){vx(72,89,6,6);g.fillStyle=`rgba(255,217,102,${.92*a})`;g.fillRect(72,89,6,6)}
@@ -149,7 +161,7 @@ function contadino(g,T,f,t){
   if(q&&om.x==m.x&&om.y==m.y){om.sin=m.sin;om.fa=om.coda.shift();om.da=T}}
  const b=posa?0:t%2,sal=gioia({gioia:om.salto},T);if(sal&&!posa)posa='r';const m=img(`m${f}${b}${posa}`,()=>man(f,b,posa)),x=Math.round(om.x),y=Math.round(om.y)-sal;
  g.save();if(om.sin){g.translate(x*2+30,0);g.scale(-1,1)} // specchio attorno al centro del corpo
- g.drawImage(m,x,y);if(c!=null){const k=img(`c${c}2`,()=>crop(c,2));g.drawImage(k,x+8-(k.width>>1),y+4-k.height)}
+ g.drawImage(m,x,y);if(c!=null){const k=figR('o',...c);g.drawImage(k,x+8-(k.width>>1),y+4-k.height)}
  if(posa=='z2'){g.fillStyle='#4a2a12';const e=(T-om.da)%155/155*5|0;g.fillRect(x+28-e,y+26-e,1,1);g.fillRect(x+34+e,y+25-e,1,1);g.fillRect(x+32,y+23-e,1,1)}
  g.restore()}
 // marmotta e coniglietto: x = centro, y = zampe
@@ -304,9 +316,10 @@ function disegna(){if(zona=='stagno')return disegnaStagno();if(zona=='pollaio')r
  for(let i=0;i<righe()*4;i++){const x=5+i%4*34,y=Y0+(i/4|0)*23;
   if(i>=S.plots.length){g.drawImage(img('wd',()=>weed),x+3,y+7);if(i>S.plots.length)i%2?g.drawImage(img('rk',()=>rock),x+15,y+6):g.drawImage(img('st',()=>stump),x+16,y+4);continue}
   const p=S.plots[i];g.drawImage(img('t'+(f==0)+!!p,()=>tile(f==0,!!p)),x,y);if(!p)continue;
-  const q=T>=p.e?1:Math.max(0,(T-p.s)/(p.e-p.s)),s=q>=1?2:q>.7?3:q>.35?1:0,c=img(`c${p.c}${s}`,()=>crop(p.c,s)),b=q>=1&&!calmo&&Math.floor(T/250+i)%3==0?1:0,nata=p.s+(p.e-p.s)*[0,.35,1,.7][s];
+  const q=T>=p.e?1:Math.max(0,(T-p.s)/(p.e-p.s)),s=q>=1?2:q>.7?3:q>.35?1:0,rr=s==2?p.r||0:0,c=rr?figR('o',p.c,rr):img(`c${p.c}${s}`,()=>crop(p.c,s)),b=q>=1&&!calmo&&Math.floor(T/250+i)%3==0?1:0,nata=p.s+(p.e-p.s)*[0,.35,1,.7][s];
   pianta(g,c,x+8,y+15-b,i,T,nata);pianta(g,c,x+24,y+15-b,i,T,nata+70);
   if(q>=1&&!calmo){const l=(T/900+i*.37)%1;if(l<.3){const X=x+5+rnd(i,Math.floor(T/900+i*.37)%50)*22|0,Y=y+2+rnd(i+9,Math.floor(T/900+i*.37)%50)*9|0,z=l>.08&&l<.22;g.fillStyle='#fffbd0';g.fillRect(X,Y,1,1);if(z){g.fillRect(X-1,Y,3,1);g.fillRect(X,Y-1,1,3)}}}
+  if(p.r&&q>.7&&!calmo)for(let j=0;j<1+p.r;j++){const l=(T/800+j/(1+p.r)+i*.2)%1,k=Math.floor(T/800+j/(1+p.r)+i*.2);g.fillStyle=p.r==4?arcobaleno(rnd(k,j),.7):ALONI[p.r];g.globalAlpha=1-l;g.fillRect(Math.round(x+3+rnd(k,j+20)*26),Math.round(y+13-l*15),l<.5?2:1,l<.5?2:1);g.globalAlpha=1} // qualcosa di speciale sta crescendo
   if(q<1)barraTempo(g,x+1,y+15,30,q)}
  bestiola('racc',g,T);bestiola('semi',g,T);animaleInScena(g,T);contadino(g,T,f,t);
  g.globalCompositeOperation='source-atop';const [vr,vg,vb,va]=L.velo;g.fillStyle=`rgba(${vr|0},${vg|0},${vb|0},${va})`;g.fillRect(0,0,144,H);g.globalCompositeOperation='source-over';
@@ -441,7 +454,7 @@ function statistiche(){let tocchi=0;apri('Statistiche',x=>{const t=el('dl','stat
  v('Tempo giocato',()=>dur(S.gioco));v('Giorni in cui hai giocato',()=>S.pres.n+'');v('Casa',()=>`${S.house} su 12`);v('Prestigi',()=>S.runs+'');if(S.primo)v('Primo prestigio dopo',()=>dur(S.primo));
  v('Monete guadagnate in tutto',()=>num(S.alb.mon+S.life));v('Zolle',()=>S.plots.length+'');v('Ortaggi sbloccati',()=>`${S.unl} su ${COLTURE.length}`);
  if(haStagno(S))v('Pesci sbloccati',()=>`${S.st.unl} su ${PESCI.length}`);if(haPollaio(S))v('Galline sbloccate',()=>`${S.po.unl} su ${GALLINE.length}`);
- v('Richieste completate',()=>S.mer.fatte+'');if(haAlbum(S))v('Stelle',()=>`${S.stelle} su ${STELLE_MAX}`);v('Diamanti',()=>num(S.gemme));
+ v('Richieste completate',()=>S.mer.fatte+'');if(haAlbum(S))v('Stelle',()=>`${S.stelle} su ${STELLE_MAX}`);v('Prodotti rari trovati',()=>num(['o','s','p'].reduce((t,z)=>t+S.alb.r[z].flat().reduce((a,b)=>a+b,0),0)));v('Diamanti',()=>num(S.gemme));
  // strumenti di prova nascosti: cinque tocchi sulla versione
  const ver=el('p','versione','Versione di prova 1');x.append(ver);ver.onclick=()=>{if(++tocchi!=5)return;suono(660,880);
   if(!haPollaio(S))bot(x,'Prova il pollaio in anteprima',()=>{$('foglio').close();iniziaProva()});bot(x,'Rivedi la guida iniziale (prova)',()=>{$('foglio').close();provaGuida()});x.scrollTop=x.scrollHeight}})}
@@ -456,6 +469,7 @@ function aiutoGioco(){apri('Aiuto',x=>{const v=(px,t,s)=>{const r=el('div','voce
  if(haRichieste(S))v(BACHECA,'Richieste','In bacheca gli abitanti chiedono dei prodotti e pagano un premio in più. Conta quello che raccogli, e non c\'è scadenza.');
  if(haMomento(S))v(STELLA,'Prodotto del momento','Per 10 minuti un prodotto vale da 2 a 4 volte tanto: ha il bordo dorato e il conto alla rovescia. Conviene passare a quello!');
  if(haDono(S))v(DONO,'Premio giornaliero','Un regalo al giorno, sempre più ricco fino al settimo; poi si ricomincia. Se salti un giorno riprendi da dove eri. È il pacchetto accanto alla bacheca.');
+ if(trovatiR(S))v(figuraP('o',0,3),'Prodotti rari','Ogni tanto cresce qualcosa di speciale: raro, epico, leggendario o mistico. Si riconosce dai colori e vale molto di più.');
  if(haAlbum(S))v(ALBUM,'Album e obiettivi','Danno stelle: ognuna aumenta dell\'1% tutto quello che vendi, per sempre.');
  v(GEMMA,'Diamanti','Arrivano dalle sorprese da toccare mentre giochi e dalle pubblicità. Servono per potenziamenti che restano per sempre.');
  v(animaleG('riccio','fermo'),'Animali speciali','Uno per ogni zona: si sbloccano e si potenziano con i diamanti, e restano per sempre.');
@@ -655,12 +669,12 @@ $('bvendi').onclick=()=>{vendi();aggiorna();salva()};
 const salti=[],pescatore={fino:0,posa:'f',x:38,meta:38};
 // chi pesca si sposta lungo la riva, accanto alla postazione toccata
 const vai=i=>pescatore.meta=[pescatore.x<62?38:86,38,86][i%3];
-const lancia=i=>{if(S.st.canne[i])return;const n=Date.now();S.st.canne[i]={c:S.st.sel,s:n,e:n+durataP(S,S.st.sel)*1000}};
+const lancia=i=>{if(S.st.canne[i])return;const n=Date.now();S.st.canne[i]={c:S.st.sel,s:n,e:n+durataP(S,S.st.sel)*1000,r:sorteR(S.st.sel)}};
 function tira(i,mano){const st=S.st,p=st.canne[i],n=Date.now();if(!p||n<p.e)return;
- const tg=taglia(S),volo=mano&&n-p.e<=FINESTRA*1000,x5=Math.random()<PERM.pesca5.passo*(S.perm.pesca5||0),v=Math.round(prezzoP(S,p.c)*moltM(S,'s',p.c)*tg*(volo?bonusVolo(S):1)*(x5?5:1)),m=maestriaP(S,p.c);
- st.cesto+=v;if(S.perm.tarta)st.perla=(st.perla||0)+v*SPECIALI.tarta.passo*S.perm.tarta;st.cnt[p.c]++;if(tg==5)S.alb.gig++;if(volo)S.alb.volo++;segnaR('s',p.c,1);st.canne[i]=null;
- if(zona=='stagno'){const [x,y]=POSTI[i];schizzo(x,y,['#e6f7ff','#a9dcf2','#7cc6e6'],tg==5?26:12,tg==5?1.6:1);for(let j=0;j<2;j++)lancia1({x,y,t:n+j*140,d:.8,anello:13,c:'#d9f3fd'});if(tg>1)for(let j=0;j<6;j++)lancia1({x,y:y-8,vx:caso(-40,40),vy:caso(-50,-15),g:60,d:.9,o:segno('stella')});salti.push({c:p.c,t:n,x,y,tg,mano});if(salti.length>8)salti.shift();if(x5){for(const q of [-1.5,-.5,.5,1.5])lancia1({x:x+q*7,y:y-6,vx:q*26,vy:-88+Math.abs(q)*8,g:120,d:1.2,o:img('pe'+p.c,()=>pesce(p.c)),giro:q>0?3:-3});for(let j=0;j<10;j++){const a=j/5*Math.PI;lancia1({x,y:y-10,vx:Math.cos(a)*46,vy:Math.sin(a)*34-12,g:30,d:1,o:segno('stella')})}
-   const e=fluttua(Math.max(17,Math.min(83,x/1.44)),(y-14)*scala(),'+'+num(v),'cinque');e.dataset.t=(tg==5?'Gigante ':tg==2?'Grande ':volo?'Al volo ':'')+'x5!';if(e.textContent.length>4)e.classList.add('lungo')}
+ const tg=taglia(S),volo=mano&&n-p.e<=FINESTRA*1000,x5=Math.random()<PERM.pesca5.passo*(S.perm.pesca5||0),r=p.r||0,v=Math.round(prezzoP(S,p.c)*moltM(S,'s',p.c)*RARI[r].m*tg*(volo?bonusVolo(S):1)*(x5?5:1)),m=maestriaP(S,p.c);
+ if(r)trovaR('s',p.c,r,v,mano);st.cesto+=v;if(S.perm.tarta)st.perla=(st.perla||0)+v*SPECIALI.tarta.passo*S.perm.tarta;st.cnt[p.c]++;if(tg==5)S.alb.gig++;if(volo)S.alb.volo++;segnaR('s',p.c,1);st.canne[i]=null;
+ if(zona=='stagno'){const [x,y]=POSTI[i];schizzo(x,y,['#e6f7ff','#a9dcf2','#7cc6e6'],tg==5?26:12,tg==5?1.6:1);for(let j=0;j<2;j++)lancia1({x,y,t:n+j*140,d:.8,anello:13,c:'#d9f3fd'});if(tg>1)for(let j=0;j<6;j++)lancia1({x,y:y-8,vx:caso(-40,40),vy:caso(-50,-15),g:60,d:.9,o:segno('stella')});if(r)scintille(x,y-6,r);salti.push({c:p.c,r,t:n,x,y,tg,mano});if(salti.length>8)salti.shift();if(x5||r){if(x5)for(const q of [-1.5,-.5,.5,1.5])lancia1({x:x+q*7,y:y-6,vx:q*26,vy:-88+Math.abs(q)*8,g:120,d:1.2,o:figR('s',p.c,r),giro:q>0?3:-3});if(x5)for(let j=0;j<10;j++){const a=j/5*Math.PI;lancia1({x,y:y-10,vx:Math.cos(a)*46,vy:Math.sin(a)*34-12,g:30,d:1,o:segno('stella')})}
+   const e=fluttua(Math.max(17,Math.min(83,x/1.44)),(y-14)*scala(),'+'+num(v),r?'cinque r'+r:'cinque');e.dataset.t=r?etichettaR(r,x5):(tg==5?'Gigante ':tg==2?'Grande ':volo?'Al volo ':'')+'x5!';if(e.textContent.length>4)e.classList.add('lungo')}
   else fluttua(x/1.44,(y-14)*scala(),(tg==5?'Gigante! ':tg==2?'Grande! ':volo?'Al volo! ':'')+'+'+num(v),tg>1||volo?'oro':'')}
  if(maestriaP(S,p.c)>m){suono(523,659,784,1047);messaggio(`${PESCI[p.c].n}: traguardo raggiunto, ora vale di più!`)}
  return{tg,volo,x5}}
@@ -742,7 +756,7 @@ function disegnaStagno(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Math
   g.fillStyle=oro?'#ffe27a':ab?'#ffffff':n==1?'#b3bf8a':'#a9dcf2';const R=ab&&!calmo?1+Math.floor(T/150)%2:0;
   for(let a=0;a<40;a++){if(!p&&a%4>1)continue;const A=a/40*2*Math.PI;g.fillRect(Math.round(x+Math.cos(A)*(17+R)),Math.round(y+Math.sin(A)*(9+R)),1,1)}
   // l'ombra del pesce gira nel cerchio e si stringe verso l'esca
-  if(p&&q>.1){const cd=calmo?0:[0,1,0,-1][Math.floor(T/(ab?70:170)+i)%4],o=img('om'+p.c+cd,()=>pesce(p.c,true,cd)),A=calmo?0:T/700+i,z=ab?0:(1-q)*11+3,ox=x+Math.cos(A)*z,oy=y+4+Math.sin(A)*z*.35;g.globalAlpha=.45+.5*q;g.save();if(Math.sin(A)>0&&!ab){g.translate(Math.round(ox)*2,0);g.scale(-1,1)}g.drawImage(o,Math.round(ox-o.width/2),Math.round(oy-o.height/2));g.restore();g.globalAlpha=1}
+  if(p&&q>.1){const cd=calmo?0:[0,1,0,-1][Math.floor(T/(ab?70:170)+i)%4],o=img('om'+p.c+cd+(p.r||''),()=>pesce(p.c,true,cd,p.r)),A=calmo?0:T/700+i,z=ab?0:(1-q)*11+3,ox=x+Math.cos(A)*z,oy=y+4+Math.sin(A)*z*.35;g.globalAlpha=.45+.5*q;g.save();if(Math.sin(A)>0&&!ab){g.translate(Math.round(ox)*2,0);g.scale(-1,1)}g.drawImage(o,Math.round(ox-o.width/2),Math.round(oy-o.height/2));g.restore();g.globalAlpha=1}
   // pontile con la canna
   const px=x-15,py=y+12,tx=x-3,ty=y-13+(ab?3+(calmo?0:Math.floor(T/110)%2):0);
   g.fillStyle='#5a341c';g.fillRect(px-3,py+4,2,5);g.fillRect(px+27,py+4,2,5);g.fillStyle='#b98248';g.fillRect(px-4,py,34,5);g.fillStyle='#d9a665';g.fillRect(px-4,py,34,1);g.fillStyle='#8a5a30';for(let a=4;a<34;a+=7)g.fillRect(px-4+a,py+1,1,4);
@@ -755,7 +769,7 @@ function disegnaStagno(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Math
  vitaRiva(g,T,n);scuoti(g,T,f);guizza(g,T);bestiolaSt('lontra',g,T);bestiolaSt('rana',g,T);animaleInScena(g,T);
  const P=pescatore,dtp=Math.min(.1,(T-(P.ora||T))/1000);P.ora=T;const dxp=P.meta-P.x,corre=Math.abs(dxp)>.5&&!calmo;if(calmo)P.x=P.meta;else if(corre)P.x+=Math.sign(dxp)*Math.min(Math.abs(dxp),95*dtp);
  const pp=corre?(Math.floor(T/120)%2?'p1f':'p2f'):T<P.fino?P.posa:'f',bo=pp=='f'?Math.floor(T/600)%2:0;g.drawImage(img(`m${f}${pp}${bo}`,()=>man(f,bo,pp)),Math.round(P.x)-3,160-gioia({gioia:P.salto},T));
- for(let j=salti.length-1;j>=0;j--){const a=salti[j],q=(T-a.t)/700;if(q>1){salti.splice(j,1);continue}const o=img('pe'+a.c,()=>pesce(a.c)),z=a.tg==5?1.5:a.tg==2?1.25:1,w=o.width*z,x=a.x+((a.mano?P.x+12:a.x+8)-a.x)*q,y=a.y+((a.mano?168:a.y)-a.y)*q-Math.sin(q*Math.PI)*26;
+ for(let j=salti.length-1;j>=0;j--){const a=salti[j],q=(T-a.t)/700;if(q>1){salti.splice(j,1);continue}const o=figR('s',a.c,a.r),z=a.tg==5?1.5:a.tg==2?1.25:1,w=o.width*z,x=a.x+((a.mano?P.x+12:a.x+8)-a.x)*q,y=a.y+((a.mano?168:a.y)-a.y)*q-Math.sin(q*Math.PI)*26;
   g.save();g.translate(Math.round(x),Math.round(y));if(!calmo)g.rotate((q-.5)*1.6);g.drawImage(o,-w/2,-o.height*z/2,w,o.height*z);g.restore();if(q<.4){g.fillStyle='#e6f7ff';for(let i=0;i<6;i++)g.fillRect(Math.round(a.x+(i-2.5)*4*(q+.4)*2),Math.round(a.y-Math.sin(q/.4*Math.PI)*(5+i%3*3)),1,2)}}
  g.globalCompositeOperation='source-atop';const [vr,vg,vb,va]=L.velo;g.fillStyle=`rgba(${vr|0},${vg|0},${vb|0},${va})`;g.fillRect(0,0,144,H);g.globalCompositeOperation='source-over';
  const a=Math.max(0,(L.notte-.3)/.7);if(a){g.fillStyle=`rgba(230,236,255,${.5*a})`;const lx=8+128*Math.max(0,Math.min(1,(L.p-.6)/.37));if(n>2)for(let i=0;i<9;i++){const w=2+(i*7)%5+(calmo?0:Math.round(Math.sin(T/500+i)*1.5));g.fillRect(Math.round(lx-w/2),(n>4?98:134)+i*4,Math.max(1,w),1)}lucciole(g,T,a,H);if(n>4)for(const x of LANTERNE){g.fillStyle=`rgba(255,205,90,${.2*a})`;g.fillRect(x-9,150,20,22);g.fillRect(x-6,153,14,16);g.fillStyle=`rgba(255,225,120,${a})`;g.fillRect(x-1,158,4,6)}}
@@ -796,13 +810,13 @@ function scopri(){S.st.visto=true;salva(true);suono(392,523,659,784,1047);novita
 // ========== POLLAIO: le galline depongono da sole; tu raccogli le uova e tieni piena la mangiatoia ==========
 const fattore={x:34,fino:0,posa:''},bestiePo={},contaPo={},TANA={cane:{x:66,y:189},maiale:{x:94,y:189}};
 const quanteUova=(p,n=Date.now())=>n<p.e?0:Math.min(MAXUOVA,1+Math.floor((n-p.e)/(p.e-p.s)));
-const cova=i=>{const n=Date.now();S.po.nidi[i]={c:S.po.sel,s:n,e:n+durataU(S,S.po.sel)*1000}};
+const cova=i=>{const n=Date.now();S.po.nidi[i]={c:S.po.sel,s:n,e:n+durataU(S,S.po.sel)*1000,r:sorteR(S.po.sel)}};
 function azzeraPo(){for(const k in TANA){bestiePo[k]={...TANA[k],i:null};contaPo[k]=0}}
-function raccogliUova(i){const po=S.po,p=po.nidi[i],n=Date.now(),q=p?quanteUova(p,n):0;if(!q)return 0;let oro=0,v=0;const u=Math.round(prezzoU(S,p.c)*moltM(S,'p',p.c)),m=maestriaU(S,p.c);
- for(let j=0;j<q;j++){const o=Math.random()<pOro(S);if(o)oro++;v+=u*(o?5:1)}po.cesto+=v;po.cnt[p.c]+=q;S.alb.oro+=oro;if(oro&&zona=='pollaio'&&bestieG.gatto)bestieG.gatto.lav=Date.now()+1500;segnaR('p',p.c,q);cova(i);
- if(zona=='pollaio'){const [x,y]=NIDI[i];schizzo(x,y,['#f2cf5b','#fff0a8','#d9ab3a'],8);for(let j=0;j<q;j++)lancia1({x:x+(j-(q-1)/2)*7,y:y-2,vx:(j-(q-1)/2)*14,vy:-62,g:120,d:.8,o:img('uo'+(j<oro?5:p.c),()=>UOVO(j<oro?5:p.c)),giro:j%2?3:-3});if(oro)for(let j=0;j<6;j++)lancia1({x,y:y-8,vx:caso(-40,40),vy:caso(-50,-15),g:60,d:.9,o:segno('stella')});fluttua(x/1.44,(y-18)*scala(),(oro?'Uovo d\'oro! ':'')+'+'+num(v),oro?'oro':'')}
+function raccogliUova(i,mano){const po=S.po,p=po.nidi[i],n=Date.now(),q=p?quanteUova(p,n):0;if(!q)return 0;let oro=0,v=0;const r=p.r||0,u=Math.round(prezzoU(S,p.c)*moltM(S,'p',p.c)),m=maestriaU(S,p.c);
+ for(let j=0;j<q;j++){const o=Math.random()<pOro(S);if(o)oro++;v+=u*(o?5:1)*(j?1:RARI[r].m)}if(r)trovaR('p',p.c,r,u*RARI[r].m,mano);po.cesto+=v;po.cnt[p.c]+=q;S.alb.oro+=oro;if(oro&&zona=='pollaio'&&bestieG.gatto)bestieG.gatto.lav=Date.now()+1500;segnaR('p',p.c,q);cova(i);
+ if(zona=='pollaio'){const [x,y]=NIDI[i];schizzo(x,y,['#f2cf5b','#fff0a8','#d9ab3a'],8);for(let j=0;j<q;j++)lancia1({x:x+(j-(q-1)/2)*7,y:y-2,vx:(j-(q-1)/2)*14,vy:-62,g:120,d:.8,o:r&&!j?figR('p',p.c,r):figR('p',j<oro?5:p.c),giro:j%2?3:-3});if(oro)for(let j=0;j<6;j++)lancia1({x,y:y-8,vx:caso(-40,40),vy:caso(-50,-15),g:60,d:.9,o:segno('stella')});if(r){scintille(x,y-4,r);const e=fluttua(Math.max(17,Math.min(83,x/1.44)),(y-18)*scala(),'+'+num(v),'cinque r'+r);e.dataset.t=etichettaR(r);if(e.textContent.length>4)e.classList.add('lungo')}else fluttua(x/1.44,(y-18)*scala(),(oro?'Uovo d\'oro! ':'')+'+'+num(v),oro?'oro':'')}
  if(maestriaU(S,p.c)>m){suono(523,659,784,1047);messaggio(`${GALLINE[p.c].n}: traguardo raggiunto, ora le uova valgono di più!`)}return oro?2:1}
-function toccaNido(i){const p=S.po.nidi[i];if(!p)return;const q=raccogliUova(i);if(q){fattore.posa='r';fattore.fino=Date.now()+700;q>1?suono(587,784,988,1175):suono(587,784)}else messaggio(`${GALLINE[p.c].n}: depone tra ${dur((p.e-Date.now())/1000)}.`);aggiorna()}
+function toccaNido(i){const p=S.po.nidi[i];if(!p)return;const q=raccogliUova(i,true);if(q){fattore.posa='r';fattore.fino=Date.now()+700;q>1?suono(587,784,988,1175):suono(587,784)}else messaggio(`${GALLINE[p.c].n}: depone tra ${dur((p.e-Date.now())/1000)}.`);aggiorna()}
 function versaMangime(sec){const po=S.po,m=ciboMax(S);po.cibo=Math.min(m,po.cibo+sec);if(zona=='pollaio')for(let j=0;j<(sec>9?14:4);j++)lancia1({x:TROGOLO[0]+caso(4,32),y:TROGOLO[1]-caso(8,16),vy:10,g:110,d:.4,c:j%2?'#f2cf5b':'#d99a2b',s:j%3?1:2})}
 function riempi(){if(S.po.cibo>ciboMax(S)*.95){messaggio('La mangiatoia è già piena.');return}versaMangime(1e9);suono(262,330,392);messaggio('Mangiatoia piena: le galline depongono a pieno ritmo!');aggiorna()}
 // scorre il tempo del pollaio: il mangime cala e, quando finisce, le galline vanno a metà velocità
@@ -830,7 +844,7 @@ function disegnaPollaio(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Mat
  // nidi, dal fondo in avanti: gallina, paglia, uova pronte e barra
  for(const i of [3,4,5,0,1,2]){const p=po.nidi[i];if(!p)continue;const [x,y]=NIDI[i],q=quanteUova(p,T),fame=po.cibo<=0,v=(T/1000+i*1.7)%5,posa=di==1?'chiude':!calmo&&v<.35&&!q?'giu':'',vicino=!calmo&&!q&&p.e-T<900?Math.floor(T/80)%2:0,su=q&&!calmo?Math.round(Math.abs(Math.sin(T/260+i))*2)+2:fame?-1:0;
   const o=img('ga'+p.c+posa,()=>gallina(p.c,posa));g.drawImage(o,x-11+vicino,y-15-su);g.drawImage(img('nido',()=>NIDO),x-16,y);
-  for(let j=0;j<q;j++){const u=img('uo'+p.c,()=>UOVO(p.c));g.drawImage(u,x-4+(j-(q-1)/2)*8,y-3+(calmo?0:Math.floor(T/220+j)%4==0?-1:0))}
+  for(let j=0;j<q;j++){const u=figR('p',p.c,j?0:p.r);g.drawImage(u,x-(u.width>>1)+(j-(q-1)/2)*8,y+7-u.height+(calmo?0:Math.floor(T/220+j)%4==0?-1:0))}
   barraTempo(g,x-15,y+7,30,q?1:(T-p.s)/(p.e-p.s),q>=MAXUOVA?'pieno':q?'pronto':fame?'lento':'')}
  // mangiatoia
  {const [x,y]=TROGOLO,q=po.cibo/ciboMax(S);g.fillStyle=INK;g.fillRect(x-1,y,38,10);g.fillRect(x+3,y+10,4,3);g.fillRect(x+29,y+10,4,3);g.fillStyle='#8fa0ab';g.fillRect(x,y+1,36,8);g.fillStyle='#c3ced5';g.fillRect(x,y+1,36,1);g.fillStyle='#4b3a2a';g.fillRect(x+2,y+2,32,5);const h=Math.ceil(q*5);if(h){g.fillStyle='#e8b23a';g.fillRect(x+2,y+7-h,32,h);g.fillStyle='#ffe08a';for(let j=0;j<8;j++)g.fillRect(x+3+j*4,y+7-h,2,1)}}
@@ -887,16 +901,16 @@ function passoR(){if(!haRichieste(S))return;const m=S.mer;
  if(!m.visto){if(!libero()||ev)return;m.visto=true;m.r[0]=nuovaRichiesta(S);salva(true);suono(392,523,659,784);const r=m.r[0],p=r.p[0];
   novita({titolo:'Richieste del mercato!',foto:[[volto(r.v),5],[BACHECA,4]],cosa:`${ABITANTI[r.v].n} ha bisogno di te!`,info:`Servono: ${nomeP(p.z,p.c)} x${p.n}. Ogni richiesta completata ti dà un premio extra, senza scadenza. Le trovi sulla bacheca in alto.`,tasto:'Va bene!'});return}
  for(let i=0;i<postiR(S);i++){const r=m.r[i];if(!r||r.q!=null&&S.gioco>=r.q){m.r[i]=null;m.r[i]=nuovaRichiesta(S);if(Date.now()>msgT)messaggio(`Nuova richiesta: ${ABITANTI[m.r[i].v].n}.`)}}}
-function aggiornaR(){const b=$('brich'),su=haRichieste(S)&&S.mer.visto,R=su?S.mer.r.filter(r=>r?.p):[],pronte=R.filter(completa).length,nuove=su&&haAlbum(S)&&S.alb.visto&&S.stelle>S.alb.vo+S.alb.va;b.hidden=!su;classe(b,pronte?'pronta':'');b.toggleAttribute('data-stella',!!nuove);testo(b.lastElementChild,pronte?'!':R.length?R.length+'':'');
+function aggiornaR(){const b=$('brich'),su=haRichieste(S)&&S.mer.visto,R=su?S.mer.r.filter(r=>r?.p):[],pronte=R.filter(completa).length,nuove=su&&haAlbum(S)&&S.alb.visto&&(S.stelle>S.alb.vo+S.alb.va||trovatiR(S)>S.alb.vr);b.hidden=!su;classe(b,pronte?'pronta':'');b.toggleAttribute('data-stella',!!nuove);testo(b.lastElementChild,pronte?'!':R.length?R.length+'':'');
  const a=`Bacheca. Richieste: ${R.length}${pronte?`, pronte: ${pronte}`:''}${nuove?'. Nuove stelle':''}`;if(b.ariaLabel!=a)b.ariaLabel=a;
  const manca={};for(const r of R)for(const p of r.p)if(p.f<p.n)manca[p.z+p.c]=Math.max(manca[p.z+p.c]||0,p.n-p.f);for(const k in chiede)testo(chiede[k],manca[k]?manca[k]+'':'')}
 const pagaR=r=>premioR(S,r)*(S.doppio>0?2:1);
 let festaR=0;const inBacheca=()=>$('foglio').open&&$('foglio').dataset.t=='Bacheca';
 function chiudiR(i){S.mer.r[i]={q:S.gioco+ATTESA_R*postiR(S)};salva(true);aggiorna()}
 function richieste(){festaR=0;const firma=()=>JSON.stringify(S.mer.r.map(r=>r?.p?r.p.map(p=>[p.z,p.c,p.n,r.v]):0));
- apri('Bacheca',x0=>{let x=x0;if(haAlbum(S)){const [xr,xo,xa]=schede(x0,'bacheca',[['richieste','Richieste',BACHECA,()=>S.mer.r.filter(completa).length],['obiettivi','Obiettivi',STELLA,()=>Math.max(0,totO(S)-S.alb.vo)],['album','Album',ALBUM,()=>Math.max(0,totA(S)-S.alb.va)]]);obiettivi(xo);album(xa);x=xr;
+ apri('Bacheca',x0=>{let x=x0;if(haAlbum(S)){const [xr,xo,xa,xq]=schede(x0,'bacheca',[['richieste','Richieste',BACHECA,()=>S.mer.r.filter(completa).length],['obiettivi','Obiettivi',STELLA,()=>Math.max(0,totO(S)-S.alb.vo)],['album','Album',ALBUM,()=>Math.max(0,totA(S)-S.alb.va)],['rari','Rarità',figuraP('o',0,4),()=>Math.max(0,trovatiR(S)-S.alb.vr)]]);obiettivi(xo);album(xa);collezione(xq);x=xr;
    // aprire una scheda segna come viste le sue stelle nuove
-   righeF.push(()=>{if(scelta.bacheca==1)S.alb.vo=totO(S);if(scelta.bacheca==2)S.alb.va=totA(S)})}else scelta.bacheca=0;
+   righeF.push(()=>{if(scelta.bacheca==1)S.alb.vo=totO(S);if(scelta.bacheca==2)S.alb.va=totA(S);if(scelta.bacheca==3)S.alb.vr=trovatiR(S)})}else scelta.bacheca=0;
   const f0=firma();righeF.push(()=>{if(!festaR&&!scelta.bacheca&&firma()!=f0){festaR=1;setTimeout(()=>{if(inBacheca())richieste()},0)}});
   S.mer.r.slice(0,postiR(S)).forEach((r,i)=>{if(!r?.p){const e=el('p','rattesa');righeF.push(()=>testo(e,`La prossima richiesta arriva tra ${dur(Math.max(1,(r?.q||0)-S.gioco))} di gioco.`));x.append(e);return}
    const A=ABITANTI[r.v],box=el('div','richiesta'),t=el('div','rtesta'),d=el('div'),frase=el('small','',A.d),l=el('div','rprod');d.append(el('b','',A.n),frase);t.append(icona(volto(r.v)),d);
@@ -1006,6 +1020,13 @@ function album(x){totale(x,totA,'Album');for(const [z,t] of PAGINE){const L=ZONE
   righeF.push(()=>{testo(h,`${t} ${S.alb[z].filter(v=>v).length}/${L.length}`);testo(pr,paginaPiena(S,z)?`Pagina completa: +${STELLE_PAGINA} stelle!`:`Una stella su ogni figurina: +${STELLE_PAGINA} stelle in regalo.`)});
   L.forEach((p,c)=>voceA(box,k=>{const n=k-1,e=el('div','figurina'+(n<0?' ignota':n>2?' piena':'')),s=el('small');e.append(icona(z=='p'?gallina(c):figuraP(z,c)),el('b','',n<0?'???':z=='p'?GALLINE[c].uovo:nomeP(z,c)),stelline(Math.max(0,n)),s);
    righeF.push(()=>{const v=S.alb[z][c];testo(s,n<0?'Da scoprire':n>2?num(v):`${num(v)} / ${num(sogliaA(z,c,n))}`)});return e},()=>S.alb[z][c]?stelleA(S,z,c)+1:0))}}
+// collezione delle rarità: una riga per prodotto, una colonna per rarità
+function collezione(x){const p=el('p','nota');x.append(p);righeF.push(()=>testo(p,`Ne hai trovati ${trovatiR(S)} su 72. Il primo di ogni tipo ti regala monete. La collezione resta anche dopo il prestigio.`));
+ const L=el('div','legenda');RARI.forEach((q,i)=>{const e=el('div','r'+i);e.append(el('b','',q.n),el('span','',i?'vale x'+q.m:'normale'),el('small','',i?'1 su '+Math.round(1/q.p):''));L.append(e)});x.append(L);
+ for(const [z,t] of PAGINE){const h=el('h3','pagina');x.append(h);righeF.push(()=>testo(h,`${t} ${trovatiR(S,z)}/24`));
+  ZONE[z].lista.forEach((q,c)=>voceA(x,()=>{const noto=S.alb[z][c]>0,n=S.alb.r[z][c],w=el('div','filaR'+(n.every(v=>v)?' piena':'')),k=el('div');w.append(el('b','',noto?nomeP(z,c):'???'),k);
+   for(let r=0;r<5;r++){const ok=r?n[r-1]>0:noto,e=el('div','r'+r+(ok?'':' ignota')),s=el('small');e.append(icona(figuraP(z,c,ok?r:0)),s);righeF.push(()=>testo(s,!ok?'?':r?num(S.alb.r[z][c][r-1]):num(S.alb[z][c])));k.append(e)}return w},()=>(S.alb[z][c]>0)+'|'+S.alb.r[z][c].map(v=>+(v>0))))}
+ x.append(el('p','nota','Le probabilità valgono per i prodotti veloci: quelli lenti hanno fino al doppio della fortuna.'))}
 
 // ========== PRODOTTO DEL MOMENTO ==========
 for(const [k,px] of [['--stella',segno('stella')],['--stellona',STELLA.img()]]){const c=el('canvas');c.width=px.width;c.height=px.height;c.getContext('2d').drawImage(px,0,0);document.documentElement.style.setProperty(k,`url(${c.toDataURL()})`)}
@@ -1106,7 +1127,7 @@ let ultimo=Date.now();
 function assenza(sec){
  if(!(sec>=20))return;const n=Date.now(),max=oreS(S)*3600,q=Math.min(sec,max),c=S.sel,cp=S.st.sel,cu=S.po.sel;if(haPollaio(S))S.po.cibo=Math.max(0,S.po.cibo-sec);
  if(!S.up.racc||!S.up.semi){ // da solo, un aiutante fa un giro dell'orto e poi si ferma
-  let f=Math.floor(q/ogni(S.up.racc||S.up.semi||1)*quotaS(S));if(S.up.racc)S.plots.forEach((p,i)=>{if(f>0&&p&&n>=p.e){f--;S.bag[p.c]++;S.cnt[p.c]++;S.plots[i]=null}});
+  let f=Math.floor(q/ogni(S.up.racc||S.up.semi||1)*quotaS(S));if(S.up.racc)S.plots.forEach((p,i)=>{if(f>0&&p&&!p.r&&n>=p.e){f--;S.bag[p.c]++;S.cnt[p.c]++;S.plots[i]=null}});
   if(S.up.semi)S.plots.forEach((p,i)=>{if(f>0&&!p){f--;semina(i)}})}
  // non conta per i traguardi: quelli si raggiungono giocando
  const k=Math.floor(ritmoOff(S)*q),kp=Math.floor(ritmoOffP(S)*q),ku=Math.floor(ritmoOffU(S)*q),v=k*prezzo(S,c)+kp*prezzoP(S,cp)+ku*prezzoU(S,cu);if(!v)return;S.coins+=v;S.life+=v;
@@ -1131,5 +1152,5 @@ function avvia(h){try{const d=JSON.parse(localStorage.getItem(KEY));if(valido(d)
  if(valido(h?.S)&&h.S.t>=S.t)carica(h.S);const t0=S.t;pronto=true;riprendi();setInterval(passo,100);setInterval(()=>salva(),5000);giro();if(window.claude?.use)cloud(t0)}
 window.claude?.hot?.snapshot(()=>({S:prova?JSON.parse(prova):{...S,t:document.hidden?ultimo:Date.now()}}));
 window.claude?.hot?.ready?window.claude.hot.ready(avvia):avvia(window.claude?.hot?.data);
-window.__gioco={premioG,passoDono,donoPronto,set donoT(v){donoT=v},bestieG,passoTarta,get dito(){return dito},tappa,get spinta(){return spinta},set fermoS(v){fermoS=v},creaCodice,leggiCodice,set ospite(v){ospite=v;promemoria=.5},get ospite(){return ospite},mus,suonaBattuta,nuovaParte,preparaMusica,LIVELLO_MUSICA,bestiePo,fattore,get prova(){return prova},appare,get ev(){return ev},fx,acquaIn,pescatore,get astro(){return astro},get nubi(){return nubi},get farfalle(){return farfalle},bestieSt,VERSI,toccaScena,get volo(){return volo},get nov(){return nov},cambia,get zona(){return zona},get lav(){return lav},disegna,chiamaSera:dt=>chiamaSera(Date.now()-dt),om,bestie,chiama:(i,dt=0)=>{chiama(Date.now()-dt,i)},get volo(){return volo},get S(){return S},carica(d){carica(d);riprendi()}}; // per le prove
+window.__gioco={trovaR,raccogli,tira,raccogliUova,cartello,premioG,passoDono,donoPronto,set donoT(v){donoT=v},bestieG,passoTarta,get dito(){return dito},tappa,get spinta(){return spinta},set fermoS(v){fermoS=v},creaCodice,leggiCodice,set ospite(v){ospite=v;promemoria=.5},get ospite(){return ospite},mus,suonaBattuta,nuovaParte,preparaMusica,LIVELLO_MUSICA,bestiePo,fattore,get prova(){return prova},appare,get ev(){return ev},fx,acquaIn,pescatore,get astro(){return astro},get nubi(){return nubi},get farfalle(){return farfalle},bestieSt,VERSI,toccaScena,get volo(){return volo},get nov(){return nov},cambia,get zona(){return zona},get lav(){return lav},disegna,chiamaSera:dt=>chiamaSera(Date.now()-dt),om,bestie,chiama:(i,dt=0)=>{chiama(Date.now()-dt,i)},get volo(){return volo},get S(){return S},carica(d){carica(d);riprendi()}}; // per le prove
 }
