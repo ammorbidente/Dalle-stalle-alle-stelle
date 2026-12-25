@@ -554,3 +554,7 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 @media(max-width:350px){#posta #aiuto:not([data-g]){font-size:18.5px;padding-left:9px;padding-right:9px}#posta #aiuto[data-g]{font-size:19.5px}}
 /* ritorno su schermi piccoli: anche con numeri lunghi ogni riga resta su una riga */
 @media(max-height:640px){.rriga{grid-template-columns:62px minmax(0,1fr) auto;gap:7px}.rchi canvas{width:30px;height:29px}.rriga small{font-size:12px;letter-spacing:-.1px}#ritorno #rani canvas{height:46px}}
+
+/* scelta del podere: due carte per riga, figura sopra e bonus sotto */
+.scelta .pcarte{grid-template-columns:1fr 1fr;gap:12px 11px;margin:9px 3px 14px}.scelta .pcarta{position:relative;grid-template-columns:1fr;gap:5px;align-content:start}.scelta .pcarta .ptesto{padding:0 8px 8px}.scelta .ptesto b{font-size:20px}.scelta .psu{font-size:14.5px}.padesso{position:absolute;top:6px;right:6px;padding:2px 7px 3px;background:#11173a;color:#ffd23f;font:400 16px/1 "Jersey 10",sans-serif}
+@media(max-height:640px){.scelta .pcarta{grid-template-columns:1fr}.scelta .pcarta>canvas{aspect-ratio:2/1;object-fit:cover}}
