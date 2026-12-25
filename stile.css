@@ -610,3 +610,11 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 #azioni #bvendi.auto:disabled{display:flex;align-items:center;justify-content:center;gap:5px;background:#3f7f38;color:#fff6da;border-bottom-color:#0003;font-size:20px;line-height:.9;text-align:left;opacity:1}
 #bvendi.auto canvas{width:34px;height:28px;object-fit:contain;flex:none}
 @media(max-width:350px){#azioni #bvendi.auto:disabled{font-size:17px;gap:3px}#bvendi.auto canvas{width:27px;height:23px}}
+
+/* ---------- aiutanti attivi o a riposo ---------- */
+#baiuti{position:absolute;left:74px;top:40px;z-index:4;display:grid;grid-template-rows:30px 18px;justify-items:center;align-items:center;width:52px;height:52px;min-height:0;padding:1px 0 3px;box-sizing:border-box;border:0;box-shadow:inset 0 -4px #2f7a35;background:#2e1c1acc}#baiuti[hidden],.turnoa[hidden]{display:none}
+#scena:has(#menu[hidden]) #baiuti{left:8px}
+#baiuti:not([hidden])~#bonus,#scena:has(#baiuti:not([hidden])) #bonus{left:132px;translate:0 6px}
+#baiuti canvas{width:38px;height:29px;object-fit:contain}#baiuti span{font:400 17px/1 "Jersey 10",sans-serif;color:#b9f0a0}
+#baiuti.fermi{box-shadow:inset 0 -4px #8a7a68}#baiuti.fermi canvas{filter:grayscale(.6)}#baiuti.fermi span{color:#e8dcc4}
+.mig .aiuto .foto{position:relative}.turnoa{position:absolute;right:0;top:0;min-height:30px;min-width:52px;padding:2px 7px 4px;border:0;box-shadow:none;font:400 18px/1 "Jersey 10",sans-serif;color:#fff;background:#2f7a35}.turnoa.fermi{background:#6b5c4c}.turnoa::before{content:"";position:absolute;inset:-6px -4px -8px -8px}
