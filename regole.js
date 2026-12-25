@@ -317,7 +317,7 @@ const STELLE_MAX=OBIETTIVI.length*3+LETTERE.length*(6*3+STELLE_PAGINA);
 // ---------- prodotto del momento: a turno uno dei prodotti sbloccati si vende a più. Vale solo mentre si gioca
 const MOMENTO=600,PIU_MOMENTO=1.5; // secondi di gioco, moltiplicatore delle partite salvate prima che fosse su misura
 const moltM=(s,z,c)=>s.mom&&s.mom.z==z&&s.mom.c==c?s.mom.m||PIU_MOMENTO:1;
-const haMomento=s=>s.unl>2;
+const haMomento=s=>s.unl>(s.runs?1:2); // dopo il primo prestigio bastano due ortaggi fra cui scegliere
 // il moltiplicatore è su misura: rende sempre circa il 50% in più del prodotto migliore della zona, al ritmo di chi gioca (aiutanti più qualche tocco)
 const VANTAGGIO=1.5,MAX_MOMENTO=4,AIUTI={o:s=>Math.min(s.up.racc,s.up.semi),s:s=>Math.min(s.st.up.lontra,s.st.up.rana)};
 function resaM(s,z,c){const Z=ZONE[z],l=AIUTI[z]?.(s)||0;return Math.min(Z.posti(s)/(Z.dur(s,c,.5)+1.5),l?1/passoAiuto(s,l)+.4:1)*Z.val(s,c)}
@@ -327,7 +327,7 @@ function scegliMomento(s,rnd=Math.random){const l=[],sel={o:s.sel,s:s.st.sel,p:s
  for(const z in ZONE)for(let c=0;c<ZONE[z].unl(s);c++)if(c!=sel[z]&&ZONE[z].dur(s,c,.5)<=MOMENTO/2&&!(p&&p.z==z&&p.c==c))l.push({z,c,m:moltiplicaM(s,z,c)});
  if(!l.length)return null;const b=l.filter(x=>x.m<=MAX_MOMENTO),q=b.length?b:[l.sort((a,b)=>a.m-b.m)[0]],x=q[Math.floor(rnd()*q.length)];return{...x,f:s.gioco+MOMENTO}}
 // ---------- richieste del mercato: gli abitanti chiedono prodotti e pagano un premio in più. Nessuna scadenza
-const haRichieste=s=>s.unl>1&&s.house>1,postiR=s=>1+haStagno(s)+haPollaio(s);
+const haRichieste=s=>s.runs>0||s.unl>1&&s.house>1,postiR=s=>1+haStagno(s)+haPollaio(s);
 const ATTESA_R=180,PREMIO_R=45,GEMMA_R=.12; // secondi di gioco prima della prossima (per posto), secondi di guadagno per prodotto, probabilità di un diamante
 // zone: o orto, s stagno, p pollaio, f frutteto
 const ZONE={o:{lista:COLTURE,unl:s=>s.unl,posti:s=>s.plots.length,dur:durata,val:prezzo},s:{lista:PESCI,unl:s=>haStagno(s)?s.st.unl:0,posti:s=>s.st.canne.length,dur:durataP,val:prezzoP},p:{lista:GALLINE,unl:s=>haPollaio(s)?s.po.unl:0,posti:s=>s.po.nidi.length,dur:durataU,val:prezzoU},f:{lista:FRUTTA,unl:s=>haFrutteto(s)?s.fr.unl:0,posti:s=>s.fr.alberi.length,dur:durataFr,val:prezzoFr}};
@@ -402,7 +402,8 @@ const haDono=s=>s.house>1||s.runs>0||s.don.n>0;
 const moneteDono=(s,i)=>{const v=resaR(s)*60*(DONI[i].min||0),k=10**Math.max(0,Math.floor(Math.log10(v||1))-1);return v?Math.max(10,Math.round(v/k)*k):0}; // due cifre tonde
 // ---------- i colossi dello stagno: ogni tanto passa un'ombra enorme. p: ogni quanto capita, vel: quanto si avvicina al secondo tenendo premuto,
 // forza: quanto tende la lenza al secondo se si tiene premuto mentre si agita, min: minuti di guadagno
-const CANNE_COL=3,haColossi=s=>haStagno(s)&&s.st.canne.length>=CANNE_COL,ATTESA_COL=[480,840],DURATA_COL=45;
+const CANNE_COL=3,haColossi=s=>haStagno(s)&&s.st.canne.length>=(s.col.sp?2:CANNE_COL), // chi l'ha già incontrato lo ritrova appena c'è abbastanza acqua
+ ATTESA_COL=[480,840],DURATA_COL=45;
 const COLOSSI=[{n:'Carpa imperiale',p:.4,kg:[18,40],vel:.15,forza:.9,min:1.5},{n:'Luccio corazzato',p:.3,kg:[25,55],vel:.14,forza:1.15,min:2},{n:'Siluro baffone',p:.2,kg:[60,130],vel:.13,forza:1.5,min:2.5},{n:'Storione del re',p:.1,kg:[120,260],vel:.12,forza:1.9,min:3.5}];
 // la lotta: p quanto è vicino (1 = preso), te la tensione della lenza (1 = si spezza), umore calmo → avviso → strappo → calmo. facile: non si può perdere
 const nuovaLotta=(i,facile)=>({i,p:.2,te:0,umore:'calmo',q:2.2,giu:false,facile});

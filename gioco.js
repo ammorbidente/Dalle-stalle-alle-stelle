@@ -635,7 +635,7 @@ function aiutoGioco(){const voci=[[],[],[]],v=(k,...q)=>voci[k].push(q);
  if(S.met.visto)v(1,IC.pioggia,'Meteo e stagioni','Ogni tempo dà un piccolo aiuto e ogni stagione fa valere di più alcuni prodotti. Tocca il giorno, in alto a sinistra, per vedere effetti e previsioni.');
  if(haAlbero(S))v(1,figI(),'Laboratorio',"Si sblocca con l'albero d'oro, in Prestigio. Poi lo trovi nell'orto, nella tendina della bacheca: unisci due ortaggi per crearne uno nuovo, piantalo e potenzialo. Ogni incrocio si sblocca una volta sola, anche per i prossimi poderi, e si pianta come gli altri ortaggi. Vale di più e regala un diamante.");
  if(haMerc(S))v(1,MERCANTE,'Mercante di passaggio','Arriva con il suo carro ogni 60-90 minuti, anche se il gioco era chiuso, e resta 5 minuti. Ogni volta ha tre offerte diverse, una sola per tipo.');
- if(haColossi(S))v(1,colosso(0),'Colossi dello stagno','Ogni tanto nello stagno passa un\'ombra enorme. Toccala, poi tieni premuto per avvicinare il pesce e alza il dito quando si agita, altrimenti la lenza si spezza. In premio monete e, la prima volta che peschi ogni colosso, un diamante. Il peso record resta nell\'album, tra i pesci.');
+ if(haColossi(S)||S.col.sp)v(1,colosso(0),'Colossi dello stagno','Ogni tanto nello stagno passa un\'ombra enorme. Toccala, poi tieni premuto per avvicinare il pesce e alza il dito quando si agita, altrimenti la lenza si spezza. In premio monete e, la prima volta che peschi ogni colosso, un diamante. Il peso record resta nell\'album, tra i pesci.');
  if(haFiera(S))v(1,TENDA,'Fiera del paese','Ogni sabato e domenica c\'è una gara contro gli abitanti. Contano i raccolti fatti a gioco aperto: più un prodotto è lento, più punti dà. In premio coppe e diamanti. La trovi anche nella bacheca, tra le richieste.');if(S.dec.visto)v(1,VASO,'Decorazioni','Tocca il vaso di fiori nella tendina della bacheca: si comprano con le monete e restano per sempre. Ognuna fa valere tutto l\'1% in più, anche se non la metti in mostra.');
  if(haDono(S))v(2,DONO,'Premio giornaliero','Un regalo al giorno, sempre più ricco fino al settimo; poi si ricomincia. Se salti un giorno riprendi da dove eri. È il pacchetto nella tendina della bacheca.');
  if(S.spR||trovatiR(S))v(2,figuraP('o',0,2),'Rarità',`Ogni tanto qualcosa nasce di un colore diverso e vale di più: ${RARI.slice(1).map(k=>k.n+' x'+k.m).join(', ')}. La prima di ogni tipo regala anche monete e un diamante.`);
@@ -1376,7 +1376,7 @@ function album(x){totale(x,2,ALBUM,()=>totA(S),LETTERE.length*(18+STELLE_PAGINA)
   for(let j=0;j<6;j++)pu.append(el('i'));pr.append(t,pu);pm.append(icona(STELLA),el('b','','+'+STELLE_PAGINA),icona(GEMMA),el('b','dia1','+1'));te.append(pr,pm);box0.append(puntino(te,'g'+z),box);
   righeF.push(()=>{const p=paginaPiena(S,z);testo(t,p?'Pagina completa!':'Una stella su ogni figurina');[...pu.children].forEach((e,j)=>classe(e,stelleA(S,z,j)?'si':''));te.classList.toggle('piena',p)});
   L.forEach((p,c)=>voceA(box,k=>{const n=k-1,e=el('div','figurina'+(n<0?' ignota':n>2?' piena':'')),[b,va,fine]=barraN(),f=el('div','ffoto');f.append(icona(z=='p'?gallina(c):figuraP(z,c)));e.append(f,el('b','',n<0?'???':z=='p'?GALLINE[c].uovo:nomeP(z,c)),stelline(Math.max(0,n)),n<0?el('small','','Da scoprire'):b);
-   if(n>=0)righeF.push(()=>n>2?fine(num(S.alb[z][c])):va(S.alb[z][c],sogliaA(z,c,n)));return puntino(e,'a'+z+c)},()=>S.alb[z][c]?stelleA(S,z,c)+1:0));if(z=='s'&&haColossi(S))scaffaleC(box0);if(z=='o'&&haIncroci(S))scaffaleI(box0)});
+   if(n>=0)righeF.push(()=>n>2?fine(num(S.alb[z][c])):va(S.alb[z][c],sogliaA(z,c,n)));return puntino(e,'a'+z+c)},()=>S.alb[z][c]?stelleA(S,z,c)+1:0));if(z=='s'&&(haColossi(S)||S.col.n.some(q=>q)))scaffaleC(box0);if(z=='o'&&haIncroci(S))scaffaleI(box0)});
  x.append(el('p','nota','Raccogli i prodotti per far crescere le figurine. Ogni stella vale +1% sulle vendite e regala 1 diamante.'))}
 
 // collezione delle rarità: una riga per prodotto, una colonna per rarità
@@ -1440,7 +1440,7 @@ function provaIncroci(){salva(true);prova=JSON.stringify({...S,t:Date.now()});co
 
 // ========== COLOSSI DELLO STAGNO ==========
 // col: l'ombra che passa. lot: la lotta in corso (regole in passoLotta)
-let col=null,lot=null,colT='';const posC=T=>{const s=calmo?.6:(T-col.nato)/(S.col.sp<2?4200:3000);return{x:72+Math.sin(s)*28,y:147+Math.sin(s*2)*3,v:Math.cos(s)}};
+let col=null,lot=null,colT='';const posC=T=>{const s=calmo?.6:(T-col.nato)/(S.col.sp<2?4200:3000);return{x:S.st.canne.length>2?72+Math.sin(s)*28:64+Math.sin(s)*18,y:147+Math.sin(s*2)*3,v:Math.cos(s)}};
 function viaC(fra){col=null;$('bcolosso').hidden=true;S.col.t=fra??caso(...ATTESA_COL);aggiorna()}
 function passoC(d){if(!haColossi(S)||S.guida||lot)return;if(!libero())return;
  if(col){col.eta+=S.col.sp<2?d*.25:d;$('bcolosso').hidden=zona!='stagno';if(col.eta>DURATA_COL){if(zona=='stagno')messaggio('L\'ombra è tornata sul fondo. Ripasserà!');viaC()}return}
