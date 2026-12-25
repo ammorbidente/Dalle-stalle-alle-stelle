@@ -577,7 +577,7 @@ function statistiche(){let tocchi=0;apri('Statistiche',x=>{$('foglio').className
 function aiutoGioco(){const voci=[[],[],[]],v=(k,...q)=>voci[k].push(q);
  v(0,crop(0,2),'Coltivare','Scegli un ortaggio in basso, tocca una zolla per seminare e toccala di nuovo quando è pronto. Poi vendi.');
  if(S.plots.length>1||S.runs)v(0,MANINA,'Più dita insieme','Tocca due o più zolle nello stesso momento, un dito per ognuna: semini e raccogli molto più in fretta. Vale in tutte le zone.');
- if(S.plots.length>3||S.runs)v(0,iconaPot('zappa'),'Strisciare il dito','Passa il dito di lato sulle zolle: quelle pronte si raccolgono, quelle vuote si seminano. Per andare in su o in giù, tieni prima il dito fermo un attimo. Vale anche per canne, nidi e alberi.');
+ if(S.plots.length>2||S.runs)v(0,MANINA,'Trascinare il dito','Appoggia il dito su una zolla e, senza alzarlo, fallo scorrere sulle altre: quelle pronte si raccolgono, quelle vuote si seminano. Per andare in su o in giù, tieni prima il dito fermo un attimo. Vale anche per canne, nidi e alberi.');
  v(0,iconaPot('conc'),'Migliora','Alza il valore dei prodotti, compra attrezzi e chiama gli aiutanti, che lavorano da soli.');
  v(0,house(1),'Casa','Ogni riparazione fa valere di più quello che vendi. Dopo la dodicesima puoi fare il prestigio.');
  if(S.up.racc||S.up.semi||S.runs)v(0,iconaPot('tempo'),'A gioco chiuso','Gli aiutanti continuano a lavorare per un po\'. Durata e guadagno si alzano in Migliora. Pesci grandi, uova d\'oro e altri colpi di fortuna capitano solo mentre giochi.');
@@ -1146,8 +1146,15 @@ for(const [k,o] of [['freccia',FRECCIA],['mano',MANINA],['mano2',MANINA]]){const
 const TAB={conc:'attrezzi',zappa:'attrezzi',racc:'attrezzi',semi:'attrezzi'},MANCIA=5,PREMIO_DITA=10,PROVE_DITA=8; // regali che accorciano l'attesa; tocchi con un dito solo dopo i quali si va avanti lo stesso
 // due dita: lo schermo deve sentirne più di uno. Contano due zolle diverse toccate mentre sono giù due dita
 const DITA2=navigator.maxTouchPoints>1,ditaS=()=>S.due||={s:0,r:0,e:0};let dueT=0,ultimeZ=[];
-function segnaDita(i,k){if(!S.guida||!tappa()?.due)return;const D=ditaS(),n=Date.now(),piu=n-dueT<2500;ultimeZ=ultimeZ.filter(q=>n-q.t<1500&&q.k==k&&q.i!=i);const ok=piu&&ultimeZ.some(q=>q.piu);ultimeZ.push({i,k,t:n,piu});D.e++;
- if(k=='s'){const e=S.plots[i].e;for(const q of S.plots)if(q&&q.e>n)q.e=e} // maturano insieme anche se seminate una alla volta
+// trascinare: vale un gesto solo che passa su almeno due zolle. Se si toccano una alla volta, la guida lo fa notare; dopo un po' va avanti lo stesso
+const TOCCO=navigator.maxTouchPoints>0,PROVE_TRA=5,traS=()=>S.tra||={s:0,r:0,e:0};let gestoS=null,toccate=0,chiesto=false;
+const insieme=i=>{const n=Date.now(),e=S.plots[i].e;for(const q of S.plots)if(q&&q.e>n)q.e=e}; // maturano tutte insieme
+function segnaTra(i,k){const D=traS(),n=Date.now();if(k=='s')insieme(i);
+ if(gestoS){const g=gestoS.fatte||={s:0,r:0};if(++g[k]>1&&!D[k]){D[k]=1;D.e=0;suono(659,880)}toccate=0}else if(chiesto){D.e++;toccate++}
+ const basta=D.e>=PROVE_TRA;if(basta)D.s=D.r=1;
+ if(D.s&&D.r){S.stri=basta?S.stri:2;S.coins+=PREMIO_DITA;suono(659,784,988,1319);fluttua(50,centro(i)[1]*scala()-40,`+${PREMIO_DITA} monete`,'oro');messaggio(basta?`Va bene così! Trascinando il dito farai prima. Premio: +${PREMIO_DITA} monete!`:`Che velocità! Tutte in un gesto solo. Premio: +${PREMIO_DITA} monete!`);msgT=n+2000;salva(true)}}
+function segnaDita(i,k){if(S.guida&&tappa()?.tra)return segnaTra(i,k);if(!S.guida||!tappa()?.due)return;const D=ditaS(),n=Date.now(),piu=n-dueT<2500;ultimeZ=ultimeZ.filter(q=>n-q.t<1500&&q.k==k&&q.i!=i);const ok=piu&&ultimeZ.some(q=>q.piu);ultimeZ.push({i,k,t:n,piu});D.e++;
+ if(k=='s')insieme(i);
  if(ok&&!D[k]){D[k]=1;D.e=0;if(!(D.s&&D.r)){suono(659,880);messaggio(k=='s'?'Perfetto, due in un colpo solo!':'Perfetto! Ora semina allo stesso modo.');msgT=n+1300}}
  const basta=D.e>=PROVE_DITA;if(basta)D.s=D.r=1;
  if(D.s&&D.r){S.coins+=PREMIO_DITA;suono(659,784,988,1319);fluttua(50,centro(i)[1]*scala()-40,`+${PREMIO_DITA} monete`,'oro');messaggio(basta?`Va bene così! Con due dita insieme farai prima. Premio: +${PREMIO_DITA} monete!`:`Che velocità! Premio: +${PREMIO_DITA} monete!`);msgT=n+1800;salva(true)}}
@@ -1157,6 +1164,7 @@ const TAPPE=[zollaG(1,'Compra una seconda zolla: tocca il cartello!'),
  ...(DITA2?[{due:true,fatto:()=>!!(S.due&&S.due.s&&S.due.r),costo:()=>0}]:[]),
  {fatto:()=>S.lv[0]>0,costo:()=>costoLiv(S,0),per:'migliorare la carota',mig:'c0',vai:'Tocca Migliora: farai valere di più le carote.',dentro:'Spendi sempre le monete: ogni acquisto ti fa guadagnare di più. Tocca il prezzo verde!'},
  zollaG(2,'Compra un\'altra zolla: più zolle, più raccolto!'),
+ ...(TOCCO?[{tra:true,fatto:()=>!!(S.tra&&S.tra.s&&S.tra.r),costo:()=>0}]:[]),
  {fatto:()=>S.house>0,costo:()=>costoCasa(S),per:'riparare il tetto',casa:true,vai:'Tocca Casa per riparare il tetto!',dentro:'Ogni riparazione fa valere tutto il 20% in più. Tocca il pulsante verde!'}];
 const tappa=()=>TAPPE.find(t=>!t.fatto());
 // t = cosa dire, dove = id del pulsante da indicare (o niente se bisogna solo aspettare), dove2 = la seconda zolla da toccare insieme
@@ -1169,6 +1177,12 @@ function passoGuida(){const p=S.plots,n=Date.now(),pronte=[],vuote=[];p.forEach(
   if(vuote.length>1)return D.s?{t:'Semina di nuovo.',dove:qui}:coppia(vuote,'Usa due dita: tocca le due zolle nello stesso momento!');
   if(vuota>=0)return{t:'Semina anche questa zolla.',dove:'z'+vuota};
   return cresce?{t:pronta>=0?'Aspetta che siano pronte tutte e due...':'Crescono insieme: tieni pronte due dita...'}:{t:'Raccogli la carota.',dove:qui}}
+ if(o.tra){const D=traS(),fila=L=>L.filter(i=>(i/4|0)==(L[0]/4|0)),gesto=(L,t)=>{const f=fila(L);return{t:toccate?'Non toccarle una per una: tieni giù il dito e fallo scorrere!':t,dove:'z'+f[0],fino:'z'+f.at(-1)}};
+  if(pronte.length==p.length)return D.r?{t:'Raccogli le carote.',dove:qui}:gesto(pronte,'Tieni giù il dito sulla prima carota e trascinalo fino all\'ultima!');
+  if(vuote.length==p.length&&!D.s)return gesto(vuote,D.r?'Raccolte tutte! Ora trascina il dito allo stesso modo per seminare.':'Tieni giù il dito sulla prima zolla e trascinalo fino all\'ultima!');
+  if(D.r&&pronta>=0)return{t:'Raccogli anche questa.',dove:'z'+pronta};
+  if(vuota>=0)return vuote.length>1&&!D.s&&pronta<0?gesto(vuote,'Trascina il dito sulle zolle vuote per seminarle!'):{t:'Semina anche questa zolla.',dove:'z'+vuota};
+  return{t:'Aspetta che siano pronte tutte: le raccoglierai con un gesto solo...'}}
  const costo=o.costo();
  if(S.coins>=costo)return{t:o.vai,o};
  if(sacca&&(S.coins+valore()>=costo||sacca>=p.length*4))return{t:'Vendi quello che hai raccolto.',dove:'bvendi'};
@@ -1178,26 +1192,27 @@ const inMigliora=()=>$('foglio').open&&$('foglio').dataset.t=='Migliora',inCasa=
 function bersaglio(o){if(o.mig){if(!inMigliora())return $('foglio').open?null:$('bmig');const l=$('l-'+(TAB[o.mig]||'colture'));return l.getAttribute('aria-selected')=='true'?document.querySelector(`#fcorpo [data-k="${o.mig}"]`):l}
  if(o.casa)return inCasa()?document.querySelector('#fcorpo .compra.largo'):$('foglio').open?null:$('bcasa');return $('foglio').open?null:$(o.dove)}
 let mirato=null;
-function punta2(b,b2){const c=$('campo').getBoundingClientRect(),r=b.getBoundingClientRect();if(r.bottom<=c.bottom+4&&r.top>=c.top-4)punta(b,b2);else $('mira').hidden=true} // dopo lo scorrimento
-function punta(b,b2){const m=$('mira'),m2=$('mira2');m2.hidden=true;if(!b){m.hidden=true;mirato=null;return}
+function punta2(b,b2,fino){const c=$('campo').getBoundingClientRect(),r=b.getBoundingClientRect();if(r.bottom<=c.bottom+4&&r.top>=c.top-4)punta(b,b2,fino);else $('mira').hidden=true} // dopo lo scorrimento
+function punta(b,b2,fino){const m=$('mira'),m2=$('mira2');m2.hidden=true;if(!b){m.hidden=true;mirato=null;return}
  const dentro=$('foglio').contains(b),casa=dentro?$('foglio'):document.body;if(m.parentNode!=casa)casa.append(m);
  if(b!=mirato&&dentro&&$('fcorpo').contains(b)&&b.classList.contains('compra'))b.scrollIntoView({block:'center'});mirato=b;
- const r=b.getBoundingClientRect(),c=$('campo').getBoundingClientRect();if(/^z\d/.test(b.id)&&(r.bottom>c.bottom+4||r.top<c.top-4)){if(S.guida&&!strisce.size)$('campo').scrollTop+=r.bottom>c.bottom?r.bottom-c.bottom+10:r.top-c.top-40;else{m.hidden=true;return}return punta2(b,b2)}
- m.className=b2?'due':/^s\d|^l-|chiudi|bgemme/.test(b.id)?'sotto':'';const metti=(m,r)=>{m.hidden=false;Object.assign(m.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})};metti(m,r);if(b2)metti(m2,b2.getBoundingClientRect())}
+ let r=b.getBoundingClientRect();const c=$('campo').getBoundingClientRect();if(/^z\d/.test(b.id)&&(r.bottom>c.bottom+4||r.top<c.top-4)){if(S.guida&&!strisce.size)$('campo').scrollTop+=r.bottom>c.bottom?r.bottom-c.bottom+10:r.top-c.top-40;else{m.hidden=true;return}return punta2(b,b2,fino)}
+ if(fino){const f=fino.getBoundingClientRect();r={left:r.left,top:r.top,width:f.right-r.left,height:r.height}}
+ const cl=fino?'tra':b2?'due':/^s\d|^l-|chiudi|bgemme/.test(b.id)?'sotto':'';classe(m,cl);const metti=(m,r)=>{m.hidden=false;Object.assign(m.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})};metti(m,r);if(b2)metti(m2,b2.getBoundingClientRect())}
 function dilloDentro(t){const f=$('fguida');f.hidden=!t;testo(f,t||'');f.classList.toggle('esci',/Chiudi\.$/.test(t||''))}
 let tappaIn=null; // tappa in corso quando si è aperta la finestra: se cambia, è stata comprata
 function passoG(d=0){const A=$('aiuto');
  if(!S.guida){if(A.dataset.g)delete A.dataset.g;if(!passoDia())passoSpinta(d);return}
- if(msgT>Date.now()&&!/^(Perfetto|Che velo|Va bene)/.test(msg))msgT=0; // le istruzioni non si coprono
+ $('scena').toggleAttribute('data-tra',!!(S.life&&tappa()?.tra));if(msgT>Date.now()&&!/^(Perfetto|Che velo|Va bene)/.test(msg))msgT=0; // le istruzioni non si coprono
  const altra=document.querySelector('dialog[open]:not(#foglio)'),o=tappa(),f=$('foglio').open,g=`Guida: passo ${S.life?o?TAPPE.indexOf(o)+2:TAPPE.length+1:1} di ${TAPPE.length+1}`;if(A.dataset.g!=g)A.dataset.g=g;
  if(altra){punta(null);dilloDentro('');return}if(zona!='orto')cambia('orto');
  if(!o){if(f)$('foglio').close();fineGuida();return}
- if(!f){tappaIn=null;dilloDentro('');const q=passoGuida();punta(q.o?bersaglio(q.o):q.dove?$(q.dove):null,q.dove2?$(q.dove2):null);return}
+ if(!f){tappaIn=null;dilloDentro('');const q=passoGuida();chiesto=!!q.fino;punta(q.o?bersaglio(q.o):q.dove?$(q.dove):null,q.dove2?$(q.dove2):null,q.fino?$(q.fino):null);return}
  const qui=inMigliora()?o.mig:inCasa()&&o.casa;
  if(qui&&S.coins>=o.costo()){tappaIn=o;dilloDentro(o.dentro);punta(bersaglio(o));return}
  if(tappaIn&&tappaIn.fatto()){dilloDentro(`Ben fatto! Ora ogni carota vale ${soldi(prezzo(S,0))} monete. Tocca Chiudi.`);punta($('chiudi'));return}
  dilloDentro('Per continuare la guida, tocca Chiudi.');punta($('chiudi'))}
-function fineGuida(){punta(null);dilloDentro('');S.guida=false;delete S.due;delete $('aiuto').dataset.g;salva(true);
+function fineGuida(){punta(null);dilloDentro('');S.guida=false;delete S.due;delete S.tra;$('scena').removeAttribute('data-tra');delete $('aiuto').dataset.g;salva(true);
  novita({titolo:'Ottimo lavoro!',foto:[[animale('racc','fermo'),4],[animale('semi','fermo'),4]],cosa:'Ora la fattoria è tua!',info:'Il quadratino rosso su un pulsante vuol dire che puoi comprare qualcosa. Presto in Migliora arriveranno la marmotta e il coniglietto, che lavorano da soli.'+(ospite?' Prima di uscire, tocca il tuo nome in alto e copia il codice di salvataggio.':''),tasto:'Si comincia!'})}
 // ---------- frecce verso i diamanti: partono quando si sbloccano le pubblicità e si vedono una volta sola in tutta la vita della fattoria (S.gdia)
 let diaT='',passoD=0;
@@ -1617,7 +1632,7 @@ function passo(){if(!pronto||!S.name||document.hidden)return;const n=Date.now(),
  turno('racc',n,d);turno('semi',n,d);if(haStagno(S)){turnoSt('lontra',n,d);turnoSt('rana',n,d);if(!S.st.visto&&!document.querySelector('dialog[open]'))scopri()}
  if(haPollaio(S)){passoPo(n,d);if(!S.po.visto&&!document.querySelector('dialog[open]'))scopriPo()}
  if(haFrutteto(S)){passoFr(n,d);if(!S.fr.visto&&!document.querySelector('dialog[open]'))scopriFr()}
- passoTarta(Math.min(d,1));passoG(Math.min(d,1));passoCodice(Math.min(d,1));passoM();passoR();passoA();passoDono(Math.min(d,1));passoMet();passoDec();passoFiera();passoC(Math.min(d,1));passoMerc(Math.min(d,1));passoVersione();passoInst();if(!S.stri&&!S.guida&&S.plots.length>5&&zona=='orto'&&Date.now()>msgT&&libero()){S.stri=1;messaggio('Prova a strisciare il dito di lato: raccogli e semini tante zolle!');msgT=Date.now()+8e3}if(haCarretto(S)&&quanti())vendi(true);aggiorna()}
+ passoTarta(Math.min(d,1));passoG(Math.min(d,1));passoCodice(Math.min(d,1));passoM();passoR();passoA();passoDono(Math.min(d,1));passoMet();passoDec();passoFiera();passoC(Math.min(d,1));passoMerc(Math.min(d,1));passoVersione();passoInst();if(!S.stri&&!S.guida&&S.plots.length>5&&zona=='orto'&&Date.now()>msgT&&libero()){S.stri=1;messaggio('Trascina il dito di lato sulle zolle, senza alzarlo: raccogli e semini tutta la fila!');msgT=Date.now()+8e3}if(haCarretto(S)&&quanti())vendi(true);aggiorna()}
 // ---------- più dita insieme: il browser crea il clic solo quando lo schermo lo tocca un dito alla volta. Con due o più lo creiamo noi, uno per dito
 const dita=new Map();
 function ditoSu(e){for(const t of e.changedTouches){const d=dita.get(t.identifier);if(!d||d.t!=e.currentTarget)continue;dita.delete(t.identifier);if(!d.piu)continue;
@@ -1642,15 +1657,15 @@ function passaSu(b){if(!b||!b.isConnected)return;const i=+b.id.slice(1),k=b.id[0
  else{const p=S.po.nidi[i];if(!p||!quanteUova(p))return;toccaNido(i);dito={x:NIDI[i][0],y:NIDI[i][1],t:T,z:zona}}
  S.stri=2}
 const sottoS=(x,y)=>document.elementFromPoint(x,y)?.closest('#zolle button,#canne button,#nidi button,#alberi button');
-function avanzaS(d,x,y){const n=Math.max(1,Math.ceil(Math.hypot(x-d.px,y-d.py)/12));for(let i=1;i<=n;i++){const b=sottoS(d.px+(x-d.px)*i/n,d.py+(y-d.py)*i/n);if(b!=d.su){d.su=b;passaSu(b)}}d.px=x;d.py=y}
+function avanzaS(d,x,y){const n=Math.max(1,Math.ceil(Math.hypot(x-d.px,y-d.py)/12));for(let i=1;i<=n;i++){const b=sottoS(d.px+(x-d.px)*i/n,d.py+(y-d.py)*i/n);if(b!=d.su){d.su=b;gestoS=d;passaSu(b);gestoS=null}}d.px=x;d.py=y}
 // vicino al bordo il campo scorre da solo, così in un gesto si arriva a tutte le zolle
 function bordoS(t0){giroS=requestAnimationFrame(t=>{const c=$('campo'),r=c.getBoundingClientRect(),dt=Math.min(50,t-t0)/1000;for(const d of strisce)if(dita.get(d.id)!=d||document.querySelector('dialog[open]'))strisce.delete(d);
  for(const d of strisce){const v=d.py>r.bottom-34?1:d.py<r.top+34?-1:0,y=c.scrollTop;if(v){c.scrollTop=y+v*Math.max(1,240*dt);if(c.scrollTop!=y)avanzaS(d,d.px,d.py)}}
  if(strisce.size)bordoS(t);else giroS=0})}
 $('scena').addEventListener('touchmove',e=>{for(const t of e.changedTouches){const d=dita.get(t.identifier);if(!d||d.no)continue;
  if(!d.st){const dx=Math.abs(t.clientX-d.x),dy=Math.abs(t.clientY-d.y),c=$('campo');if(!d.mo&&Math.max(dx,dy)>2)d.mo=e.timeStamp;if(Math.max(dx,dy)<8)continue;
-  if(!e.cancelable||d.t.closest('#vie,#evento,#bcolosso,#bmerc,#besci,#brich,#bdono,#bdeco,#bfiera,#bmet,#bcasa2')||dx<dy&&d.mo-d.qu<FERMO_S&&c.scrollHeight>c.clientHeight+2){d.no=true;continue}
-  d.st=d.via=true;d.id=t.identifier;d.px=d.x;d.py=d.y;d.su=sottoS(d.x,d.y);passaSu(d.su);strisce.add(d);if(!giroS)bordoS(performance.now())}
+  if(!e.cancelable&&!$('scena').hasAttribute('data-tra')||d.t.closest('#vie,#evento,#bcolosso,#bmerc,#besci,#brich,#bdono,#bdeco,#bfiera,#bmet,#bcasa2')||!$('scena').hasAttribute('data-tra')&&dx<dy&&d.mo-d.qu<FERMO_S&&c.scrollHeight>c.clientHeight+2){d.no=true;continue}
+  d.st=d.via=true;d.id=t.identifier;d.px=d.x;d.py=d.y;d.su=sottoS(d.x,d.y);gestoS=d;passaSu(d.su);gestoS=null;strisce.add(d);if(!giroS)bordoS(performance.now())}
  avanzaS(d,t.clientX,t.clientY)}
  if([...e.touches].some(t=>dita.get(t.identifier)?.st)&&e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()}); // tenere premuto non apre menu

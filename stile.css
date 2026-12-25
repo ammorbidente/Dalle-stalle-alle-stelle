@@ -424,6 +424,11 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 .segnalibri button{font-size:17px;grid-template-columns:22px auto;column-gap:3px;padding:3px 2px}.segnalibri canvas{width:22px;height:22px}@media(max-width:350px){.segnalibri button{font-size:15px;grid-template-columns:18px auto;column-gap:2px}.segnalibri canvas{width:18px}}
 
 /* guida: due dita insieme, e il passo in evidenza */
-#mano,#mano2{position:absolute;left:50%;top:46%;width:39px;height:48px;margin-left:-17px;image-rendering:pixelated}#mira:not(.due) #mano,#mira.due #freccia{display:none}
+#mano,#mano2{position:absolute;left:50%;top:46%;width:39px;height:48px;margin-left:-17px;image-rendering:pixelated}#mira:not(.due):not(.tra) #mano,:is(#mira.due,#mira.tra) #freccia{display:none}
 @media(prefers-reduced-motion:no-preference){#mano,#mano2{animation:tocco .9s ease-in-out infinite}}@keyframes tocco{0%,100%{transform:translateY(9px)}40%,60%{transform:none}}
 #aiuto[data-g]{margin:0 0 10px;padding:6px 10px 8px;background:var(--carta);color:var(--ink);border:3px solid var(--oro);font-weight:800;font-size:17px;line-height:1.25;min-height:78px;box-sizing:border-box;text-decoration:none}@media(max-height:600px){#aiuto[data-g]{font-size:16px;min-height:72px;padding:4px 8px 5px;margin-bottom:8px}}#aiuto[data-g]::before{content:attr(data-g);display:block;margin-bottom:2px;font:400 17px/1 "Jersey 10",sans-serif;color:var(--rosso)}
+/* guida: il dito che scorre su tutta la fila, con la scia e la punta della freccia */
+#scena[data-tra],#scena[data-tra] *{touch-action:none}
+#mira.tra::before{content:"";position:absolute;left:14%;right:16%;top:50%;height:6px;margin-top:-3px;background:var(--oro);box-shadow:0 0 0 2px #2b1c10}#mira.tra::after{content:"";position:absolute;right:calc(16% - 16px);top:50%;margin-top:-13px;border:13px solid transparent;border-left:16px solid var(--oro);border-right:0;filter:drop-shadow(2px 0 0 #2b1c10)}
+#mira.tra #mano{left:16%;z-index:1}
+@media(prefers-reduced-motion:no-preference){#mira.tra #mano{animation:scorre 2.2s ease-in-out infinite}}@keyframes scorre{0%{left:16%;transform:translateY(12px);opacity:0}12%{left:16%;transform:translateY(12px);opacity:1}22%{left:16%;transform:none}72%{left:82%;transform:none;opacity:1}84%{left:82%;transform:translateY(12px);opacity:1}94%,100%{left:82%;transform:translateY(12px);opacity:0}}
