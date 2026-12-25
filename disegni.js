@@ -95,8 +95,28 @@ const CROPS=[['Carota',['...G.G...','.G.gGg.G.','..gGgGg..','G..gkg..G','.gg.k.g
 ['Fragola',['....w....','...wyw...','.GG.w.GG.','GGgGgGgGG','gg.GgG.gg','..g.k.g..'],['....w..ww.....','...wyww.wGG...','..GGwGGgGGG...','.GGgGGgGGgGGg.','GGgGGkGGkGGgGG','.gGGgg.kg.GGg.','.prrg.gg.prrg.','pwryrR..pwryrR','rryrrR..rryrrR','rrrryR..rrrryR','.ryRR....ryRR.','..RR......RR..'],null],
 ['Mais',['....G....','G...G...G','.G.gG..G.','.gG.gGg..','..gGgg...','...gkg...','....g....'],['......y......','.....yyy.....','....ywyyY....','....yyYyY....','...ywyyyYY...','...yyYyYyY...','G..ywyyyYY..G','GG.yyYyYyY.GG','gGGywyyyYYGGg','.gGGyYyYyGGg.','.gGlGyyYGlGg.','..gGlGYGlGg..','...gGlGlGg...','....ggGgg....','.....gkg.....'],['.....bYb.....','....b.b.b....','.....yyY.....','....GywYG....','....GlyGg....','...GlGlGgg...','...GlGlGgg...','G..GlGlGgg..G','GG.GlGlGgg.GG','gGgGlGlGgggGg','.gGgGlGggkGg.','..gGgGGgkGg..','...ggGggkg...','.....gkg.....']],
 ['Zucca',['....y....','...yYy...','GG..g..GG','gGGgGgGGg','.gg.k.gg.','..k...k..'],['......gkk.....','.GGg..kg......','.gGGgkgoo.....','..gqqooOooOO..','.qwoqqOooOooO.','.qwOqooOoOooOO','qqoOqooOooOoOO','qooOoooOooOoOO','qooOoooOooOoOR','.ooOoooOoOOoR.','.OoOOooOoOORO.','..OROOOOOROO..'],null]];
+// incroci: dal posto 6 in poi, con i loro colori
+const INCR=[
+ [{o:'#ffd22e',O:'#e09a12',q:'#fff2a0',g:'#3f8f3a',G:'#74c04a',k:'#2b6630'},['.....kk...','....kg....','..gGggGg..','.ogGoggOo.','oqoooOoooO','oqoooOooOO','oqoooOooOO','oqoooOooOO','oooooOooOO','.oooOOoOO.','.oooOoooO.','.ooOOooOO.','..oO..oO..']],
+ [{m:'#ee4480',n:'#ffa8c6',M:'#b3245e',w:'#fff6f0',G:'#74c04a',g:'#3f8f3a',k:'#2b6630'},['..G.....G..','.GgG.G.GgG.','.GgGgGgGgG.','..gGgGgGg..','...ggkgg...','....gkg....','...mmmmm...','..mnmmmmM..','.mnnmmmmMM.','.mnmmmmmMM.','..mmmmmMM..','...wwwMM...','....www....','.....w.....']],
+ [{r:'#f0382c',R:'#a81f1c',p:'#ff9a80',G:'#74c04a',g:'#3f8f3a',b:'#8a5a2c'},['......b.......','..gGg.b.gGg...','.gGGGgbgGGGg..','gGGgGGbGGgGGg.','.gGgGgbgGgGg..','..gg.gbg.gg...','..rr..b..rr...','.prr.rb..prr..','.prR.rrb.prR..','.rrR.prR.rrR..','..rR.prR..rR..','...R.rrR...R..','......rR......','.......R......']],
+ [{l:'#a6e39a',G:'#54b465',g:'#33894a',k:'#1f5c36',t:'#c4e69a',T:'#8abb5c'},['....gGGGg.....','..gGlGGlGGg...','.gGlGGgGlGGGg.','gGGgGlGGgGlGGg','gGlGGgGlGGgGgg','kgGGgGGGgGGggk','.kggkggkggkkk.','..kkttttTkk...','....tttTT.....','...ttttTTT....','....tttTT.....','....tttTT.....']],
+ [{k:'#1f5a30',G:'#3f9a45',l:'#a4dc6c',w:'#f4fbe0',r:'#ff4a4a',R:'#d42c38',x:'#2b1c10',b:'#8a5a2c'},['.....bb.......','...kGGkGGk....','.kGlkGlkGlkG..','kGlkGGlkGGlkGk','kGlkGlkGlkGlkk','kGlkGlrrrrrrrr','kGlkGlrxrrxrrR','kGlkGlwrrrrrRw','kGlkGGkwrxrRwk','.kGlkGlkwwwwk.','..kGGkGGkkkk..']],
+ [{y:'#ffc93a',Y:'#d98f1a',z:'#ffe88a',G:'#6cc25a',g:'#3a8a44',k:'#256034'},['.....G..g.....','..G..gG.G..G..','...G.GgGg.G...','..g.GgGgGg.g..','...gGgGkgGg...','....gGkGkg....','....zyYyyY....','...zyYyyYyY...','...yYyyYyyY...','..zYyyYyyYyY..','..yyyYyyYyyY..','..yyYyyYyyYY..','...YyyYyyYY...','....YYyYYY....']]];
+INCR.forEach(([C,m],i)=>CROPS.push(['',CROPS[[0,0,1,2,3,4][i]][1],m,null,C]));
+const acerba=C=>Object.fromEntries(Object.entries(C).map(([k,v])=>{const [a,b,c]=rgb(v),l=(a*2+b*3+c)/6;return[k,b>a+20&&b>c+20?v:mix('#4f7a34','#d6ee94',l/255)]}));
+// l'icona del laboratorio: un'ampolla con dentro un germoglio
+const figI=()=>new Px(20,24).map([
+'....GG....GG....','...GllG..GllG...','...gGGGggGGGg...','....ggGkkGgg....','.......kk.......','.....wwkkww.....','.....eckkce.....','......ckkc......','......ckkc......','.....wckkce.....','.....wckkce.....','....wcckkcce....','...wccckkccce...','...wtttttttte...','..wtnttttntte...'.padEnd(16,'.'),'..wttttnttttte..','.wtntttttttntte.','.wtttttntttttte.','..eeeeeeeeeeee..'],{G:'#74c04a',l:'#b6ec7c',g:'#3f8f3a',k:'#2b6630',w:'#ffffff',c:'#d8f2fb',e:'#8fc4da',t:'#49c9b0',n:'#b5f5df'},2,2).outline();
+// il banco del laboratorio, in cima al suo menù
+function bancoL(){const o=new Px(160,44),R=(x,y,w,h,q)=>o.rect(x,y,w,h,q);R(0,0,160,44,'#8a5a34');for(let y=0;y<34;y+=8){R(0,y,160,1,'#6f4526');for(let x=(y%16)*2;x<160;x+=38)R(x,y,1,8,'#6f4526')}
+ R(60,4,40,24,'#4a2d17');R(62,6,36,20,'#8fd6f5');R(62,19,36,7,'#79cf8a');R(79,6,2,20,'#4a2d17');R(66,9,8,2,'#fff');R(86,12,9,2,'#fff');
+ for(const x of [6,112]){R(x,18,42,2,'#c98d52');R(x,20,42,1,'#4a2d17')}
+ [['#ff6f91',10],['#ffd23f',20],['#7cc6f0',30],['#b98ae8',116],['#7ee05a',126],['#ff9d2e',136]].forEach(([q,x],i)=>{const a=i%2?9:7;R(x+2,18-a-3,3,3,'#e8f6fb');R(x,18-a,7,a,'#e8f6fb');R(x+1,18-a+3,5,a-4,q);R(x+1,18-a+1,1,2,'#fff')});
+ R(0,36,160,8,'#c98d52');R(0,36,160,1,'#eab778');R(0,42,160,2,'#7a4a28');
+ const f=figI();o.put(f,80-(f.w>>1),38-f.h);[[6,16],[8,42],[7,118],[9,144]].forEach(([k,x])=>{const v=crop(k,2);o.put(v,x-(v.w>>1),38-v.h)});return o}
 // g: 0 germoglio, 1 giovane, 3 quasi matura, 2 matura
-function crop(k,g,r=0){if(r)return alone(tingi(crop(k,g),r,k==3?2:k!=2),r);const C=CROPS[k],m=g==3?C[3]||C[2]:g?C[g]:SPROUT,o=new Px(m[0].length+2,m.length+2);return o.map(m,g==3&&!C[3]?ACERBO:cp,1,1).outline(g>1?INK:'#33200f')}
+function crop(k,g,r=0){if(r)return alone(tingi(crop(k,g),r,k==3?2:k!=2),r);const C=CROPS[k],m=g==3?C[3]||C[2]:g?C[g]:SPROUT,o=new Px(m[0].length+2,m.length+2);return o.map(m,C[4]&&g>1?g==3?acerba(C[4]):C[4]:g==3&&!C[3]?ACERBO:cp,1,1).outline(g>1?INK:'#33200f')}
 
 // barra del tempo, uguale in tutte le zone: verde, dorata quando manca poco. modo: '' cresce, 'pronto', 'pieno', 'lento'
 function barraTempo(g,x,y,w,q,modo=''){const [a,b,c]=modo=='pieno'?['#ff9d8c','#e8564a','#b53a30']:modo=='pronto'?['#fff6c2','#ffd23f','#d99a1f']:modo=='lento'?['#ffc98a','#e8943a','#b56a20']:q>.8?['#ffe88a','#ffc02e','#d98f1a']:['#c4f08a','#7cc84a','#4f9a34'],n=Math.round((w-2)*Math.max(0,Math.min(1,q)));
