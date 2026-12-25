@@ -142,7 +142,7 @@ function luce(f){const p=pos();let i=0;while(p>=MOMENTI[i+1][0])i++;const A=MOME
  return{p,k:i+'_'+z+'_'+f+(w?me+w.toFixed(2)+Math.round(notte*5):''),cop:w,cielo:()=>ci(A).map((c,j)=>gr(mix(c,ci(B)[j],z),j)),nuvola:()=>nu(A).map((c,j)=>gr(mix(c,nu(B)[j],z),j,1)),velo:A[2].map((v,j)=>v+(B[2][j]-v)*q),notte}}
 const STELLE=Array.from({length:46},(_,i)=>[rnd(i,1)*144|0,rnd(i,2)*56|0,rnd(i,3)]);
 // tutto ciò che sta dietro viene aggiunto dopo, sotto ai disegni già fatti: così il velo della notte non tocca il cielo
-function dietro(g,T,L,f){di=L.notte>.9?1:0;if(pioggia){const n=nubi[pioggia.i];if(T-pioggia.t>2200)pioggia=null;else if(n&&Math.random()<.6)lancia1({x:n[1]+caso(3,25),y:n[2]+13,vy:70,d:.9,c:'#8fcdea',s:1});}g.globalCompositeOperation='destination-over';
+function dietro(g,T,L,f){di=L.notte>.9?1:0;if(pioggia){const n=nubi[pioggia.i];if(T-pioggia.t>2200)pioggia=null;else if(n&&Math.random()<.6)STG=='inverno'?Math.random()<.4&&nevica(n[1]+3,n[2]+12,22,2,1):lancia1({x:n[1]+caso(3,25),y:n[2]+13,vy:70,d:.9,c:'#8fcdea',s:1});}g.globalCompositeOperation='destination-over';
  const n=img('nu'+L.k,()=>nuvola(...L.nuvola())),m=calmo?0:T/1500;nubi=[[0,Math.floor((14+m)%172)-28,8],[1,Math.floor((98+m*.6)%172)-28,0]];if(L.cop>.3)for(const [x,y] of [[60,3],[30,14],[126,11]])nubi.push([nubi.length,Math.floor((x+m*.8)%172)-28,y]);astro=null;for(const [i,X,Y] of nubi){g.globalAlpha=i>1?Math.min(1,L.cop*1.3):1;g.drawImage(n,X+(pioggia?.i==i&&T-pioggia.t<500?Math.round(Math.sin(T/25)):0),Y)}g.globalAlpha=1;
  const arco=(u,o,luna)=>{const q={x:8+128*u,y:58-Math.sin(Math.PI*u)*46,luna};if(q.y<60)astro=q;g.drawImage(o,Math.round(8+128*u-o.width/2),Math.round(58-Math.sin(Math.PI*u)*46-o.height/2))};
  const us=(L.p>.95?L.p-1:L.p)/.6+.02,ul=(L.p-.6)/.37;
@@ -262,7 +262,23 @@ const VERSI={
  contadino:k=>{[262,330,392].forEach((f,i)=>fischio(f*k,f*1.02*k,i*.1,.13,'triangle',.12))}};
 function verso(k){if(S.mute)return;try{ac??=new(window.AudioContext||webkitAudioContext)();if(ac.state=='suspended')ac.resume();VERSI[k](caso(.94,1.07))}catch{}}
 
-// ---------- tocchi sulla scena
+// ---------- tocchi sulla scena: foglie, petali, erba e neve seguono la stagione
+const fiocco=()=>img('fiocco',()=>{const o=new Px(3,3);o.a.fill('#a9cdec');return o.rect(1,0,1,3,'#ffffff').rect(0,1,3,1,'#ffffff')});
+const segnoS=n=>img('ss'+n+STG,()=>{const r=SEGNI[n],C=CHIOMA[STG],o=new Px(r[0].length+2,r.length+2).map(r,{...PI,v:C['#5fb044']||PI.v,V:C['#3f8f3a']||PI.V,r:n=='mela'&&C['#e8392c']||PI.r},1,1);return n=='foglia'?o:o.outline()});
+// neve che si stacca e scende piano da un riquadro
+const nevica=(x,y,w,h,n)=>{for(let i=0;i<n;i++)lancia1({x:x+caso(0,w),y:y+caso(0,h),vx:caso(-4,4),vy:caso(12,22),d:caso(1.2,2),onda:3,...(i%3==2?{c:'#ffffff',s:1}:{o:fiocco()})})};
+const petali=(x,y,w,h,n)=>{for(let i=0;i<n;i++)lancia1({x:x+caso(0,w),y:y+caso(0,h),vx:caso(-6,6),vy:caso(9,17),d:caso(1.3,2),onda:4,c:i%3?'#ff9fc4':'#ffe0ec',s:2})};
+// il colore del terreno sotto il dito: sull'erba quella di stagione, su sentieri e cortile la loro polvere
+function toccoTerra(x,y){const f=fase(),n=zona=='stagno'?S.st.canne.length:zona=='pollaio'?S.po.nidi.length:S.fr.alberi.length,c=zona=='orto'?img(`bg${f}`,()=>sfondo(f,122+6*23+4)):zona=='stagno'?img('bgst'+f+n,()=>sfondoStagno(f,n)):zona=='pollaio'?img('bgpo'+f+n,()=>sfondoPollaio(f,n)):img('bgfr'+f+n,()=>sfondoFrutteto(f,n));
+ const p=c.getContext('2d').getImageData(Math.max(0,Math.min(c.width-1,x|0)),Math.max(0,Math.min(c.height-1,(zona=='orto'?y+TAGLIO:y)|0)),1,1).data,h='#'+[p[0],p[1],p[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
+ if(STG=='inverno'){for(let i=0;i<6;i++)lancia1({x:x+caso(-3,3),y,vx:caso(-16,16),vy:caso(-32,-16),g:62,d:caso(.7,1),...(i%2?{c:i%4==1?'#8fb8dc':'#ffffff',s:1}:{o:fiocco()})});return}
+ const prato=PRATI[f].map(tinta),terra=!prato.includes(h)&&p[0]>p[2]+30&&p[0]>=p[1],verde=[...['#7f8a4c','#4fa03c','#3f9a34'].slice(f,f+1).map(k=>STG=='estate'?k:tinta(['#7f8a4c','#63a443','#4fa83c'][f])),prato[1]];
+ const C=terra?[h,mix(h,'#5a341c',.35),mix(h,'#ffffff',.35)]:STG=='primavera'?[verde[0],'#ff9fc4',verde[1],'#ffffff',verde[0]]:STG=='autunno'?['#d8602a',verde[0],'#a8401c','#f0a030',verde[1]]:[verde[0]];
+ for(let i=0;i<5;i++)lancia1({x,y,vx:caso(-18,18),vy:caso(-34,-14),g:90,d:.6,c:C[i%C.length],s:1})}
+// pupazzo di neve d'inverno, zucche d'autunno
+function toccaPosto(x,y){if(STG!='inverno'&&STG!='autunno')return false;const n=zona=='stagno'?S.st.canne.length:zona=='pollaio'?S.po.nidi.length:0,q=postoS(zona,n);if(!q)return false;const X=q[0],Y=86+q[1]-(zona=='orto'?TAGLIO:14);
+ if(STG=='inverno'){if(x<X||x>X+20||y<Y||y>Y+27)return false;suono(880,1175);nevica(X+1,Y+1,18,12,9);return true}
+ if(x<X+3||x>X+34||y<Y+12||y>Y+30)return false;suono(200,160);schizzo(x,y,['#ff9a3c','#d8602a','#6fae3a'],6,.6);return true}
 const FRASI=['Buona giornata!','Che bella terra!','Un passo alla volta!','Si lavora!','Oggi si raccoglie!'],FRASI_ST=['Silenzio, abboccano!','Che pace!','Oggi si pesca!','Bella l\'acqua!'];
 let albero=0,astro=null,nubi=[],ultimaFrase=-1,scossaZ={},pioggia=null;
 const fumetto=(x,y,t)=>fluttua(Math.max(16,Math.min(84,x/1.44)),Math.max(20,y*scala()-22),t,'piccolo');
@@ -278,11 +294,15 @@ function toccaScena(x,y,ferma,su){const T=Date.now(),st=zona!='orto',po=zona=='p
  const o=fr?{x:fruttaiolo.x+11,y:175}:po?{x:fattore.x+11,y:175}:st?{x:pescatore.x+11,y:175}:{x:om.x+15,y:om.y+15};
  if(tra(o.x,o.y,10,17)){(fr?fruttaiolo:po?fattore:st?pescatore:om).salto=T;verso('contadino');const F=st&&!po&&!fr?FRASI_ST:FRASI;ultimaFrase=(ultimaFrase+1+Math.floor(Math.random()*(F.length-1)))%F.length;fumetto(o.x,o.y-20,F[ultimaFrase]);return}
  const [ax,ay]=st?[41+51,46]:[92,49];
- if(tra(ax+30,ay+18,28,17)){albero=T;suono(200,160);const f=fase();for(let i=0;i<9;i++)lancia1({x:ax+caso(6,50),y:ay+caso(8,26),vx:caso(-5,5),vy:caso(10,20),d:caso(1.2,2),onda:4,...(f?{o:segno('foglia')}:{c:'#7d6350',s:2})});if(f==2)for(let i=0;i<2;i++)lancia1({x:ax+caso(8,48),y:ay+20,g:130,d:.75,o:segno('mela')});return}
+ if(tra(ax+30,ay+18,28,17)){albero=T;suono(200,160);const f=fase();if(STG=='inverno'){nevica(ax+(f?6:24),ay+6,f?44:20,20,14);return}for(let i=0;i<9;i++)lancia1({x:ax+caso(6,50),y:ay+caso(8,26),vx:caso(-5,5),vy:caso(10,20),d:caso(1.2,2),onda:4,...(f?{o:segnoS('foglia')}:{c:'#7d6350',s:2})});if(f==2&&STG=='primavera')petali(ax+6,ay+6,44,18,6);else if(f==2)for(let i=0;i<2;i++)lancia1({x:ax+caso(8,48),y:ay+20,g:130,d:.75,o:segnoS('mela')});return}
+ if(toccaPosto(x,y))return;
  for(const [i,X,Y] of nubi)if(tra(X+14,Y+8,15,8)){pioggia={i,t:T};suono(500,420,360);return}
  if(astro&&tra(astro.x,astro.y,11,11)){if(astro.luna){suono(1047,1319,1568);for(let i=0;i<3;i++)lancia1({x:caso(20,120),y:caso(4,18),vx:-55,vy:26,d:.8,t:T+i*160,o:segno('stella')})}else{suono(523,784);for(let i=0;i<14;i++){const a=i/7*Math.PI;lancia1({x:astro.x+Math.cos(a)*10,y:astro.y+Math.sin(a)*10,vx:Math.cos(a)*32,vy:Math.sin(a)*32,d:.6,c:'#fff3b8',s:2})}}return}
- if(st&&!po&&!fr&&acquaIn(x,y)){suono(392,294);for(let i=0;i<3;i++)lancia1({x,y,t:T+i*130,d:.8,anello:11,c:'#d9f3fd'});schizzo(x,y,['#e6f7ff','#a9dcf2'],6,.7);return}
- if(y>90){const f=fase();for(let i=0;i<5;i++)lancia1({x,y,vx:caso(-18,18),vy:caso(-34,-14),g:90,d:.6,c:['#7f8a4c','#4fa03c','#3f9a34'][f],s:1})}}
+ if(st&&!po&&!fr&&(acquaIn(x,y)||STG=='inverno'&&acquaIn(x+2,y+1)&&acquaIn(x-2,y+1))){suono(392,294);for(let i=0;i<3;i++)lancia1({x,y,t:T+i*130,d:.8,anello:11,c:'#d9f3fd'});schizzo(x,y,['#e6f7ff','#a9dcf2'],6,.7);return}
+ if(st&&!po&&!fr&&fangoIn(x,y)){suono(330,247);for(let i=0;i<2;i++)lancia1({x,y,t:T+i*130,d:.8,anello:9,c:'#c3cf9a'});schizzo(x,y,['#93a26c','#b4c08c'],5,.6);return}
+ if(y>90)toccoTerra(x,y)}
+// la pozza di prima dei lavori: acqua fangosa
+const fangoIn=(x,y)=>{if(S.st.canne.length>1||y<92)return false;const p=img('bgst'+fase()+1,()=>sfondoStagno(fase(),1)).getContext('2d').getImageData(Math.max(0,Math.min(143,x|0)),Math.min(ALTO_ST-1,y|0),1,1).data;return ['7f8f5c','72824f','93a26c','5d6b3f'].includes([p[0],p[1],p[2]].map(v=>v.toString(16).padStart(2,'0')).join(''))};
 const acquaIn=(x,y)=>{const n=S.st.canne.length,c=img('bgst'+fase()+n,()=>sfondoStagno(fase(),n)),p=c.getContext('2d').getImageData(Math.max(0,Math.min(143,x|0)),Math.max(0,Math.min(ALTO_ST-1,y|0)),1,1).data;return y>92&&y<174&&p[2]>p[0]+40&&p[2]>=p[1]};
 $('scena').addEventListener('click',e=>{if(!e.detail||e.target.closest('#vie,#evento,#bcolosso,#bmerc,#besci,#brich,#bdono,#bdeco,#bfiera,#bmet'))return;const r=cv.getBoundingClientRect(),su=e.target.closest('#zolle button,#canne button,#nidi button,#alberi button');if(e.target.id=='bcasa2')return;toccaScena((e.clientX-r.left)/r.width*144,(e.clientY-r.top)/r.width*144,()=>{e.stopPropagation();e.preventDefault()},su)},true);
 
@@ -1028,14 +1048,16 @@ function scopriPo(){S.po.visto=true;salva(true);suono(392,523,659,784,1047);novi
 function iniziaProva(){salva(true);prova=JSON.stringify({...S,t:Date.now()});const d=JSON.parse(prova);d.runs=Math.max(d.runs,PODERI_POLLAIO);d.house=Math.max(d.house,10);d.gold=Math.max(d.gold,70);d.coins=Math.max(d.coins,1e11);d.st={...d.st,visto:true};d.po={...nuovoPollaio(),visto:true};d.t=0;carica(d);riprendi();cambia('pollaio');messaggio('Prova: la tua partita è al sicuro.')}
 // ========== FRUTTETO: gli alberi rifanno la frutta da soli; le api riempiono l'arnia e, quando si prende il miele, volano a far maturare tutto più in fretta ==========
 const fruttaiolo={x:34,fino:0,posa:''},bestieFr={},contaFr={},TANA_FR={scoia:{x:64,y:190},orso:{x:86,y:190}};
+// foglie, petali o neve che cadono da un albero da frutto
+function scuotiF(i){const [x,y]=ALBERI[i],C=FOGLIE_F[STG];if(STG=='inverno')nevica(x-15,y-38,30,14,8);else{schizzo(x,y-24,[C[1],C[2],C[0]],7,.8);if(STG=='primavera')petali(x-13,y-34,26,12,3)}}
 const cresci=i=>{const n=Date.now();S.fr.alberi[i]={c:S.fr.sel,s:n,e:n+durataFr(S,S.fr.sel)*1000/(1+effetto(S,'cresce')),r:sorteR(S.fr.sel)}};
 function azzeraFr(){for(const k in TANA_FR){bestieFr[k]={...TANA_FR[k],i:null};contaFr[k]=0}}
 function prendiFrutta(i,mano){const fr=S.fr,p=fr.alberi[i];if(!p||Date.now()<p.e)return 0;const r=p.r||0,u=Math.round(prezzoFr(S,p.c)*moltV('f',p.c)),v=u*RARI[r].m,m=maestriaFr(S,p.c);
  if(r)trovaR('f',p.c,r,v,mano);fr.cesto+=v;fr.cnt[p.c]++;segnaR('f',p.c,1);puntiF('f',p.c,1,mano);cresci(i);
- if(zona=='frutteto'){const [x,y]=ALBERI[i];schizzo(x,y-24,['#5fb044','#8ad85a','#3f8a34'],7,.8);for(let j=0;j<3;j++)lancia1({x:x+(j-1)*9,y:y-22-(j%2)*7,vx:(j-1)*16,vy:-46,g:130,d:.8,o:figR('f',p.c,r),giro:j%2?3:-3});
+ if(zona=='frutteto'){const [x,y]=ALBERI[i];scuotiF(i);for(let j=0;j<3;j++)lancia1({x:x+(j-1)*9,y:y-22-(j%2)*7,vx:(j-1)*16,vy:-46,g:130,d:.8,o:figR('f',p.c,r),giro:j%2?3:-3});
   if(r){scintille(x,y-22,r);const e=fluttua(Math.max(17,Math.min(83,x/1.44)),(y-46)*scala(),'+'+num(v),'cinque r'+r);e.dataset.t=etichettaR(r);if(e.textContent.length>4)e.classList.add('lungo')}else fluttua(x/1.44,(y-46)*scala(),'+'+num(v))}
  if(maestriaFr(S,p.c)>m){suono(523,659,784,1047);messaggio(`${FRUTTA[p.c].n}: traguardo raggiunto, ora vale di più!`)}return 1}
-function toccaAlbero(i){const p=S.fr.alberi[i];if(!p)return;if(prendiFrutta(i,true)){fruttaiolo.posa='r';fruttaiolo.fino=Date.now()+700;suono(494,659)}else messaggio(`${FRUTTA[p.c].n}: pronta tra ${dur((p.e-Date.now())/1000)}.`.replace(/^(\S+): pronta/,(t,n)=>FRUTTA[p.c].tante.endsWith('e')?t:n+': pronto'));aggiorna()}
+function toccaAlbero(i){const p=S.fr.alberi[i];if(!p)return;if(prendiFrutta(i,true)){fruttaiolo.posa='r';fruttaiolo.fino=Date.now()+700;suono(494,659)}else{if(zona=='frutteto')scuotiF(i);messaggio(`${FRUTTA[p.c].n}: pronta tra ${dur((p.e-Date.now())/1000)}.`.replace(/^(\S+): pronta/,(t,n)=>FRUTTA[p.c].tante.endsWith('e')?t:n+': pronto'))}aggiorna()}
 function prendiMiele(mano){const fr=S.fr;if(fr.miele<PIENA){if(mano){suono(196);messaggio(`Le api stanno lavorando: arnia piena al ${Math.floor(fr.miele/PIENA*100)}%.`)}return 0}
  if(mano&&S.spi.h==1)S.spi.h=2;const v=Math.round(fr.vm);fr.cesto+=v;fr.miele=0;fr.vm=0;fr.volo=voloApi(S);S.alb.miele++;
  if(zona=='frutteto'){const [x,y]=ARNIA;lancia1({x,y:y-26,vy:-40,g:60,d:1.1,o:MIELE.img()});schizzo(x,y-14,['#ffb52e','#ffe58a','#dd8a14'],10);fluttua(x/1.44,(y-44)*scala(),'Miele! +'+num(v),'oro')}
