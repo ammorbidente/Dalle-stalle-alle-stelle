@@ -580,3 +580,8 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 .lab .dcosto::before{background-image:var(--gemma);width:16px;height:14px}.lab .lcarta .dcosto::before{width:22px;height:19px}
 .lab .lcarta .compra.vaii:not(:disabled){background:#2673a8}
 .altrid{display:block;margin:10px auto 6px;min-height:44px;padding:0 18px;background:#2673a8;color:#fff;font-weight:800;font-size:15px}
+/* mestiere del pescatore */
+.vaidec.vaimest.acq{background:#dcf0fa;border-color:#5fa3c9;color:#153f59}.vaidec.vaimest.acq i{background:#2673a8}.vaidec.vaimest.acq small{color:#1f5f8c}
+#foglio.mestiere.acq #fcorpo{background:#e2f1f8}.acq .mhero{background:linear-gradient(#5aabd6,#2f7fae);border-color:#1f5f8c}.acq .mhero>div{border-color:#1f5f8c}#fcorpo .acq .mprox,.mestiere.acq #fcorpo .mprox{color:#1b4a66}
+.mestiere.acq .pagina small{background:#b5dcf0;color:#153f59}.acq .mgradi li{background:#d3dfe6;border-color:#aebfca;color:#4a5b66}.acq .mgradi li i{background:#aebfca;color:#2c3b45}.acq .mgradi li.si{background:#fffdf3;border-color:#5fa3c9;color:var(--ink)}.acq .mgradi li.si i{background:#2673a8;color:#fff}.acq .mgradi li.si small{color:#1f5f8c}.acq .mgradi li.poi{background:#fff3c0;border-color:#d9a02e;color:var(--ink)}.acq .mgradi li.poi i{background:#ffd23f;color:#3f3f2c}
+.mban{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mban div{padding:8px 4px 6px;background:#fffdf3;border:2px solid #5fa3c9;text-align:center}.mban b{display:block;font:400 28px/1 "Jersey 10",sans-serif}.mban small{font-size:13px;font-weight:700}

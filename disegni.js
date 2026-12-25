@@ -250,6 +250,8 @@ const sottacqua=(c,k=.42)=>{if(!c)return c;const h=c=='#fff'?'#ffffff':c,v=i=>pa
 function pesce(i,ombra,coda=0,r=0){const f=PESCE[i],o=new Px(f.r[0].length+2,f.r.length+3).map(f.r,f.p,1,1);
  if(coda){const a=[...o.a];for(let y=0;y<o.h;y++)for(let x=0;x<5;x++){const yy=y-coda*(x<3?1:0);o.a[y*o.w+x]=yy>=0&&yy<o.h?a[yy*o.w+x]:null}}
  if(r)tingi(o,r);if(ombra){const v=r?alone(o,r):o;v.a=v.a.map(c=>sottacqua(c,r?.72:.42));return v}o.outline();return r?alone(o,r):o}
+// i pesciolini del banco: argento, oro e in ombra sott'acqua
+const pesciolino=(oro,ombra)=>{const o=new Px(13,8).map(['...aaaa...a','.aabbbbaaa.','aebbbbbbba.','.accccccaaa','...cccc...a'],ombra?{a:'#1f5f8c',b:'#2a719f',c:'#1f5f8c',e:'#1f5f8c'}:oro?{a:'#f0a020',b:'#ffe27a',c:'#ffc93a',e:'#2b1c10'}:{a:'#8fb2c6',b:'#f2fbff',c:'#c3dbe8',e:'#2b1c10'},1,1);return ombra?o:o.outline()};
 const animaleSt=(k,posa)=>bestia(k,ANIMALI_ST[k],posa);
 // postazioni di pesca: la prima fila vicino alla riva, la seconda più in là
 // PRATO: la striscia d'erba davanti. Contadino, decorazioni, barca, arnia e mangiatoia stanno qui, sotto ai timer, così niente li copre

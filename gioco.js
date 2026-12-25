@@ -98,11 +98,13 @@ function apreG(mano){const G=S.mest.gi,k=G.c-6,n=pezziG(S,G.c),v=k<0?prezzo(S,G.
  if(zona=='orto'){const o=figR('o',G.c,0);schizzo(x,y,['#74c04a','#3f8f3a','#8a5630','#ffd23f'],26,1.7);for(let j=0;j<12;j++)lancia1({x:x+caso(-14,14),y:y-6,vx:caso(-46,46),vy:caso(-105,-60),g:130,d:1.2,o,giro:caso(-6,6)});
   if(dia)lancia1({x,y:y-12,vy:-46,g:40,d:1.6,o:GEMMA.img()});const e=fluttua(x/1.44,(y-20)*scala(),'+'+num(n),'cinque');if(e)e.dataset.t='Gigante!'}
  messaggio(`${nomeO(G.c)} gigante: ${num(n)} in un colpo, valgono ${num(v)} monete`+(dia?', e dentro c\'era un diamante!':'!'));if((k<0?maestria(S,G.c):maestriaI(S,k))>m)suono(523,659,784,1047);salva(true);aggiorna()}
-function passoMest(d){const M=S.mest,G=M.gi,n=Date.now();if(!grado(S)||S.guida)return;
+function passoMest(d){passoB(d);const M=S.mest,G=M.gi,n=Date.now();if(!grado(S)||S.guida)return;
  if(G){if(n>G.e+ASPETTA_G*1e3)apreG(false);return}
  if(zona!='orto'||!libero()||lot||col)return;
  if(M.nu){if(ev||nuK||colT||diaT||via_)return;M.nu=0;salva(true);suono(523,659,784,1047);novita(raccontaM());return}
  if(n-dito.t<45e3&&postiG().length)M.t+=Math.min(d,1);if(M.t>=ogniG(S)&&!strisce.size&&n-dito.t>500)nasceG()}
+const MESTIERI={o:{n:'Ortolano',g:ORTOLANO,pod:'campi',dei:'dei campi',px:()=>crop(0,2)},s:{n:'Pescatore',g:PESCATORE,pod:'fiume',dei:'sul fiume',px:()=>pesce(1)}};
+const raccontaP=()=>{const g=grado(S,'s');return{titolo:g>1?`Pescatore: grado ${g}!`:'Un mestiere nuovo!',acqua:true,foto:g>2?[[pesciolino(0),4],[pesciolino(1),6],[pesciolino(0),4]]:[[pesciolino(0),4],[pesciolino(0),6],[pesciolino(0),4]],cosa:g>1?PESCATORE[g-1]:'Pescatore',info:g>1?'Il grado resta tuo per sempre, anche negli altri poderi.':'Ogni tanto nello stagno passa un banco di pesci e abboccano tutte le canne insieme: tocca più in fretta che puoi! A ogni podere sul fiume sali di grado, per sempre.'}};
 const raccontaM=()=>{const g=grado(S),px=gigante(g-1,2);return{titolo:g>1?`Ortolano: grado ${g}!`:'Un mestiere nuovo!',foto:[[px,1.8]],cosa:g>1?ORTOLANO[g-1]:'Ortolano',info:g>1?'Il grado resta tuo per sempre, anche negli altri poderi.':'Ogni tanto quattro zolle si uniscono in un ortaggio gigante: toccalo più volte per tirarlo fuori. A ogni podere dei campi sali di grado, per sempre.'}};
 // il gigante in scena: riempie tutte e quattro le zolle, che diventano un'aiuola sola. Non sale oltre, così la fila sopra resta visibile
 function figuraG(g,T){const G=S.mest.gi;if(!G)return;const [x,y]=centroG(G.i),q=Math.max(0,Math.min(1,(T-G.s)/(G.e-G.s))),s=q>=1?2:q>.7?3:q>.35?1:0,c=img(`gg${G.c}-${s}`,()=>gigante(G.c,s)),t=(T-colpoG)/260,B=y+15,su=calmo?0:G.q/COLPI_G*3,nata=(T-(G.s+(G.e-G.s)*[0,.35,1,.7][s]))/300,a=!calmo&&nata<1&&nata>=0?.7+.3*nata+Math.sin(nata*Math.PI)*.12:1;
@@ -110,12 +112,35 @@ function figuraG(g,T){const G=S.mest.gi;if(!G)return;const [x,y]=centroG(G.i),q=
 function disegnaG(g,T){const G=S.mest.gi;if(!G)return;const [x,y]=centroG(G.i),q=(T-G.s)/(G.e-G.s);const secca=fase()==0;g.drawImage(img('aiuola'+secca,()=>aiuola(secca)),x-33,y-25);
  figuraG(g,T);if(q<1)barraTempo(g,x-31,y+13,62,q);else{barraTempo(g,x-31,y+13,62,G.q/COLPI_G,'pronto');if(!calmo)for(let j=0;j<5;j++){const l=(T/1000+j/5)%1,k=Math.floor(T/1000+j/5),X=Math.round(x-29+rnd(k,j+7)*58),Y=Math.round(y+10-l*33);g.globalAlpha=1-l;g.fillStyle='#fff3b8';g.fillRect(X-1,Y,3,1);g.fillRect(X,Y-1,1,3);g.globalAlpha=1}}}
 // la pagina del mestiere: i gradi e i giganti raccolti. Ci si arriva dalla casa
-function vaiMest(x){if(!grado(S))return;const b=el('button','vaidec vaimest'),t=el('span');t.append(el('b','','Ortolano'),el('small','',grado(S)<GRADI_MAX?`Mestiere, grado ${grado(S)} di ${GRADI_MAX}`:'Mestiere, grado massimo'));b.append(icona(crop(0,2)),t,el('i','','Apri'));b.onclick=()=>{suono(440,554);mestiere()};x.append(b)}
-function mestiere(){apri('Ortolano',x=>{$('foglio').className='mestiere';const g=grado(S);
- const h=el('div','mhero'),f=gigante(S.unl-1,2),d=el('div'),b=el('div','mbarra');for(let i=0;i<GRADI_MAX;i++)b.append(el('i',i<g?'si':''));d.append(el('b','',`Grado ${g}`),el('small','',g<GRADI_MAX?'Sali di uno a ogni podere dei campi':'Hai imparato tutto!'),b);h.append(icona(f),d);x.append(h);
- const p=el('p','mprox');x.append(p);righeF.push(()=>testo(p,postiG().length||S.mest.gi?`Un gigante ogni ${ogniG(S)/60} minuti circa, mentre lavori nell'orto.`:S.plots.length<6?'Servono almeno 6 zolle per il primo gigante.':'Il prossimo gigante aspetta quattro zolle libere.'));
- x.append(pagina2('Cosa impari','per sempre'));const l=el('ol','mgradi');ORTOLANO.forEach((t,i)=>{const e=el('li',i<g?'si':i==g?'poi':'');e.append(el('i','',i+1+''),el('span','',t),el('small','',i<g?'Tuo':i==g?'Prossimo':''));l.append(e)});x.append(l);
+function vaiMest(x,z='o'){const g=grado(S,z),K=MESTIERI[z];if(!g)return;const b=el('button','vaidec vaimest'+(z=='s'?' acq':'')),t=el('span');t.append(el('b','',K.n),el('small','',g<GRADI_MAX?`Mestiere, grado ${g} di ${GRADI_MAX}`:'Mestiere, grado massimo'));b.append(icona(K.px()),t,el('i','','Apri'));b.onclick=()=>{suono(440,554);mestiere(z)};x.append(b)}
+function mestiere(z='o'){const K=MESTIERI[z];apri(K.n,x=>{$('foglio').className='mestiere'+(z=='s'?' acq':'');const g=grado(S,z);
+ const h=el('div','mhero'),d=el('div'),b=el('div','mbarra');for(let i=0;i<GRADI_MAX;i++)b.append(el('i',i<g?'si':''));d.append(el('b','',`Grado ${g}`),el('small','',g<GRADI_MAX?`Sali di uno a ogni podere ${K.dei}`:'Hai imparato tutto!'),b);h.append(icona(z=='o'?gigante(S.unl-1,2):bancoP(g>2)),d);x.append(h);
+ const p=el('p','mprox');x.append(p);righeF.push(()=>testo(p,z=='s'?haStagno(S)?`Un banco ogni ${ogniB(S)/60} minuti circa, mentre peschi.`:'I banchi passeranno quando avrai lo stagno.':postiG().length||S.mest.gi?`Un gigante ogni ${ogniG(S)/60} minuti circa, mentre lavori nell'orto.`:S.plots.length<6?'Servono almeno 6 zolle per il primo gigante.':'Il prossimo gigante aspetta quattro zolle libere.'));
+ x.append(pagina2('Cosa impari','per sempre'));const l=el('ol','mgradi');K.g.forEach((t,i)=>{const e=el('li',i<g?'si':i==g?'poi':'');e.append(el('i','',i+1+''),el('span','',t),el('small','',i<g?'Tuo':i==g?'Prossimo':''));l.append(e)});x.append(l);
+ if(z=='s'){const B=S.mest.b;x.append(pagina2('I tuoi banchi','in tutto'));const L=el('div','mban');for(const [t,n] of [['Passati',B.n],['Pesci presi',B.p],['Presi tutti',B.t]]){const e=el('div');e.append(el('b','',num(n)),el('small','',t));L.append(e)}x.append(L);return}
  x.append(pagina2('Giganti raccolti',num(S.mest.n.reduce((a,b)=>a+b,0))));const L=el('div','mgig');x.append(L);COLTURE.forEach((C,c)=>{const n=S.mest.n[c],e=el('div',n?'si':''),o=crop(c,2);e.append(icona(n?o:sagoma(o,'#b9a27c')),el('b','',n?num(n):'?'));e.setAttribute('aria-label',n?`${C.n}: ${n}`:'Da raccogliere');L.append(e)})})}
+// tre pesciolini in fila, per la pagina del mestiere
+const bancoP=oro=>{const o=new Px(30,26);o.put(pesciolino(0),1,1);o.put(pesciolino(oro),14,9);o.put(pesciolino(0),3,17);return o};
+// ---------- mestiere del pescatore: passa un banco e per qualche secondo ogni canna abbocca di continuo. Le lenze già in acqua restano dove sono
+// ban: N pesci, presi, v: monete fatte, val: quanto vale uno, oro: quali sono d'oro, b: quando abbocca ogni canna
+let ban=null;
+function nasceB(){if(ban||zona!='stagno')return false;const n=Date.now(),N=quantiB(S),oro=new Set();if(grado(S,'s')>2)while(oro.size<Math.min(ORO_B,N/4))oro.add(2+Math.random()*N*.6|0);
+ ban={N,presi:0,v:0,val:valoreB(S,S.st.sel)*moltV('s',S.st.sel),oro,nato:n,eta:0,b:S.st.canne.map((_,i)=>n+900+i*130)};msgT=0;suono(392,494,587,784);vibra(20);aggiorna();return true}
+function prendiB(i){const n=Date.now(),B=ban;if(n<B.b[i])return;const oro=B.oro.has(B.presi),v=Math.round(B.val*(oro?5:1)),[x,y]=POSTI[i];B.presi++;B.v+=v;B.b[i]=n+RIABBOCCA*1e3;S.st.cesto+=v;dito={x,y,t:n,z:zona};
+ schizzo(x,y,oro?['#ffe27a','#ffc93a','#ffffff']:['#e6f7ff','#a9dcf2','#7cc6e6'],oro?18:8,1);lancia1({x,y,t:n,d:.7,anello:12,c:'#d9f3fd'});salti.push({o:img('pb'+(oro?1:2),()=>pesciolino(oro)),t:n,x,y,tg:1,mano:true});if(salti.length>8)salti.shift();
+ fluttua(x/1.44,(y-14)*scala(),(oro?"D'oro! ":'')+'+'+num(v),oro?'oro':'');if(oro)suono(784,988,1319);else suono(420+B.presi*16);vibra(8);if(B.presi>=B.N)fineB();else aggiorna()}
+function fineB(){const B=ban,M=S.mest,tutto=B.presi>=B.N;ban=null;M.ts=0;const n=Date.now();S.st.canne.forEach(p=>{if(p&&p.e<n&&p.e>B.nato)p.e=n}); // chi ha abboccato intanto si può ancora prendere al volo
+ M.b.n++;M.b.p+=B.presi;if(tutto)M.b.t++;const dia=tutto&&grado(S,'s')>4&&Math.random()<DIA_G;if(dia)guadagnaGemme(1);else if(tutto)suono(523,659,784,1047,1319);
+ if(tutto&&zona=='stagno')for(let j=0;j<14;j++)lancia1({x:72+caso(-40,40),y:135,vx:caso(-20,20),vy:caso(-70,-35),g:70,d:1.2,o:segno('stella')});
+ if(B.presi)messaggio(`${tutto?'Preso tutto il banco':'Il banco è andato via'}: ${B.presi} ${B.presi==1?'pesce':'pesci'}, ${num(B.v)} monete${dia?' e un diamante':''}!`);else if(zona=='stagno')messaggio('Il banco è andato via. Ripasserà!');salva(true);aggiorna()}
+function passoB(d){const M=S.mest,g=grado(S,'s');if(ban){if(zona!='stagno'){fineB();return}if(!libero())return;ban.eta+=Math.min(d,1);if(ban.eta>DURA_B)fineB();return}
+ if(!g||S.guida||!haStagno(S)||!libero()||lot||col||ev)return;
+ if(M.rs<g){if(nuK||colT||diaT||via_||M.nu)return;M.rs=g;salva(true);suono(523,659,784,1047);novita(raccontaP());return}
+ if(zona=='stagno'&&Date.now()-dito.t<45e3)M.ts+=Math.min(d,1);if(M.ts>=ogniB(S)&&zona=='stagno'&&!strisce.size&&Date.now()-dito.t>500)nasceB()}
+// il banco che nuota: tante ombre quanti sono i pesci rimasti
+function nuotaB(g,T){if(!ban)return;const n=S.st.canne.length,P=specchio(n),A=nuotaB[n]??=new Set(P.map(([x,y])=>y*144+x)),q=Math.min(1,(T-ban.nato)/800),t=calmo?2:(T-ban.nato)/1000;
+ for(let i=ban.presi;i<ban.N;i++){const f=t*.75+(i%10)*.16,a=(i*2.4),R=5+(i*7)%12,x=Math.round((n>2?72:66)+Math.sin(f)*(n>2?48:20)+Math.cos(a)*R),y=Math.round((n>3?128:n>1?142:148)+Math.sin(f*2)*(n>3?16:5)+Math.sin(a)*R*.5+(calmo?0:Math.sin(t*5+i)));if(P.length&&!(A.has(y*144+x)&&A.has(y*144+x+6)&&A.has(y*144+x-6)))continue;
+  const oro=ban.oro.has(i),lampo=!calmo&&(T/90+i*13|0)%23==0,o=img('pb'+(oro?1:lampo?2:0),()=>oro?pesciolino(1):pesciolino(0,!lampo));g.globalAlpha=(oro?.95:.85)*q;g.save();g.translate(x,y);if(Math.cos(f)>0)g.scale(-1,1);g.drawImage(o,-6,-4);g.restore()}g.globalAlpha=1}
 
 // ---------- musica di sottofondo: suonata al momento, un flauto lento su accordi morbidi e qualche nota d'arpa.
 // Per non stancare: quattro temi in ordine sempre diverso, tonalità che cambia e fra un tema e l'altro il flauto riposa. Di notte è più lenta e bassa
@@ -160,7 +185,7 @@ let msg='',msgT=0,msgK=null;const messaggio=(t,k=null)=>{msg=t;msgK=k;msgT=Date.
 $('aiuto').onclick=()=>{if(msgK&&Date.now()<msgT){msgT=0;suono(440,554);typeof msgK=='function'?msgK():richieste(msgK)}};
 // quanto manca al prossimo acquisto: la scritta e la barra dietro
 let metaQ=null;const suDi=c=>{metaQ=Math.max(0,Math.min(1,S.coins/c));return`${num(S.coins)} / ${num(c)}`};
-function aiuto(){let t=msg;metaQ=null;if(Date.now()>msgT){if(S.guida)t=passoGuida().t;else if(colT)t=colT;else if(nuT)t=nuT;else if(zona=='orto'&&S.mest.gi)t=Date.now()<S.mest.gi.e?`Sta nascendo: ${nomeO(S.mest.gi.c)} gigante!`:`${nomeO(S.mest.gi.c)} gigante! Tocca più volte per tirare.`;else if(diaT)t=diaT;else if(spinta)t=spinta.t;else if(zona=='stagno')t=aiutoSt();else if(zona=='pollaio')t=aiutoPo();else if(zona=='frutteto')t=aiutoFr();else{const p=S.plots,n=Date.now(),z=costoZolla(p.length);
+function aiuto(){let t=msg;metaQ=null;if(Date.now()>msgT){if(S.guida)t=passoGuida().t;else if(ban)t=aiutoSt();else if(colT)t=colT;else if(nuT)t=nuT;else if(zona=='orto'&&S.mest.gi)t=Date.now()<S.mest.gi.e?`Sta nascendo: ${nomeO(S.mest.gi.c)} gigante!`:`${nomeO(S.mest.gi.c)} gigante! Tocca più volte per tirare.`;else if(diaT)t=diaT;else if(spinta)t=spinta.t;else if(zona=='stagno')t=aiutoSt();else if(zona=='pollaio')t=aiutoPo();else if(zona=='frutteto')t=aiutoFr();else{const p=S.plots,n=Date.now(),z=costoZolla(p.length);
  if(!S.life&&!quanti())t=p[0]?(n>=p[0].e?'È pronta! Tocca la zolla per raccogliere.':'La carota cresce: pochi secondi...'):'Tocca la zolla per seminare.';
  else if(!S.life)t='Ora vendi il raccolto, qui sotto.';
  else if(p.length<3)t=S.coins>=z?'Puoi comprare una zolla: tocca il cartello.':`Prossima zolla: ${suDi(z)} monete`;
@@ -553,7 +578,7 @@ const volteF=v=>'x'+(Math.round(v*100)/100+'').replace('.',',');
 function schedaZona(o){const n=o.posti().length;apri(o.titolo,x=>{$('foglio').className='prest casa';const fine=n>=o.max;
  viste(x,(fine?[n]:[n,n+1]).map(k=>o.vista(k,n))).classList.add('zona');confronto(x,(fine?[n]:[n,n+1]).map((k,i)=>[i?'Dopo i lavori':o.cosa,String(k)]));
  for(const [px,t,f] of o.fama){const e=el('p','fama');e.append(icona(px),el('span','',t),el('b','',fine?volteF(f(n)):`${volteF(f(n))} ➜ ${volteF(f(n+1))}`));x.append(e)}
- strada(x,o.livelli[n-1].n,n,o.max);vaiDec(x,zona);
+ strada(x,o.livelli[n-1].n,n,o.max);if(zona=='stagno')vaiMest(x,'s');vaiDec(x,zona);
  x.append(el('h3','pagina',o.come));const g=el('ol','cpassi');for(const t of o.passi())g.append(el('li','',t));x.append(g);
  const piede=el('div','ppiede');x.append(piede);if(fine){piede.append(el('p','cfatta',o.finito));return}
  const q=o.livelli[n],k=o.costi[n],z=lavoro(piede,q.fai,q.d,k,'+1 '+o.uno,'Amplia');
@@ -569,7 +594,7 @@ function casa(){apri(`Casa di ${S.name}`,x=>{$('foglio').className='prest casa';
  z.onclick=()=>{if(paga(k)){const v=fase();S.house++;salva(true);aggiorna();casa();ripara(n,v)}}})}
 // ---------- prestigio: si vede sempre, si può usare a casa completata. Ordine fisso: quanto guadagni, i premi, cosa resta, il pulsante sempre in vista
 const NOMI_SEMI=q=>q==1?"seme d'oro":"semi d'oro";
-const cartaPodere=(k,tag='button',v=1)=>{const C=CARATTERI[k],e=el(tag,'pcarta'),t=el('span','ptesto');t.append(el('b','',C.n),el('span','psu',suP(k,v)));if(C.z=='o'&&tag=='button')t.append(el('small','pmest',grado(S)<GRADI_MAX?`Ortolano: grado ${grado(S)+1}`:'Ortolano: grado massimo'));e.append(icona(paesaggio(k)),t);return e};
+const cartaPodere=(k,tag='button',v=1)=>{const C=CARATTERI[k],e=el(tag,'pcarta'),t=el('span','ptesto');t.append(el('b','',C.n),el('span','psu',suP(k,v)));if(MESTIERI[C.z]&&tag=='button'){const M=MESTIERI[C.z].n,q=grado(S,C.z);t.append(el('small','pmest',q<GRADI_MAX?`${M}: grado ${q+1}`:M+': grado massimo'))};e.append(icona(paesaggio(k)),t);return e};
 // la scelta: tutte le zone, sempre, anche quella di adesso, più due bonus per tutta la fattoria. Restano gli stessi finché non si parte
 function scegliPodere(){if(!zoneP(S).every(k=>S.pod.p.includes(k))||S.pod.p.length!=zoneP(S).length+2){S.pod.p=proponiP(S);salva(true)}let sel=null;const q=semiOro(S);apri('Scegli il podere',x=>{$('foglio').className='prest stel scelta';x.append(el('p','psub','Decidi come giocare: il bonus dura fino al prossimo prestigio.'));
  const B=[],gr=(t,d,l)=>{x.append(pagina2(t,d));const L=el('div','pcarte');for(const k of l){const v1=filaP(S,k),e=cartaPodere(k,'button',v1);e.dataset.k=k;if(v1>1)e.append(el('i','padesso',v1<MAX_FILA?`${v1}° di fila`:'Massimo'));e.setAttribute('aria-pressed','false');e.onclick=()=>{sel=k;suono(440,554);B.forEach(b=>b.setAttribute('aria-pressed',b==e));v.disabled=false;v.textContent=`Parti per il ${CARATTERI[k].n.replace(/^P/,'p')}`};L.append(e);B.push(e)}x.append(L)};
@@ -586,7 +611,7 @@ function prestigio(){const pronto=S.house>11;apri('Prestigio',x=>{let xa;if(haAl
  if(S.runs<PODERI_FRUTTETO){x.append(pagina2('Premi dei prestigi',`${S.runs} fatti`));for(const [px,nome,d,q] of [[iconaPot('carro'),'Carretto','Vende da solo il raccolto',1],[iconaPot('seme'),"Albero dei semi d'oro",'Bonus a scelta, per sempre',1],[gallina(0),'Pollaio',`Nuova zona, dalla riparazione ${CASA_POLLAIO}`,PODERI_POLLAIO],[frutta(4),'Frutteto',`Nuova zona, dalla riparazione ${CASA_FRUTTETO}`,PODERI_FRUTTETO]])if(S.runs<q)rigaPremio(x,px,nome,d,q-S.runs,0,['prestigio','prestigi'])}
  // cosa resta e cosa no
  const due=el('div','due'),caro=num(Math.round(costoCasa({...S,house:11,runs:S.runs+1,eco:nuovo().eco})/costoCasa({...S,house:11})*10)/10);
- for(const [tit,voci] of [['Resta tuo',[[iconaPot('seme'),S.runs?"Semi d'oro e albero":"Semi d'oro"],[GEMMA,'Diamanti e acquisti'],[ALBUM,'Album e stelle'],...(grado(S)?[[crop(0,2),'Mestiere']]:[]),...(S.dec.visto?[[VASO,'Decorazioni']]:[]),...(haCarretto(S)?[[iconaPot('carro'),'Carretto']]:[])]],['Ricomincia',[[COIN,'Monete e zolle'],[animale('racc','fermo'),'Livelli e aiutanti'],[house(1),`Casa (costo x${caro})`],...(S.house>=CASA_STAGNO||S.runs?[[pesce(1),S.runs>=PODERI_FRUTTETO?'Stagno, pollaio e frutteto':haPollaio(S)||S.runs>=PODERI_POLLAIO?'Stagno e pollaio':'Stagno']]:[])]]]){const d=el('div'),u=el('ul');d.append(el('h3','',tit),u);for(const [px,q] of voci){const l=el('li');l.append(icona(px),el('span','',q));u.append(l)}due.append(d)}x.append(due);
+ for(const [tit,voci] of [['Resta tuo',[[iconaPot('seme'),S.runs?"Semi d'oro e albero":"Semi d'oro"],[GEMMA,'Diamanti e acquisti'],[ALBUM,'Album e stelle'],...(grado(S)||grado(S,'s')?[[(grado(S)?MESTIERI.o:MESTIERI.s).px(),grado(S)&&grado(S,'s')?'Mestieri':'Mestiere']]:[]),...(S.dec.visto?[[VASO,'Decorazioni']]:[]),...(haCarretto(S)?[[iconaPot('carro'),'Carretto']]:[])]],['Ricomincia',[[COIN,'Monete e zolle'],[animale('racc','fermo'),'Livelli e aiutanti'],[house(1),`Casa (costo x${caro})`],...(S.house>=CASA_STAGNO||S.runs?[[pesce(1),S.runs>=PODERI_FRUTTETO?'Stagno, pollaio e frutteto':haPollaio(S)||S.runs>=PODERI_POLLAIO?'Stagno e pollaio':'Stagno']]:[])]]]){const d=el('div'),u=el('ul');d.append(el('h3','',tit),u);for(const [px,q] of voci){const l=el('li');l.append(icona(px),el('span','',q));u.append(l)}due.append(d)}x.append(due);
  const piede=el('div','ppiede');x.append(piede);x=piede;
  if(pronto&&S.runs+1>=PODERI_SCELTA)bot(x,'Scegli il nuovo podere',scegliPodere,'compra largo');
  else if(pronto)bot(x,'Riparti con un nuovo podere',b=>{if(Date.now()-conferma>4000){conferma=Date.now();b.textContent='Sicuro? Tocca ancora per ripartire';setTimeout(()=>b.textContent='Riparti con un nuovo podere',4000);return}
@@ -699,7 +724,7 @@ function aiutoGioco(){const voci=[[],[],[]],v=(k,...q)=>voci[k].push(q);
  if(haAlbero(S))v(1,figI(),'Laboratorio',"Si sblocca con l'albero d'oro, in Prestigio. Poi lo trovi nell'orto, nella tendina della bacheca: unisci due ortaggi per crearne uno nuovo, piantalo e miglioralo. Incroci e livelli si pagano in diamanti e restano per sempre, anche nei prossimi poderi. Si piantano come gli altri ortaggi, ma valgono di più.");
  if(haMerc(S))v(1,MERCANTE,'Mercante di passaggio','Arriva con il suo carro ogni 60-90 minuti, anche se il gioco era chiuso, e resta 5 minuti. Ogni volta ha tre offerte diverse, una sola per tipo.');
  if(haColossi(S)||S.col.sp)v(1,colosso(0),'Colossi dello stagno','Ogni tanto nello stagno passa un\'ombra enorme. Toccala, poi tieni premuto per avvicinare il pesce e alza il dito quando si agita, altrimenti la lenza si spezza. In premio monete e, la prima volta che peschi ogni colosso, un diamante. Il peso record resta nell\'album, tra i pesci.');
- if(haFiera(S))v(1,TENDA,'Fiera del paese','Ogni sabato e domenica c\'è una gara contro gli abitanti. Contano i raccolti fatti a gioco aperto: più un prodotto è lento, più punti dà. In premio coppe e diamanti. La trovi anche nella bacheca, tra le richieste.');if(grado(S))v(1,crop(0,2),'Ortolano','Ogni tanto, mentre lavori nell\'orto, quattro zolle si uniscono in un ortaggio gigante: toccalo più volte per tirarlo fuori. Se non lo tocchi, dopo un minuto si raccoglie da solo. Sali di grado a ogni podere dei campi; i gradi li trovi nella finestra Casa.');if(S.dec.visto)v(1,VASO,'Decorazioni','Tocca il vaso di fiori nella tendina della bacheca: si comprano con le monete e restano per sempre. Ognuna fa valere tutto l\'1% in più, anche se non la metti in mostra.');
+ if(haFiera(S))v(1,TENDA,'Fiera del paese','Ogni sabato e domenica c\'è una gara contro gli abitanti. Contano i raccolti fatti a gioco aperto: più un prodotto è lento, più punti dà. In premio coppe e diamanti. La trovi anche nella bacheca, tra le richieste.');if(grado(S))v(1,crop(0,2),'Ortolano','Ogni tanto, mentre lavori nell\'orto, quattro zolle si uniscono in un ortaggio gigante: toccalo più volte per tirarlo fuori. Se non lo tocchi, dopo un minuto si raccoglie da solo. Sali di grado a ogni podere dei campi; i gradi li trovi nella finestra Casa.');if(grado(S,'s'))v(1,pesciolino(0),'Pescatore','Ogni tanto, mentre peschi, passa un banco di pesci: per 15 secondi abboccano tutte le canne, di continuo. Toccale più in fretta che puoi. Le lenze già in acqua non si perdono. Sali di grado a ogni podere sul fiume; i gradi li trovi nella finestra dello stagno.');if(S.dec.visto)v(1,VASO,'Decorazioni','Tocca il vaso di fiori nella tendina della bacheca: si comprano con le monete e restano per sempre. Ognuna fa valere tutto l\'1% in più, anche se non la metti in mostra.');
  if(haDono(S))v(2,DONO,'Premio giornaliero','Un regalo al giorno, sempre più ricco fino al settimo; poi si ricomincia. Se salti un giorno riprendi da dove eri. È il pacchetto nella tendina della bacheca.');
  if(S.spR||trovatiR(S))v(2,figuraP('o',0,2),'Rarità',`Ogni tanto qualcosa nasce di un colore diverso e vale di più: ${RARI.slice(1).map(k=>k.n+' x'+k.m).join(', ')}. La prima di ogni tipo regala anche monete e un diamante.`);
  if(haAlbum(S))v(2,ALBUM,'Album e obiettivi','Danno stelle: ognuna aumenta dell\'1% tutto quello che vendi, per sempre, e regala un diamante. Anche ogni pagina completa e ogni nuova rarità ne regalano uno: tocca la voce per ritirarlo.');
@@ -917,12 +942,13 @@ function tira(i,mano){const st=S.st,p=st.canne[i],n=Date.now();if(!p||n<p.e)retu
  if(maestriaP(S,p.c)>m){suono(523,659,784,1047);messaggio(`${PESCI[p.c].n}: traguardo raggiunto, ora vale di più!`)}
  return{tg,volo,x5}}
 function toccaSt(i){const st=S.st,p=st.canne[i],n=Date.now();
+ if(ban){vai(i);pescatore.posa='rf';pescatore.fino=n+300;prendiB(i);return}
  vai(i);if(!p){lancia(i);pescatore.posa='z1f';pescatore.fino=n+350;suono(300,240)}
  else if(n>=p.e){const q=tira(i,true);pescatore.posa='rf';pescatore.fino=n+900;q.x5?suono(587,784,988,1175,1568):q.tg==5?suono(523,659,784,1047,1319):q.volo||q.tg>1?suono(587,784,988):suono(587,784)}
  else messaggio(`${PESCI[p.c].n}: non ha ancora abboccato, aspetta che il galleggiante affondi.`);
  aggiorna()}
 const costoStagno=()=>S.st.canne.length<MAXCANNE?COSTI_CANNE[S.st.canne.length]:1/0;
-function aiutoSt(){const st=S.st,n=Date.now(),tot=st.cnt.reduce((a,b)=>a+b,0),ab=st.canne.some(p=>p&&n>=p.e);
+function aiutoSt(){if(ban)return ban.presi?`Banco di pesci: ${ban.presi} su ${ban.N}!`:'Un banco di pesci! Tocca tutte le canne, in fretta!';const st=S.st,n=Date.now(),tot=st.cnt.reduce((a,b)=>a+b,0),ab=st.canne.some(p=>p&&n>=p.e);
  if(tot<3)return !ab&&st.canne.some(p=>!p)?'Tocca la postazione per lanciare la lenza.':ab?'Abbocca! Tocca subito per il bonus al volo!':'Aspetta che il galleggiante affondi...';
  const nc=costoStagno(),np=st.unl<PESCI.length?PESCI[st.unl].sblocco:1/0;
  if(np<=nc&&np<1/0)return S.coins>=np?`Puoi sbloccare: ${PESCI[st.unl].n}! Tocca il pesce qui sotto.`:`Prossimo pesce, ${PESCI[st.unl].n}: ${suDi(np)}`;
@@ -988,13 +1014,14 @@ function disegnaStagno(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Math
  const g=cv.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,144,H);const L=luce(f);g.imageSmoothingEnabled=false;
  const n=st.canne.length;g.drawImage(img('bgst'+f+n,()=>sfondoStagno(f,n)),0,0);
  if(n>5&&!calmo)for(let i=0;i<16;i++){const y=51+(T/26+i*17)%44;g.fillStyle='#e6f7ff';g.fillRect(43+i*5%9,Math.round(y),1,3);if(i<7)g.fillRect(39+i*3+Math.floor(T/160+i)%2,95+i%2,2,1)} // cascata
- vitaAcqua(g,T,n,L);nuotaC(g,T);
- st.canne.forEach((p,i)=>{const [x,y]=POSTI[i],ab=p&&T>=p.e,oro=ab&&T-p.e<finestra(S)*1000,q=p?Math.min(1,(T-p.s)/(p.e-p.s)):0;
+ vitaAcqua(g,T,n,L);nuotaC(g,T);nuotaB(g,T);
+ st.canne.forEach((p,i)=>{if(ban)p={c:0,s:ban.b[i]-RIABBOCCA*1e3,e:ban.b[i]};const [x,y]=POSTI[i],ab=p&&T>=p.e,oro=ab&&T-p.e<finestra(S)*1000,q=p?Math.min(1,(T-p.s)/(p.e-p.s)):0;
   // cerchio d'acqua: segna la postazione
   g.fillStyle=oro?'#ffe27a':ab?'#ffffff':n==1?'#b3bf8a':'#a9dcf2';const R=ab&&!calmo?1+Math.floor(T/150)%2:0;
   for(let a=0;a<40;a++){if(!p&&a%4>1)continue;const A=a/40*2*Math.PI;g.fillRect(Math.round(x+Math.cos(A)*(17+R)),Math.round(y+Math.sin(A)*(9+R)),1,1)}
   // l'ombra del pesce gira nel cerchio e si stringe verso l'esca
-  if(p&&q>.1){const cd=calmo?0:[0,1,0,-1][Math.floor(T/(ab?70:170)+i)%4],o=img('om'+p.c+cd+(p.r||''),()=>pesce(p.c,true,cd,p.r)),A=calmo?0:T/700+i,z=ab?0:(1-q)*11+3,ox=x+Math.cos(A)*z,oy=y+4+Math.sin(A)*z*.35;g.globalAlpha=.45+.5*q;g.save();if(Math.sin(A)>0&&!ab){g.translate(Math.round(ox)*2,0);g.scale(-1,1)}g.drawImage(o,Math.round(ox-o.width/2),Math.round(oy-o.height/2));g.restore();g.globalAlpha=1}
+  if(ban){if(ab){const o=img('pb'+(ban.oro.has(ban.presi)?1:0),()=>ban.oro.has(ban.presi)?pesciolino(1):pesciolino(0,1));for(let j=0;j<3;j++){const A=T/(calmo?1e9:260)+i+j*2.1;g.drawImage(o,Math.round(x-6+Math.cos(A)*9),Math.round(y+Math.sin(A)*4))}}}
+  else if(p&&q>.1){const cd=calmo?0:[0,1,0,-1][Math.floor(T/(ab?70:170)+i)%4],o=img('om'+p.c+cd+(p.r||''),()=>pesce(p.c,true,cd,p.r)),A=calmo?0:T/700+i,z=ab?0:(1-q)*11+3,ox=x+Math.cos(A)*z,oy=y+4+Math.sin(A)*z*.35;g.globalAlpha=.45+.5*q;g.save();if(Math.sin(A)>0&&!ab){g.translate(Math.round(ox)*2,0);g.scale(-1,1)}g.drawImage(o,Math.round(ox-o.width/2),Math.round(oy-o.height/2));g.restore();g.globalAlpha=1}
   // pontile con la canna
   const px=x-15,py=y+12,tx=x-3,ty=y-13+(ab?3+(calmo?0:Math.floor(T/110)%2):0);
   g.fillStyle='#5a341c';g.fillRect(px-3,py+4,2,5);g.fillRect(px+27,py+4,2,5);g.fillStyle='#b98248';g.fillRect(px-4,py,34,5);g.fillStyle='#d9a665';g.fillRect(px-4,py,34,1);g.fillStyle='#8a5a30';for(let a=4;a<34;a+=7)g.fillRect(px-4+a,py+1,1,4);
@@ -1003,11 +1030,11 @@ function disegnaStagno(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Math
   else{const L=T-p.s<350?(T-p.s)/350:1,by=y+(ab?2:calmo?0:Math.floor(T/700+i)%2),fx=Math.round(px+(x+2-px)*L),fy=Math.round(py+(by-py)*L-Math.sin(L*Math.PI)*16);
    riga2(g,tx+1,ty,fx,fy-3,'#f4f1e4');g.fillStyle='#e8392c';g.fillRect(fx-2,fy-3,5,ab?2:3);if(!ab){g.fillStyle='#fff';g.fillRect(fx-2,fy,5,2)}
    // barra dell'attesa, come nell'orto
-   barraTempo(g,x-15,py-1,31,q,ab?'pronto':'')}});
+   barraTempo(g,x-15,py-1,31,ban?Math.max(0,1-ban.eta/DURA_B):q,ab||ban?'pronto':'')}});
  decora(g,'stagno',T);vitaRiva(g,T,n);scuoti(g,T,f);guizza(g,T);bestiolaSt('lontra',g,T);bestiolaSt('rana',g,T);animaleInScena(g,T);
  const P=pescatore,dtp=Math.min(.1,(T-(P.ora||T))/1000);P.ora=T;const dxp=P.meta-P.x,corre=Math.abs(dxp)>.5&&!calmo;if(calmo)P.x=P.meta;else if(corre)P.x+=Math.sign(dxp)*Math.min(Math.abs(dxp),95*dtp);
  const pp=corre?(Math.floor(T/120)%2?'p1f':'p2f'):T<P.fino?P.posa:'f',bo=pp=='f'?Math.floor(T/600)%2:0;g.drawImage(img(`m${f}${pp}${bo}`,()=>man(f,bo,pp)),Math.round(P.x)-3,160+PRATO-gioia({gioia:P.salto},T));
- for(let j=salti.length-1;j>=0;j--){const a=salti[j],q=(T-a.t)/700;if(q>1){salti.splice(j,1);continue}const o=figR('s',a.c,a.r),z=a.tg==5?1.5:a.tg==2?1.25:1,w=o.width*z,x=a.x+((a.mano?P.x+12:a.x+8)-a.x)*q,y=a.y+((a.mano?168+PRATO:a.y)-a.y)*q-Math.sin(q*Math.PI)*26;
+ for(let j=salti.length-1;j>=0;j--){const a=salti[j],q=(T-a.t)/700;if(q>1){salti.splice(j,1);continue}const o=a.o||figR('s',a.c,a.r),z=a.tg==5?1.5:a.tg==2?1.25:1,w=o.width*z,x=a.x+((a.mano?P.x+12:a.x+8)-a.x)*q,y=a.y+((a.mano?168+PRATO:a.y)-a.y)*q-Math.sin(q*Math.PI)*26;
   g.save();g.translate(Math.round(x),Math.round(y));if(!calmo)g.rotate((q-.5)*1.6);g.drawImage(o,-w/2,-o.height*z/2,w,o.height*z);g.restore();if(q<.4){g.fillStyle='#e6f7ff';for(let i=0;i<6;i++)g.fillRect(Math.round(a.x+(i-2.5)*4*(q+.4)*2),Math.round(a.y-Math.sin(q/.4*Math.PI)*(5+i%3*3)),1,2)}}
  g.globalCompositeOperation='source-atop';const [vr,vg,vb,va]=L.velo;g.fillStyle=`rgba(${vr|0},${vg|0},${vb|0},${va})`;g.fillRect(0,0,144,H);g.globalCompositeOperation='source-over';
  const a=Math.max(0,(L.notte-.3)/.7);if(a){g.fillStyle=`rgba(230,236,255,${.5*a})`;const lx=8+128*Math.max(0,Math.min(1,(L.p-.6)/.37));if(n>2)for(let i=0;i<9;i++){const w=2+(i*7)%5+(calmo?0:Math.round(Math.sin(T/500+i)*1.5));g.fillRect(Math.round(lx-w/2),(n>4?98:134)+i*4,Math.max(1,w),1)}lucciole(g,T,a,H);if(n>4)for(const x of LANTERNE){g.fillStyle=`rgba(255,205,90,${.2*a})`;g.fillRect(x-9,150,20,22);g.fillRect(x-6,153,14,16);g.fillStyle=`rgba(255,225,120,${a})`;g.fillRect(x-1,158,4,6)}}
@@ -1027,7 +1054,8 @@ function aggiornaSt(){const st=S.st;
  classe($('bmig'),nomiSt(Object.keys(MIGLIORIE_ST))||PESCI.some((c,i)=>i<st.unl&&S.coins>=costoLivP(S,i))?'nuovo':'');
  classe($('bcasa'),S.coins>=costoStagno()?'nuovo':'');
  bc.forEach(([b,s],i)=>{const p=st.canne[i],r=p?(p.e-Date.now())/1000:0;let t='',c='',a;
-  if(!p){if(!st.up.rana){t='Lancia';c='gesto'}a='Lancia la lenza, '+PESCI[st.sel].n}
+  if(ban){const ab=Date.now()>=ban.b[i];if(ab){t='Tira!';c='gesto tira oro'}a='Banco di pesci'+(ab?': tira su':'')}
+  else if(!p){if(!st.up.rana){t='Lancia';c='gesto'}a='Lancia la lenza, '+PESCI[st.sel].n}
   else if(r<=0){const oro=-r<finestra(S);if(!st.up.lontra||oro){t='Tira!';c='gesto tira'+(oro?' oro':'')}a=PESCI[p.c].n+', ha abboccato: tira su'}
   else{t=dur(Math.ceil(r));c='tempo';a=PESCI[p.c].n+', in attesa'}
   testo(s,t);classe(s,c);if(b.ariaLabel!=a)b.ariaLabel=a})}
@@ -1525,7 +1553,7 @@ let col=null,lot=null,colT='';const posC=T=>{const s=calmo?.6:(T-col.nato)/(S.co
 function viaC(fra){col=null;$('bcolosso').hidden=true;S.col.t=fra??caso(...ATTESA_COL);aggiorna()}
 function passoC(d){if(!haColossi(S)||S.guida||lot)return;if(!libero())return;
  if(col){col.eta+=S.col.sp<2?d*.25:d;$('bcolosso').hidden=zona!='stagno';if(col.eta>DURATA_COL){if(zona=='stagno')messaggio('L\'ombra è tornata sul fondo. Ripasserà!');viaC()}return}
- if(ev)return;S.col.t-=d;if(S.col.t<=0&&Date.now()>msgT)ombra()}
+ if(ev||ban)return;S.col.t-=d;if(S.col.t<=0&&Date.now()>msgT)ombra()}
 function ombra(i=scegliColosso()){col={i,eta:0,nato:Date.now()};suono(131,110,98);$('bcolosso').hidden=zona!='stagno';aggiorna();
  if(!S.col.sp){S.col.sp=1;salva(true);novita({titolo:'Un\'ombra nell\'acqua!',acqua:true,foto:[[ombraS(i,2),3]],cosa:'Nello stagno c\'è un pesce gigante!',info:'Ogni tanto un colosso passa nello stagno e poi se ne va. Tocca la sua ombra e prova a pescarlo: vale tante monete e, la prima volta che ne prendi uno, anche un diamante.',tasto:zona=='stagno'?'Vai a pescarlo!':'Andiamo allo stagno!'});return}
  if(zona=='stagno')messaggio('Un\'ombra enorme nell\'acqua! Toccala.');else messaggio('Un\'ombra enorme nello stagno! Tocca qui.',()=>cambia('stagno'))}
@@ -1641,7 +1669,7 @@ function provaMerc(){salva(true);prova=JSON.stringify({...S,t:Date.now()});const
 let ev=null;
 const libero=()=>!document.querySelector('dialog[open]');
 function via(fra){ev=null;$('evento').hidden=true;S.evento=fra??caso(...EVENTO)}
-function sorpresa(d){if(!libero()||S.guida||col)return; // con una finestra aperta tutto aspetta
+function sorpresa(d){if(!libero()||S.guida||col||ban)return; // con una finestra aperta tutto aspetta
  if(ev){ev.eta+=d;if(ev.eta>DURATA_EVENTO)via();return}
  S.evento-=d;if(S.evento<=0)appare()}
 function appare(tipo){const st=zona=='stagno';tipo??=Math.random()<.5?'pacco':st?'ostrica':'talpa';
@@ -1866,7 +1894,7 @@ function assenza(sec){
  $('rani').replaceChildren(icona(house(S.house)));
  $('rsoldi').textContent='+'+num(v);$('rcosa').replaceChildren(...righe,el('p','sugg',`Gli aiutanti hanno reso il ${quotaT(quotaS(S))} del ritmo normale. ${kp||ku?(kp&&ku?'Pesci grandi e uova d\'oro capitano':kp?'I pesci grandi capitano':'Le uova d\'oro capitano')+' solo mentre giochi.':''}${kf?' Il miele si fa solo mentre giochi.':''}`+(sec>max&&S.up.tempo<MIGLIORIE.tempo.max?' Con Tempo offline, in Migliora, lavorano più a lungo.':'')));
  if(!$('ritorno').open)$('ritorno').showModal()}
-function riprendi(){donoT=8;if(S.name){if($('inizio').open)$('inizio').close();if(S.t)assenza((Date.now()-S.t)/1000)}else if(!$('inizio').open)apriInizio();ultimo=Date.now();Object.assign(om,CASA,{coda:[],fa:null});for(const k in bestie)bestie[k]={r:0,...bordo(k,0)};azzeraSt();azzeraPo();azzeraFr();conta.racc=0;conta.semi=S.up.semi?-ogni(S.up.semi)/2:0; // sfalsati: prima si raccoglie, poi si semina
+function riprendi(){donoT=8;ban=null;if(S.name){if($('inizio').open)$('inizio').close();if(S.t)assenza((Date.now()-S.t)/1000)}else if(!$('inizio').open)apriInizio();ultimo=Date.now();Object.assign(om,CASA,{coda:[],fa:null});for(const k in bestie)bestie[k]={r:0,...bordo(k,0)};azzeraSt();azzeraPo();azzeraFr();conta.racc=0;conta.semi=S.up.semi?-ogni(S.up.semi)/2:0; // sfalsati: prima si raccoglie, poi si semina
  zolle();aggiorna();salva()}
 function passo(){if(!pronto||!S.name||document.hidden)return;const n=Date.now(),d=Math.max(0,n-ultimo)/1000;ultimo=n;if(d>20){assenza(d);salva();donoT=8}S.gioco+=Math.min(d,1);if(S.pres.g!=oggi())S.pres={g:oggi(),n:S.pres.n+1};S.doppio=Math.max(0,S.doppio-Math.min(d,1));sorpresa(Math.min(d,1));
  turno('racc',n,d);turno('semi',n,d);if(haStagno(S)){turnoSt('lontra',n,d);turnoSt('rana',n,d);if(!S.st.visto&&!document.querySelector('dialog[open]'))scopri()}
@@ -1892,7 +1920,7 @@ document.addEventListener('touchmove',e=>{for(const t of e.changedTouches){const
 const FERMO_S=280,strisce=new Set();let giroS=0;
 function passaSu(b){if(!b||!b.isConnected)return;const i=+b.id.slice(1),k=b.id[0],T=Date.now();
  if(k=='z'){const p=S.plots[i];if(i>=S.plots.length||p&&T<p.e)return;tocca(i);const [x,y]=centro(i);dito={x,y,t:T,z:zona}}
- else if(k=='c'){const p=S.st.canne[i];if(p&&T<p.e)return;toccaSt(i);dito={x:POSTI[i][0],y:POSTI[i][1],t:T,z:zona}}
+ else if(k=='c'){const p=S.st.canne[i];if(ban?T<ban.b[i]:p&&T<p.e)return;toccaSt(i);dito={x:POSTI[i][0],y:POSTI[i][1],t:T,z:zona}}
  else if(k=='a'){if(b.id=='arnia'){if(S.fr.miele>=PIENA)prendiMiele(true);return}const p=S.fr.alberi[i];if(!p||T<p.e)return;toccaAlbero(i);dito={x:ALBERI[i][0],y:ALBERI[i][1],t:T,z:zona}}
  else{const p=S.po.nidi[i];if(!p||!quanteUova(p))return;toccaNido(i);dito={x:NIDI[i][0],y:NIDI[i][1],t:T,z:zona}}
  S.stri=2}
@@ -1917,5 +1945,5 @@ function avvia(h){if(SITO)try{localStorage.setItem(CHI,IO)}catch{}try{const d=JS
  if(valido(h?.S)&&h.S.t>=S.t)carica(h.S);const t0=S.t;pronto=true;riprendi();setInterval(passo,100);setInterval(()=>salva(),5000);giro();if(window.claude?.use)cloud(t0)}
 window.claude?.hot?.snapshot(()=>({S:prova?JSON.parse(prova):{...S,t:document.hidden?ultimo:Date.now()}}));
 window.claude?.hot?.ready?window.claude.hot.ready(avvia):avvia(window.claude?.hot?.data);
-window.__gioco={nasceG,postiG,mestiere,prendiFrutta,prendiMiele,bestieFr,fruttaiolo,mv,passoMet,meteo,set fermoMet(v){fermoMet=v},trovaR,raccogli,tira,raccogliUova,cartello,premioG,passoDono,donoPronto,set donoT(v){donoT=v},bestieG,passoTarta,get dito(){return dito},tappa,get spinta(){return spinta},set fermoS(v){fermoS=v},creaCodice,leggiCodice,set ospite(v){ospite=v;promemoria=.5},get ospite(){return ospite},mus,suonaBattuta,nuovaParte,preparaMusica,LIVELLO_MUSICA,bestiePo,fattore,get prova(){return prova},set tenda(v){tenda=v;passoTenda()},appare,get ev(){return ev},fx,acquaIn,pescatore,get astro(){return astro},get nubi(){return nubi},get farfalle(){return farfalle},bestieSt,VERSI,toccaScena,get volo(){return volo},get nov(){return nov},cambia,get zona(){return zona},get lav(){return lav},disegna,chiamaSera:dt=>chiamaSera(Date.now()-dt),om,bestie,chiama:(i,dt=0)=>{chiama(Date.now()-dt,i)},get volo(){return volo},get S(){return S},carica(d){carica(d);riprendi()}}; // per le prove
+window.__gioco={nasceB,prendiB,fineB,get ban(){return ban},nasceG,postiG,mestiere,prendiFrutta,prendiMiele,bestieFr,fruttaiolo,mv,passoMet,meteo,set fermoMet(v){fermoMet=v},trovaR,raccogli,tira,raccogliUova,cartello,premioG,passoDono,donoPronto,set donoT(v){donoT=v},bestieG,passoTarta,get dito(){return dito},tappa,get spinta(){return spinta},set fermoS(v){fermoS=v},creaCodice,leggiCodice,set ospite(v){ospite=v;promemoria=.5},get ospite(){return ospite},mus,suonaBattuta,nuovaParte,preparaMusica,LIVELLO_MUSICA,bestiePo,fattore,get prova(){return prova},set tenda(v){tenda=v;passoTenda()},appare,get ev(){return ev},fx,acquaIn,pescatore,get astro(){return astro},get nubi(){return nubi},get farfalle(){return farfalle},bestieSt,VERSI,toccaScena,get volo(){return volo},get nov(){return nov},cambia,get zona(){return zona},get lav(){return lav},disegna,chiamaSera:dt=>chiamaSera(Date.now()-dt),om,bestie,chiama:(i,dt=0)=>{chiama(Date.now()-dt,i)},get volo(){return volo},get S(){return S},carica(d){carica(d);riprendi()}}; // per le prove
 }

@@ -99,14 +99,20 @@ const bonusP=(k,q,v=1)=>(CARATTERI[k]?.e[q]||1)+(CARATTERI[k]?.z==q?FILA*(Math.m
 const PODERI_SCELTA=2,pd=(s,k)=>bonusP(s.pod?.k,k,s.pod?.v||1);
 // si può sempre puntare su una zona (z), anche la stessa di adesso, purché nel nuovo podere ci sarà; in più due bonus per tutta la fattoria, a sorpresa e diversi da quello che si lascia
 const cePod=(s,k)=>(CARATTERI[k].da||0)<=s.runs+1,zoneP=s=>['campi','fiume','aia','fiore'].filter(k=>cePod(s,k)),proponiP=(s,rnd=Math.random)=>{const l=Object.keys(CARATTERI).filter(k=>!CARATTERI[k].z&&k!=s.pod?.k&&cePod(s,k)),o=zoneP(s);for(let i=0;i<2;i++)o.push(l.splice(Math.floor(rnd()*l.length),1)[0]);return o};
-// ---------- mestieri: ogni podere dedicato a una zona fa salire di un grado, per sempre e in ogni podere. Per ora c'è quello dell'orto
+// ---------- mestieri: ogni podere dedicato a una zona fa salire di un grado, per sempre e in ogni podere. Ci sono quello dell'orto (o) e quello dello stagno (s)
 // g: quanti poderi per zona; t: secondi giocati verso il prossimo gigante; gi: il gigante che c'è adesso; n: quanti per coltura; nu: grado nuovo da raccontare
-const nuoviMest=()=>({g:{o:0,s:0,p:0,f:0},t:0,gi:null,n:[0,0,0,0,0,0],nu:0,visto:false});
+const nuoviMest=()=>({g:{o:0,s:0,p:0,f:0},t:0,gi:null,n:[0,0,0,0,0,0],nu:0,visto:false,ts:0,rs:0,b:{n:0,p:0,t:0}});
+// pescatore. ts: secondi giocati verso il prossimo banco; rs: ultimo grado raccontato; b: banchi passati, pesci presi, banchi presi per intero
 const GRADI_MAX=5,grado=(s,z='o')=>Math.min(GRADI_MAX,s.mest.g[z]);
 const ORTOLANO=['Unisci quattro zolle in un ortaggio gigante','I giganti danno il 50% in più','I giganti crescono più spesso','I giganti danno il doppio','A volte dentro c\'è un diamante'];
 const COLPI_G=8,CRESCE_G=9,ASPETTA_G=60,DIA_G=.2; // tocchi per tirarlo fuori, secondi per crescere, secondi prima che si raccolga da solo, probabilità del diamante
 const ogniG=s=>grado(s)>2?180:240,resaG=s=>grado(s)>3?2:grado(s)>1?1.5:1;
 // quanti ortaggi dà: quelli di 25 secondi di raccolta di tutto l'orto, mai meno dei quattro che ci sarebbero stati
+const PESCATORE=['Passa un banco: abboccano tutte le canne','Il banco è più grande: 30 pesci invece di 20','In ogni banco ci sono 3 pesci d\'oro (x5)','I banchi passano più spesso','Se lo prendi tutto, a volte vinci un diamante'];
+const DURA_B=15,RIABBOCCA=.8,ORO_B=3; // secondi che resta il banco, secondi prima che una canna abbocchi di nuovo, pesci d'oro
+const ogniB=s=>grado(s,'s')>3?180:240,quantiB=s=>Math.min(grado(s,'s')>1?30:20,s.st.canne.length*12);
+// quanto vale un pesce del banco: 20 pesci fanno 25 secondi di pesca di tutto lo stagno, almeno un settimo delle canne piene. Col banco grande si guadagna la metà in più
+const valoreB=(s,c)=>{const n=s.st.canne.length,q=Math.max(n/7,25*Math.min(RITMO_MANO.s,n/(durataP(s,c,.5)+GESTO)))*(grado(s,'s')>1?1.5:1);return Math.max(1,Math.round(q*prezzoP(s,c)*mediaTaglia(s)/quantiB(s)))};
 const pezziG=(s,c)=>Math.round(Math.max(4,(25*Math.min(RITMO_MANO.o,s.plots.length/((c>5?durataI(s,c-6,.5):durata(s,c,.5))+GESTO)))*resaG(s)));
 const nuovo=(name='')=>({v:1,eco:9,eq:1,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0},gold:0,spi:{a:0,m:0,o:0,h:0,i:0},inc:nuovoIncroci(),ram:nuovoRam(),runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),fr:nuovoFrutteto(),mer:{visto:false,fatte:0,r:[]},mom:null,alb:nuovoAlbum(),met:nuovoMeteo(),pod:{k:null,p:[],v:1},mest:nuoviMest(),arr:{o:1,s:1,p:1,f:1},dec:nuoveDec(),col:nuovoColosso(),car:nuovoCarro(),fie:nuovaFiera(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
 // i primi acquisti restano facili; dopo la soglia ogni passo costa un po' di più del precedente
