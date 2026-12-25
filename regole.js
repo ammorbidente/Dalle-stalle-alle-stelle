@@ -26,7 +26,7 @@ const RIPARAZIONI=[
 const RINCARO={2:[1.4,1.1],3:[2.4,.92],4:[2.4,.9,1.25],5:[2.4,.93,1.3],6:[2.4,.93,1.1],7:[2.4,.93,1.1,0],8:[2.4,.93,1.1,1]}; // 4: con meteo e stagioni; 5: con le decorazioni; 6: senza la cucina; 7: con l'albero dei semi d'oro, che fa guadagnare di più; 8: con il frutteto
 const CON_ALBERO=[[1,1.1,1.2,1.5,2.2,3,4.5,6,8,9,10],[1,1.1,1.2,1.5,2.2,6,12,18,26,32,36]];
 const rincaro=(runs,h,eco=8)=>{const x=Math.max(0,runs-2),[k,p,m=1,a]=RINCARO[eco];return(a!=null?CON_ALBERO[a][Math.min(runs,10)]:1)*(runs?m:1)*(1+runs)**3*(1+k*x)**p*(1+x)**(1.3*(11-h)/11)},tondo=v=>{const k=10**Math.max(0,Math.floor(Math.log10(v))-2);return Math.round(v/k)*k}; // tre cifre
-const costoCasa=s=>(s.eco?tondo(RIPARAZIONI[s.house][2]*rincaro(s.runs,s.house,s.eco)):RIPARAZIONI[s.house][2]*(1+s.runs)**3*(1+.45*Math.max(0,s.runs-3)));
+const costoCasa=s=>(s.eco?tondo(RIPARAZIONI[s.house][2]*rincaro(s.runs,s.house,s.eco)*pd(s,'casa')):RIPARAZIONI[s.house][2]*(1+s.runs)**3*(1+.45*Math.max(0,s.runs-3)));
 // le zone si aiutano: allargare lo stagno fa valere di più gli ortaggi, allargare il pollaio ortaggi e pesci, allargare il frutteto tutti gli altri prodotti. Così nessuna zona diventa inutile
 const FAMA={canna:.3,nido:.8,nidoPesci:.25,albero:.3};
 const fama=(z,canne,nidi,alberi=1)=>(z=='o'?(1+FAMA.canna*(canne-1))*(1+FAMA.nido*(nidi-1)):z=='s'?1+FAMA.nidoPesci*(nidi-1):1)*(z=='f'?1:1+FAMA.albero*(alberi-1)),famaS=(s,z)=>fama(z,s.st.canne.length,s.po.nidi.length,s.fr.alberi.length);
@@ -51,7 +51,7 @@ const SPECIALI={riccio:{n:'Riccio annaffiatore',max:10,passo:.05,costo:costoAn(2
  regina:{n:'Ape regina',max:10,passo:.03,costo:costoAn(60)}};                         // miele che vale di più
 const CASA_PUB=5,haPub=s=>s.house>=CASA_PUB||s.runs>0; // da quando si possono guardare le pubblicità
 const nuoviPerm=()=>({cinque:0,fortuna:0,pesca5:0,riccio:0,tarta:0,gatto:0,regina:0,guad:0,tempo:0,col:[0,0,0,0,0,0],pes:[0,0,0,0,0,0],uov:[0,0,0,0,0,0],fru:[0,0,0,0,0,0]});
-const quotaS=(s,l=s.up.guad)=>quotaOff(l)+PERM.guad.passo*s.perm.guad,oreS=(s,l=s.up.tempo)=>oreOff(l)+PERM.tempo.passo*s.perm.tempo+(ram(s,'a')>1?RAMO.ore:0);
+const quotaS=(s,l=s.up.guad)=>(quotaOff(l)+PERM.guad.passo*s.perm.guad)*pd(s,'off'),oreS=(s,l=s.up.tempo)=>oreOff(l)+PERM.tempo.passo*s.perm.tempo+(ram(s,'a')>1?RAMO.ore:0);
 // sotto le 100 monete il bonus si calcola al centesimo, così ogni livello si sente anche sui prodotti che valgono poco
 // st = stelle dell'album e degli obiettivi: +1% ciascuna
 const conBonus=(v,l,st=0)=>{const x=v*(1+PERM.prod.passo*l)*(1+st/100);return !l&&!st?v:x<100?Math.round(x*100)/100:Math.ceil(x-1e-6)};
@@ -78,7 +78,22 @@ const LETTERE=['o','s','p','f']; // orto, stagno, pollaio, frutteto
 const LETTERE_R=[...LETTERE,'i'],TOT_R=s=>24*(LETTERE.length+(haIncroci(s)||trovatiR(s,'i')>0)); // le rarità contano anche gli incroci (lettera i), da quando c'è il laboratorio
 const trovatiR=(s,z)=>(z?[z]:LETTERE_R).reduce((t,k)=>t+s.alb.r[k].flat().filter(v=>v).length,0);
 const nuovoAlbum=()=>({visto:false,nu:[],pre:{},o:[0,0,0,0,0,0],s:[0,0,0,0,0,0],p:[0,0,0,0,0,0],f:[0,0,0,0,0,0],alberi:0,miele:0,mon:0,zolle:1,canne:0,nidi:0,gig:0,volo:0,oro:0,cocc:0,sorp:0,r:{o:vuotoR(),s:vuotoR(),p:vuotoR(),f:vuotoR(),i:vuotoR()}});
-const nuovo=(name='')=>({v:1,eco:8,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0},gold:0,spi:{a:0,m:0,o:0,h:0,i:0},inc:nuovoIncroci(),ram:nuovoRam(),runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),fr:nuovoFrutteto(),mer:{visto:false,fatte:0,r:[]},mom:null,alb:nuovoAlbum(),met:nuovoMeteo(),dec:nuoveDec(),col:nuovoColosso(),car:nuovoCarro(),fie:nuovaFiera(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
+// ---------- poderi con un carattere: un bonus che vale finché non si riparte. Si sceglie fra tre, dal secondo prestigio
+const CARATTERI={ // da: dal terzo prestigio il pollaio, dal quinto il frutteto
+ fiume:{n:'Podere sul fiume',su:'Pesci +35%',e:{s:1.35}},
+ campi:{n:'Podere dei campi',su:'Ortaggi +25%',e:{o:1.25}},
+ aia:{n:"Podere dell'aia",su:'Uova +80%',e:{p:1.8},da:3},
+ fiore:{n:'Podere in fiore',su:'Frutta e miele +120%',e:{f:2.2},da:5},
+ vento:{n:'Podere ventoso',su:'Tutto cresce +10%',e:{vel:1.1}},
+ quieto:{n:'Podere tranquillo',su:'Guadagno offline +40%',e:{off:1.4}},
+ bosco:{n:'Podere nel bosco',su:'Prodotti rari x2',e:{rari:2}},
+ amici:{n:'Podere degli amici',su:'Velocità aiutanti x2',e:{aiuti:2}},
+ collina:{n:'Podere in collina',su:'Valore di tutto +15%',e:{val:1.15}},
+ oro:{n:'Podere del grano',su:"Semi d'oro +10%",e:{semi:1.1}}};
+const PODERI_SCELTA=2,pd=(s,k)=>CARATTERI[s.pod?.k]?.e[k]||1;
+// i tre proposti: mai quello che si lascia, e solo zone che nel nuovo podere ci saranno
+const proponiP=(s,rnd=Math.random)=>{const l=Object.keys(CARATTERI).filter(k=>k!=s.pod?.k&&(CARATTERI[k].da||0)<=s.runs+1),o=[];while(o.length<3)o.push(l.splice(Math.floor(rnd()*l.length),1)[0]);return o};
+const nuovo=(name='')=>({v:1,eco:8,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0},gold:0,spi:{a:0,m:0,o:0,h:0,i:0},inc:nuovoIncroci(),ram:nuovoRam(),runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),fr:nuovoFrutteto(),mer:{visto:false,fatte:0,r:[]},mom:null,alb:nuovoAlbum(),met:nuovoMeteo(),pod:{k:null,p:[]},dec:nuoveDec(),col:nuovoColosso(),car:nuovoCarro(),fie:nuovaFiera(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
 // i primi acquisti restano facili; dopo la soglia ogni passo costa un po' di più del precedente
 const salita=(l,da,k)=>k**Math.max(0,l-da);
 const costoZolla=n=>Math.round(5*2**(n-1)*salita(n,6,1.06));
@@ -106,7 +121,7 @@ const ogni=l=>Math.round(80*.8**(l-1))/10; // secondi fra un gesto e l'altro deg
 // raccolti al secondo a gioco chiuso, con la semente scelta: servono tutti e due gli aiutanti
 const ritmoOff=s=>s.up.racc&&s.up.semi?quotaS(s)*(1+doppioO(s))*Math.min(s.plots.length/(durata(s,s.sel,.5)+1),1/passoAiuto(s,Math.min(s.up.racc,s.up.semi))):0;
 const doppioO=(s,l=s.up.zappa)=>.04*l+(ram(s,'o')>3?RAMO.doppio:0),doppiaF=s=>ram(s,'f')>3?RAMO.doppio:0; // probabilità di raccogliere il doppio, nell'orto e nel frutteto
-const semiOro=s=>Math.floor((s.life/8e7)**.45+1e-9),monetePerSemi=n=>8e7*n**(1/.45);
+const semiOro=s=>Math.floor((s.life/8e7)**.45*pd(s,'semi')+1e-9),monetePerSemi=(n,s)=>8e7*(n/(s?pd(s,'semi'):1))**(1/.45);
 // ---------- albero dei semi d'oro: ogni seme si pianta una volta sola e continua a dare il suo +10%. Resta per sempre.
 // ram: quanti frutti sono maturi su ogni ramo, dal basso verso l'alto; c è la cima, che chiede quattro rami completi su cinque
 const COSTI_RAMO=[4,12,40,130,400],COSTO_CIMA=800,COSTO_LAB=6,RAMO={val:1.25,val2:1.6,vel:1.2,cima:1.5,aiuti:[1.2,1.3],presa:1,volo:.5,oro:.08,ore:1,zolle:8,semi:4,doppio:.25,giganti:.05,miele:.15,cibo:3,aiuto:3};
@@ -123,7 +138,7 @@ const ram=(s,k)=>s.ram?.[k]||0,nuovoRam=()=>({o:0,s:0,p:0,f:0,a:0,l:0,c:0}),RAMI
 const costoRamo=(k,i)=>k=='c'?COSTO_CIMA:k=='l'?COSTO_LAB:COSTI_RAMO[i],spesiR=s=>RAMI.reduce((t,k)=>t+COSTI_RAMO.slice(0,ram(s,k)).reduce((a,b)=>a+b,0),0)+ram(s,'c')*COSTO_CIMA+ram(s,'l')*COSTO_LAB,liberiR=s=>Math.max(0,s.gold-spesiR(s));
 const chiusoR=(s,k)=>k=='p'?s.runs<PODERI_POLLAIO:k=='f'?s.runs<PODERI_FRUTTETO:k=='c'&&RAMI.filter(r=>ram(s,r)>4).length<CIMA_R,haAlbero=s=>s.runs>0;
 const maturaR=(s,k)=>haAlbero(s)&&!chiusoR(s,k)&&ram(s,k)<ALBERO[k].f.length&&liberiR(s)>=costoRamo(k,ram(s,k)); // si può piantare adesso
-const valR=(s,k)=>{const l=ram(s,k);return(l>=(k=='o'?2:1)?RAMO.val:1)*(l>4?RAMO.val2:1)*(ram(s,'c')?RAMO.cima:1)},velR=(s,k)=>ram(s,k)>2?RAMO.vel:1,sveltiR=s=>(ram(s,'a')>2?RAMO.aiuti[0]:1)*(ram(s,'a')>4?RAMO.aiuti[1]:1);
+const valR=(s,k)=>{const l=ram(s,k);return(l>=(k=='o'?2:1)?RAMO.val:1)*(l>4?RAMO.val2:1)*(ram(s,'c')?RAMO.cima:1)*pd(s,k)*pd(s,'val')},velR=(s,k)=>(ram(s,k)>2?RAMO.vel:1)*pd(s,'vel'),sveltiR=s=>(ram(s,'a')>2?RAMO.aiuti[0]:1)*(ram(s,'a')>4?RAMO.aiuti[1]:1)*pd(s,'aiuti');
 const passoAiuto=(s,l)=>ogni(l)/sveltiR(s),finestra=s=>FINESTRA+(ram(s,'s')>1?RAMO.presa:0);
 // quello che si trova già pronto: vale subito e all'inizio di ogni podere, senza togliere niente
 function dote(s){while(ram(s,'o')>0&&s.plots.length<RAMO.zolle)s.plots.push(null);if(ram(s,'o')>0)s.unl=Math.max(s.unl,RAMO.semi);if(ram(s,'s')>3)while(s.st.canne.length<2)s.st.canne.push(null);
@@ -405,4 +420,4 @@ const OFFERTE={dia:{min:12},doppio:{min:2.5,sec:300},rari:{min:2,q:12},voce:{min
 const nuovoCarro=()=>({t:0,resta:0,off:[],sf:0,n:0,visto:0}); // t: quando torna, sf: semine fortunate rimaste, n: affari fatti
 const tondoM=v=>{const k=10**Math.max(0,Math.floor(Math.log10(v||1))-1);return Math.max(50,Math.round(v/k)*k)};
 const nuoveOfferte=(s,caso=Math.random)=>{const L=Object.keys(OFFERTE).filter(k=>!OFFERTE[k].se||OFFERTE[k].se(s));while(L.length>3)L.splice(Math.floor(caso()*L.length),1);return L.map(k=>({k,v:tondoM(resaR(s)*60*OFFERTE[k].min),ok:0}))};
-if(typeof module!='undefined')module.exports={INCROCI,haIncroci,apertoI,pronteI,sceltoI,durataI,valoreI,costoI,costoLivI,sogliaI,maestriaI,PIU_I,MAX_I,ritmoOffI,FRUTTA,FRUTTETI,COSTI_ALBERI,MAXALBERI,MIGLIORIE_FR,haFrutteto,PODERI_FRUTTETO,CASA_FRUTTETO,quotaMiele,voloApi,PIENA,costoLivFr,costoMigFr,prezzoFr,durataFr,ritmoOffFr,maestriaFr,sogliaFr,LETTERE,LETTERE_R,TOT_R,CON_ALBERO,FAMA,OFFERTE,tondoM,nuoveOfferte,haMerc,PAUSA_M,SOSTA_M,COLOSSI,premioColosso,scegliColosso,haColossi,nuovaLotta,passoLotta,ATTESA_COL,avversari,postoF,ritmoF,sabato,garaDi,PUNTI_F,GARE,dote,ram,ALBERO,RAMI,CIMA_R,doppioO,doppiaF,bonusVolo,pGigante,pOro,ciboMax,FRUTTI_R,costoRamo,maturaR,liberiR,spesiR,nuovoRam,passoAiuto,guadagnati,dovuti,ritira,CHIAVI_P,DECORAZIONI,POSTI_D,haDec,nuoveDec,bellezza,STAGIONI,METEO,GIORNI_S,PIU_STAGIONE,haMeteo,nuovoMeteo,stagione,fineStagione,diStagione,tempoOra,effettoDi,previsioni,effetto,valeP,FAMA,fama,famaS,RARI,FORTUNA_R,rarita,trovatiR,DONI,haDono,moneteDono,moltiplicaM,resaM,haAlbum,totO,totA,STELLE_MAX,OBIETTIVI,sogliaA,scegliMomento,moltM,haMomento,haRichieste,postiR,resaR,premioR,nuovaRichiesta,ATTESA_R,GALLINE,COSTI_NIDI,MIGLIORIE_PO,costoLivU,costoMigU,prezzoU,durataU,mediaOro,ritmoOffU,haPollaio,costoCasa,rincaro,CASA_STAGNO,PESCI,COSTI_CANNE,MIGLIORIE_ST,costoLivP,costoMigP,prezzoP,durataP,mediaTaglia,ritmoOffP,COLTURE,RIPARAZIONI,MIGLIORIE,MAXZOLLE,nuovo,costoZolla,costoLiv,costoMig,prezzo,durata,ogni,semiOro,ritmoOff,oreOff,oreS,quotaS,PERM,conBonus,oraT,quotaT};
+if(typeof module!='undefined')module.exports={CARATTERI,PODERI_SCELTA,proponiP,pd,INCROCI,haIncroci,apertoI,pronteI,sceltoI,durataI,valoreI,costoI,costoLivI,sogliaI,maestriaI,PIU_I,MAX_I,ritmoOffI,FRUTTA,FRUTTETI,COSTI_ALBERI,MAXALBERI,MIGLIORIE_FR,haFrutteto,PODERI_FRUTTETO,CASA_FRUTTETO,quotaMiele,voloApi,PIENA,costoLivFr,costoMigFr,prezzoFr,durataFr,ritmoOffFr,maestriaFr,sogliaFr,LETTERE,LETTERE_R,TOT_R,CON_ALBERO,FAMA,OFFERTE,tondoM,nuoveOfferte,haMerc,PAUSA_M,SOSTA_M,COLOSSI,premioColosso,scegliColosso,haColossi,nuovaLotta,passoLotta,ATTESA_COL,avversari,postoF,ritmoF,sabato,garaDi,PUNTI_F,GARE,dote,ram,ALBERO,RAMI,CIMA_R,doppioO,doppiaF,bonusVolo,pGigante,pOro,ciboMax,FRUTTI_R,costoRamo,maturaR,liberiR,spesiR,nuovoRam,passoAiuto,guadagnati,dovuti,ritira,CHIAVI_P,DECORAZIONI,POSTI_D,haDec,nuoveDec,bellezza,STAGIONI,METEO,GIORNI_S,PIU_STAGIONE,haMeteo,nuovoMeteo,stagione,fineStagione,diStagione,tempoOra,effettoDi,previsioni,effetto,valeP,FAMA,fama,famaS,RARI,FORTUNA_R,rarita,trovatiR,DONI,haDono,moneteDono,moltiplicaM,resaM,haAlbum,totO,totA,STELLE_MAX,OBIETTIVI,sogliaA,scegliMomento,moltM,haMomento,haRichieste,postiR,resaR,premioR,nuovaRichiesta,ATTESA_R,GALLINE,COSTI_NIDI,MIGLIORIE_PO,costoLivU,costoMigU,prezzoU,durataU,mediaOro,ritmoOffU,haPollaio,costoCasa,rincaro,CASA_STAGNO,PESCI,COSTI_CANNE,MIGLIORIE_ST,costoLivP,costoMigP,prezzoP,durataP,mediaTaglia,ritmoOffP,COLTURE,RIPARAZIONI,MIGLIORIE,MAXZOLLE,nuovo,costoZolla,costoLiv,costoMig,prezzo,durata,ogni,semiOro,ritmoOff,oreOff,oreS,quotaS,PERM,conBonus,oraT,quotaT};

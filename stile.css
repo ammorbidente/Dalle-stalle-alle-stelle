@@ -463,3 +463,9 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 .lab #t-potenzia .nascosta canvas{filter:brightness(0) opacity(.4)}
 #bfiera:not(.pronta) span{background:#ffd23f;color:#2e1c1a}
 #scena .su.cinque{z-index:6}
+/* scelta del podere */
+#foglio.scelta #fcorpo .psub{color:var(--ink);text-align:center;margin:8px 0;font-size:15px}
+.pcarte{display:grid;gap:9px;margin:8px 0 12px}.pcarta{display:grid;grid-template-columns:minmax(0,45%) minmax(0,1fr);gap:11px;align-items:center;width:100%;padding:0;border:0;background:#fffdf6;box-shadow:0 0 0 3px #a9aedb;color:var(--ink);text-align:left;font-family:Nunito,sans-serif}.pcarta>canvas{display:block;width:100%;height:auto;aspect-ratio:3/2;image-rendering:pixelated}.ptesto{display:grid;gap:3px;padding:4px 6px 4px 0}.ptesto b{font:400 23px/1 "Jersey 10",sans-serif;margin-bottom:2px}.psu{font-size:16px;font-weight:800;line-height:1.2;padding-left:17px;position:relative}.psu{color:#24702b}.psu::before{content:"";position:absolute;left:1px;top:5px;border:5px solid transparent;border-top:0;border-bottom:8px solid #24702b}
+.pcarta[aria-pressed=true]{box-shadow:0 0 0 3px #11173a,0 0 0 7px #ffd23f;background:#fff3c0}.pnota{display:block;text-align:center;margin-top:5px;font-size:13px}.scelta .pcarta .ptesto{padding-right:8px}
+.casa .pcarta{grid-template-columns:96px minmax(0,1fr);box-shadow:0 0 0 2px #d9a877;margin:6px 2px;width:auto;background:#fff7e6}.casa .ptesto b{font-size:20px;margin:0}.casa .psu{font-size:13.5px}
+@media(max-width:350px){.pcarta{gap:8px}.ptesto b{font-size:20px}.psu{font-size:14px}}@media(max-height:640px){.scelta .pcarta{grid-template-columns:minmax(0,38%) minmax(0,1fr)}}
