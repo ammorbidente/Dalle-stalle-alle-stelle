@@ -114,17 +114,19 @@ addEventListener('pointerdown',()=>{if(!S.musica||!S.name)return;try{ac??=new(wi
 setInterval(musica,300);document.addEventListener('visibilitychange',musica);
 
 // ---------- messaggi
-let msg='',msgT=0,msgK=null;const messaggio=(t,k=null)=>{msg=t;msgK=k;msgT=Date.now()+(k?7000:3200);aiuto()}; // k: la novità della bacheca di cui parla, si apre toccando il messaggio
+let msg='',msgT=0,msgK=null;const messaggio=(t,k=null)=>{msg=t;msgK=k;msgT=Date.now()+(k?7000:3200);aiuto();const A=$('aiuto');if(!calmo&&!A.dataset.g){A.classList.remove('spunta');void A.offsetWidth;A.classList.add('spunta')}}; // k: la novità della bacheca di cui parla, si apre toccando il messaggio
 $('aiuto').onclick=()=>{if(msgK&&Date.now()<msgT){msgT=0;suono(440,554);typeof msgK=='function'?msgK():richieste(msgK)}};
-function aiuto(){let t=msg;if(Date.now()>msgT){if(S.guida)t=passoGuida().t;else if(colT)t=colT;else if(nuT)t=nuT;else if(diaT)t=diaT;else if(spinta)t=spinta.t;else if(zona=='stagno')t=aiutoSt();else if(zona=='pollaio')t=aiutoPo();else if(zona=='frutteto')t=aiutoFr();else{const p=S.plots,n=Date.now(),z=costoZolla(p.length);
+// quanto manca al prossimo acquisto: la scritta e la barra dietro
+let metaQ=null;const suDi=c=>{metaQ=Math.max(0,Math.min(1,S.coins/c));return`${num(S.coins)} / ${num(c)}`};
+function aiuto(){let t=msg;metaQ=null;if(Date.now()>msgT){if(S.guida)t=passoGuida().t;else if(colT)t=colT;else if(nuT)t=nuT;else if(diaT)t=diaT;else if(spinta)t=spinta.t;else if(zona=='stagno')t=aiutoSt();else if(zona=='pollaio')t=aiutoPo();else if(zona=='frutteto')t=aiutoFr();else{const p=S.plots,n=Date.now(),z=costoZolla(p.length);
  if(!S.life&&!quanti())t=p[0]?(n>=p[0].e?'È pronta! Tocca la zolla per raccogliere.':'La carota cresce: pochi secondi...'):'Tocca la zolla per seminare.';
  else if(!S.life)t='Ora vendi il raccolto, qui sotto.';
- else if(p.length<3)t=S.coins>=z?'Puoi comprare una zolla: tocca il cartello.':`Prossima zolla: ${num(S.coins)} / ${num(z)} monete`;
- else if(S.unl<3){const c=COLTURE[S.unl];t=S.coins>=c.sblocco?`Puoi sbloccare: ${c.n}! Tocca la semente qui sotto.`:`Prossima semente, ${c.n}: ${num(S.coins)} / ${num(c.sblocco)}`}
- else if(!S.runs&&S.house<CASA_STAGNO&&(!S.up.racc||!S.up.semi)){const [k,n]=S.up.racc?['semi','Coniglietto che semina da solo']:['racc','Marmotta che raccoglie da sola'],c=costoMig(S,k);t=S.coins>=c?'Puoi avere un aiutante: tocca Migliora!':`${n}: ${num(S.coins)} / ${num(c)}`}
- else if(S.house<12){const c=RIPARAZIONI[S.house],k=costoCasa(S);t=S.coins>=k?`Puoi permetterti: ${c[0].toLowerCase()}!`:`${c[0]}: ${num(S.coins)} / ${num(k)}`}
+ else if(p.length<3)t=S.coins>=z?'Puoi comprare una zolla: tocca il cartello.':`Prossima zolla: ${suDi(z)} monete`;
+ else if(S.unl<3){const c=COLTURE[S.unl];t=S.coins>=c.sblocco?`Puoi sbloccare: ${c.n}! Tocca la semente qui sotto.`:`Prossima semente, ${c.n}: ${suDi(c.sblocco)}`}
+ else if(!S.runs&&S.house<CASA_STAGNO&&(!S.up.racc||!S.up.semi)){const [k,n]=S.up.racc?['semi','Coniglietto che semina da solo']:['racc','Marmotta che raccoglie da sola'],c=costoMig(S,k);t=S.coins>=c?'Puoi avere un aiutante: tocca Migliora!':`${n}: ${suDi(c)}`}
+ else if(S.house<12){const c=RIPARAZIONI[S.house],k=costoCasa(S);t=S.coins>=k?`Puoi permetterti: ${c[0].toLowerCase()}!`:`${c[0]}: ${suDi(k)}`}
  else t='La casa è completa! Tocca Prestigio per ripartire più forte.'}}
- if($('aiuto').textContent!=t)$('aiuto').textContent=t;$('aiuto').classList.toggle('tocca',!!msgK&&Date.now()<msgT)}
+ if($('aiuto').textContent!=t)$('aiuto').textContent=t;const A=$('aiuto'),vivo=Date.now()<msgT;A.classList.toggle('tocca',!!msgK&&vivo);A.classList.toggle('cartel',vivo);A.classList.toggle('meta',!vivo&&metaQ!=null);if(metaQ!=null)A.style.setProperty('--p',Math.floor(metaQ*100)+'%')}
 function fluttua(x,y,t,c=''){const e=el('span','su '+c,t);const grande=c.startsWith('cinque');if(grande)e.dataset.t='x5!';e.style.left=x+'%';e.style.top=y+'px';$('scena').append(e);setTimeout(()=>e.remove(),c=='piccolo'?1400:grande?1600:900);return e}
 const su=(i,t,c)=>zona=='orto'&&fluttua((5+i%4*34+16)/1.44,(Y0+(i/4|0)*23)*scala(),t,c);
 
@@ -500,7 +502,7 @@ const pagina2=(t,q)=>{const e=el('h3','pagina',t);e.append(el('small','',q));ret
 function viste(x,px){const v=el('div','cviste');px.forEach((o,i)=>{const d=el('div');d.append(icona(o));if(px[1])d.append(el('small','',i?'Dopo':'Adesso'));v.append(d)});x.append(v);return v}
 function confronto(x,voci){const cf=el('div','pconf'+(voci[1]?'':' uno'));voci.forEach(([t,n],i)=>{const d=el('div');d.append(el('small','',t),el('b','',n));if(i)cf.append(el('i','','➜'));cf.append(d)});x.append(cf)}
 // pulsante dei lavori: mentre si risparmia si riempie
-function lavoro(piede,nome,d,k,quanto,parola){const z=el('button','compra largo lavoro'),p=el('span','prezzo'),t=el('div','ctit');z.append(p);t.append(el('b','cnome',nome),el('span','',quanto));piede.append(t,el('small','',d),z);righeF.push(()=>{const si=S.coins>=k;testo(p,si?`${parola}: ${num(k)} monete`:`${num(S.coins)} / ${num(k)} monete`);z.style.setProperty('--p',Math.min(100,S.coins/k*100|0)+'%');z.disabled=!si});return z}
+function lavoro(piede,nome,d,k,quanto,parola){const z=el('button','compra largo lavoro'),p=el('span','prezzo'),t=el('div','ctit');z.append(p);t.append(el('b','cnome',nome),el('span','',quanto));piede.append(t,el('small','',d),z);righeF.push(()=>{const si=S.coins>=k;testo(p,si?`${parola}: ${num(k)} monete`:`${suDi(k)} monete`);z.style.setProperty('--p',Math.min(100,S.coins/k*100|0)+'%');z.disabled=!si});return z}
 // stagno e pollaio: stessa finestra, cambiano disegni e parole
 const volteF=v=>'x'+(Math.round(v*100)/100+'').replace('.',',');
 function schedaZona(o){const n=o.posti().length;apri(o.titolo,x=>{$('foglio').className='prest casa';const fine=n>=o.max;
@@ -875,8 +877,8 @@ const costoStagno=()=>S.st.canne.length<MAXCANNE?COSTI_CANNE[S.st.canne.length]:
 function aiutoSt(){const st=S.st,n=Date.now(),tot=st.cnt.reduce((a,b)=>a+b,0),ab=st.canne.some(p=>p&&n>=p.e);
  if(tot<3)return !ab&&st.canne.some(p=>!p)?'Tocca la postazione per lanciare la lenza.':ab?'Abbocca! Tocca subito per il bonus al volo!':'Aspetta che il galleggiante affondi...';
  const nc=costoStagno(),np=st.unl<PESCI.length?PESCI[st.unl].sblocco:1/0;
- if(np<=nc&&np<1/0)return S.coins>=np?`Puoi sbloccare: ${PESCI[st.unl].n}! Tocca il pesce qui sotto.`:`Prossimo pesce, ${PESCI[st.unl].n}: ${num(S.coins)} / ${num(np)}`;
- if(nc<1/0)return S.coins>=nc?'Puoi ampliare lo stagno e avere una canna in più!':`Stagno più grande: ${num(S.coins)} / ${num(nc)} monete`;
+ if(np<=nc&&np<1/0)return S.coins>=np?`Puoi sbloccare: ${PESCI[st.unl].n}! Tocca il pesce qui sotto.`:`Prossimo pesce, ${PESCI[st.unl].n}: ${suDi(np)}`;
+ if(nc<1/0)return S.coins>=nc?'Puoi ampliare lo stagno e avere una canna in più!':`Stagno più grande: ${suDi(nc)} monete`;
  return 'Tira su il pesce appena abbocca: vale di più!'}
 
 // aiutanti: la lontra tira su, il ranocchio rilancia
@@ -1055,8 +1057,8 @@ function aiutoPo(){const po=S.po,tot=po.cnt.reduce((a,b)=>a+b,0);
  if(po.cibo<=0)return 'Mangiatoia vuota: le galline vanno a metà velocità! Toccala per riempirla.';
  if(tot<3)return po.nidi.some(p=>p&&quanteUova(p))?'Un uovo! Tocca il nido per raccoglierlo.':'La gallina sta per fare l\'uovo: aspetta un po\'...';
  const nc=costoPollaio(),np=po.unl<GALLINE.length?GALLINE[po.unl].sblocco:1/0;
- if(np<=nc&&np<1/0)return S.coins>=np?`Puoi sbloccare: ${GALLINE[po.unl].n}! Toccala qui sotto.`:`Prossima gallina, ${GALLINE[po.unl].n}: ${num(S.coins)} / ${num(np)}`;
- if(nc<1/0)return S.coins>=nc?'Puoi ingrandire il pollaio e avere un nido in più!':`Pollaio più grande: ${num(S.coins)} / ${num(nc)} monete`;
+ if(np<=nc&&np<1/0)return S.coins>=np?`Puoi sbloccare: ${GALLINE[po.unl].n}! Toccala qui sotto.`:`Prossima gallina, ${GALLINE[po.unl].n}: ${suDi(np)}`;
+ if(nc<1/0)return S.coins>=nc?'Puoi ingrandire il pollaio e avere un nido in più!':`Pollaio più grande: ${suDi(nc)} monete`;
  return `Nei nidi si accumulano fino a ${MAXUOVA} uova: raccoglile!`}
 function aggiornaPo(){const po=S.po;
  carte('p',bg,GALLINE,po.unl,po.sel,fasciaU,i=>prezzoU(S,i),'depone','Gallina bloccata');
@@ -1146,8 +1148,8 @@ function aiutoFr(){const fr=S.fr,tot=fr.cnt.reduce((a,b)=>a+b,0);
  if(tot<3)return fr.alberi.some(p=>p&&Date.now()>=p.e)?'La frutta è matura! Tocca l\'albero per raccoglierla.':'L\'albero è in fiore: la frutta arriva da sola, aspetta un po\'...';
  if(fr.volo>0)return `Api in volo: la frutta matura al doppio della velocità per ${Math.ceil(fr.volo)} s!`;
  const nc=costoFrutteto(),np=fr.unl<FRUTTA.length?FRUTTA[fr.unl].sblocco:1/0;
- if(np<=nc&&np<1/0)return S.coins>=np?`Puoi sbloccare: ${FRUTTA[fr.unl].n}! Tocca qui sotto.`:`Prossimo frutto, ${FRUTTA[fr.unl].n}: ${num(S.coins)} / ${num(np)}`;
- if(nc<1/0)return S.coins>=nc?'Puoi ingrandire il frutteto e avere un albero in più!':`Frutteto più grande: ${num(S.coins)} / ${num(nc)} monete`;
+ if(np<=nc&&np<1/0)return S.coins>=np?`Puoi sbloccare: ${FRUTTA[fr.unl].n}! Tocca qui sotto.`:`Prossimo frutto, ${FRUTTA[fr.unl].n}: ${suDi(np)}`;
+ if(nc<1/0)return S.coins>=nc?'Puoi ingrandire il frutteto e avere un albero in più!':`Frutteto più grande: ${suDi(nc)} monete`;
  return 'Le api fanno il miele finché la frutta cresce: raccoglila appena è matura!'}
 function aggiornaFr(){const fr=S.fr,n=Date.now();
  carte('f',bfr,FRUTTA,fr.unl,fr.sel,fasciaFr,i=>prezzoFr(S,i),'matura','Frutto bloccato');
