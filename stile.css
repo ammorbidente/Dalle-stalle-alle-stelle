@@ -585,3 +585,32 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 #foglio.mestiere.acq #fcorpo{background:#e2f1f8}.acq .mhero{background:linear-gradient(#5aabd6,#2f7fae);border-color:#1f5f8c}.acq .mhero>div{border-color:#1f5f8c}#fcorpo .acq .mprox,.mestiere.acq #fcorpo .mprox{color:#1b4a66}
 .mestiere.acq .pagina small{background:#b5dcf0;color:#153f59}.acq .mgradi li{background:#d3dfe6;border-color:#aebfca;color:#4a5b66}.acq .mgradi li i{background:#aebfca;color:#2c3b45}.acq .mgradi li.si{background:#fffdf3;border-color:#5fa3c9;color:var(--ink)}.acq .mgradi li.si i{background:#2673a8;color:#fff}.acq .mgradi li.si small{color:#1f5f8c}.acq .mgradi li.poi{background:#fff3c0;border-color:#d9a02e;color:var(--ink)}.acq .mgradi li.poi i{background:#ffd23f;color:#3f3f2c}
 .mban{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.mban div{padding:8px 4px 6px;background:#fffdf3;border:2px solid #5fa3c9;text-align:center}.mban b{display:block;font:400 28px/1 "Jersey 10",sans-serif}.mban small{font-size:13px;font-weight:700}
+
+/* ---------- la X che chiude ogni finestra */
+.testa .xx{flex:none;width:48px;min-height:46px;padding:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 0h2v1h1v1h1v1h1v-1h1v-1h1v-1h2v2h-1v1h-1v1h-1v1h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h-1v1h-1v1h-1v1h-2v-2h1v-1h1v-1h1v-1h-1v-1h-1v-1h-1z'/%3E%3C/svg%3E") center 11px/20px 20px no-repeat var(--rosso);image-rendering:pixelated}
+#fguida.esci{padding-right:14px}
+/* ---------- finestre che compaiono da sole: stessa cornice dei menù, scena incorniciata e testo su un foglietto */
+.pop{border:0;padding:6px;background:var(--legno);--a:4px;clip-path:polygon(0 8px,var(--a) 8px,var(--a) var(--a),8px var(--a),8px 0,calc(100% - 8px) 0,calc(100% - 8px) var(--a),calc(100% - var(--a)) var(--a),calc(100% - var(--a)) 8px,100% 8px,100% calc(100% - 8px),calc(100% - var(--a)) calc(100% - 8px),calc(100% - var(--a)) calc(100% - var(--a)),calc(100% - 8px) calc(100% - var(--a)),calc(100% - 8px) 100%,8px 100%,8px calc(100% - var(--a)),var(--a) calc(100% - var(--a)),var(--a) calc(100% - 8px),0 calc(100% - 8px));box-shadow:inset 0 0 0 3px #7d5430;margin:auto;max-height:calc(100% - 16px);overflow-y:auto}
+:is(#novita,#lavori,#viaggio,#ritorno,#lotta,#pubblicita).pop .testa{justify-content:space-between;gap:8px;background:none;padding:4px 4px 8px 10px}
+:is(#novita,#lavori,#viaggio,#ritorno,#lotta,#pubblicita).pop .testa h2{flex:1;text-align:left;color:var(--oro);font-size:34px;line-height:.95;text-shadow:0 3px #2e1a0c}
+:is(#novita,#lavori,#viaggio,#ritorno,#lotta,#pubblicita).pop .rit{padding:12px 14px 14px;background:var(--carta);box-shadow:inset 0 3px #fffdf3}
+.pop>canvas{border:solid var(--scuro);border-width:3px 3px 0}
+.pop #nfoto{position:relative;overflow:hidden;gap:22px;min-height:150px;margin:-12px -14px 12px;padding:26px 10px 16px;border:solid var(--scuro);border-width:3px 3px 0;background:repeating-conic-gradient(from 0deg at 50% 74%,#ffffff38 0 9deg,#0000 9deg 24deg) 0 0/100% 74% no-repeat,linear-gradient(#7cc6ec,#c9ebf7 74%,#4f9a3a 74%,#4f9a3a calc(74% + 4px),#74c04a calc(74% + 4px))}
+.pop #nfoto.acqua{padding-bottom:22px;background:repeating-linear-gradient(90deg,#ffffff4d 0 14px,#0000 14px 46px) 0 72%/100% 3px no-repeat,repeating-linear-gradient(90deg,#0000 0 24px,#ffffff40 24px 40px,#0000 40px 60px) 0 90%/100% 3px no-repeat,linear-gradient(#a5d8f0 0 38%,#e6f7ff 38%,#e6f7ff calc(38% + 3px),#4a9bcb calc(38% + 3px))}
+.pop #nfoto canvas{filter:drop-shadow(0 4px 0 #0003)}
+:is(#novita,#lavori,#viaggio,#ritorno,#lotta,#pubblicita).pop .rit h3{font-size:31px;color:#7a3d12;margin:0 0 6px}
+.pop .rit>p:not(.rs):not(:empty):not(.sugg){margin:0;padding:9px 12px 11px;background:#fffdf3;border:2px solid #d9bd85;border-bottom-width:4px;font-size:15.5px;line-height:1.35;text-wrap:balance}
+.pop #nok{margin-top:12px;font:400 26px/1 "Jersey 10",sans-serif;min-height:54px}.pop #nok[hidden],.pop .xx[hidden],.pop #lok[hidden]{display:none}
+.pop #vinfo{min-height:66px}.pop #cinfo{min-height:0}
+@media(max-width:350px){:is(#novita,#lavori,#viaggio,#ritorno,#lotta,#pubblicita).pop .testa h2{font-size:28px}:is(#novita,#lavori,#viaggio,#ritorno,#lotta,#pubblicita).pop .rit{padding:10px}.pop #nfoto{margin:-10px -10px 10px;min-height:124px;padding-top:18px}:is(#novita,#lavori,#viaggio,#ritorno,#lotta,#pubblicita).pop .rit h3{font-size:27px}.pop .rit>p:not(.rs):not(:empty):not(.sugg){font-size:14.5px;padding:7px 9px 9px}}
+@media(max-height:640px){.pop #vinfo{min-height:0}}
+/* ---------- cartellini degli effetti speciali */
+.pot{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,-100%);display:flex;align-items:center;gap:7px;padding:4px 10px 6px 5px;white-space:nowrap;color:#fff6da;background:var(--scuro);border:3px solid var(--oro);box-shadow:0 0 0 2px var(--ink),0 5px 0 2px #0005;animation:pot 1.9s ease-out both}
+.pot canvas{width:32px;height:30px;object-fit:contain;padding:2px;background:linear-gradient(#bfe3f2 70%,#86c25a 70%)}
+.pot b{display:block;font:400 21px/.95 "Jersey 10",sans-serif;color:var(--oro)}.pot span{display:block;font:800 12.5px/1.15 Nunito,sans-serif}
+@keyframes pot{0%{transform:translate(-50%,-60%) scale(.5);opacity:0}8%{transform:translate(-50%,-108%) scale(1.08);opacity:1}14%,84%{transform:translate(-50%,-100%);opacity:1}100%{transform:translate(-50%,-125%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pot{animation:none}}
+/* ---------- vendita automatica: colore fisso */
+#azioni #bvendi.auto:disabled{display:flex;align-items:center;justify-content:center;gap:5px;background:#3f7f38;color:#fff6da;border-bottom-color:#0003;font-size:20px;line-height:.9;text-align:left;opacity:1}
+#bvendi.auto canvas{width:34px;height:28px;object-fit:contain;flex:none}
+@media(max-width:350px){#azioni #bvendi.auto:disabled{font-size:17px;gap:3px}#bvendi.auto canvas{width:27px;height:23px}}

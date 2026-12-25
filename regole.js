@@ -68,8 +68,8 @@ const MIGLIORIE={
  rad:{nu:1,n:"Radici forti",d:"Dopo il raccolto, a volte la pianta ricresce da sola partendo da metà",eti:"Ricresce",va:(l,s)=>pct(pRad(s,l)).replace('.',','),c:1e10,k:4,max:10},
  cas:{nu:1,n:"Cassetta scelta",d:"Ogni 20 raccolti, uno vale molto di più",eti:"Vale",va:(l,s)=>'x'+multCas(s,l),c:3e10,k:4,max:10},
  mano:{nu:1,n:"Mano esperta",d:"Il valore sale se raccogli a mano senza fermarti",eti:"Fino a",va:(l,s)=>`+${Math.round(100*piuMano(s,l))}%`,c:1e10,k:4,max:10}};
-// ---------- miglioramenti per chi è avanti (nu): tre per zona, dal terzo podere. Costano molto e ricominciano a ogni podere, come gli altri
-const PODERI_NU=2,haNuoviM=s=>s.runs>=PODERI_NU,siVede=(s,m)=>!m.nu||haNuoviM(s),pct=x=>Math.round(x*1000)/10+'%';
+// ---------- miglioramenti per chi è avanti (nu): tre per zona, con un effetto che scatta ogni tanto. Costano molto e ricominciano a ogni podere, come gli altri
+const pct=x=>Math.round(x*1000)/10+'%';
 const pRad=(s,l=s.up.rad)=>.025*l,multCas=(s,l=s.up.cas)=>l?2+l:1,CASSA_N=20,piuMano=(s,l=s.up.mano)=>.05*l,SERIE_M=20,PAUSA_MANO=4;
 const pAmo=(s,l=s.st.up.amo)=>.03*l,pPast=(s,l=s.st.up.past)=>.04*l,valG=(s,l=s.st.up.rich)=>5+.3*l;
 const maxUova=(s,l=s.po.up.nidi)=>MAXUOVA+l,pGem=(s,l=s.po.up.gem)=>.03*l,ogniGallo=(s,l=s.po.up.gallo)=>Math.max(300-18*l,durataU(s,s.po.sel,.5)*(3-.15*l)); // con le galline lente canta più di rado, sennò varrebbe troppo
@@ -124,7 +124,7 @@ const ogniB=s=>grado(s,'s')>3?180:240,quantiB=s=>Math.min(grado(s,'s')>1?30:20,s
 // quanto vale un pesce del banco: 20 pesci fanno 25 secondi di pesca di tutto lo stagno, almeno un settimo delle canne piene. Col banco grande si guadagna la metà in più
 const valoreB=(s,c)=>{const n=s.st.canne.length,q=Math.max(n/7,25*Math.min(RITMO_MANO.s,n/(durataP(s,c,.5)+GESTO)))*(grado(s,'s')>1?1.5:1);return Math.max(1,Math.round(q*prezzoP(s,c)*mediaTaglia(s)/quantiB(s)))};
 const pezziG=(s,c)=>Math.round(Math.max(4,(25*Math.min(RITMO_MANO.o,s.plots.length/((c>5?durataI(s,c-6,.5):durata(s,c,.5))+GESTO)))*resaG(s)));
-const nuovo=(name='')=>({v:1,cassa:0,eco:9,eq:1,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0,rad:0,cas:0,mano:0},gold:0,spi:{a:0,m:0,o:0,h:0,i:0,n:0},inc:nuovoIncroci(),ram:nuovoRam(),runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),fr:nuovoFrutteto(),mer:{visto:false,fatte:0,r:[]},mom:null,alb:nuovoAlbum(),met:nuovoMeteo(),pod:{k:null,p:[],v:1},mest:nuoviMest(),arr:{o:1,s:1,p:1,f:1},dec:nuoveDec(),col:nuovoColosso(),car:nuovoCarro(),fie:nuovaFiera(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
+const nuovo=(name='')=>({v:1,cassa:0,eco:9,eq:1,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0,rad:0,cas:0,mano:0},gold:0,spi:{a:0,m:0,o:0,h:0,i:0},inc:nuovoIncroci(),ram:nuovoRam(),runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),fr:nuovoFrutteto(),mer:{visto:false,fatte:0,r:[]},mom:null,alb:nuovoAlbum(),met:nuovoMeteo(),pod:{k:null,p:[],v:1},mest:nuoviMest(),arr:{o:1,s:1,p:1,f:1},dec:nuoveDec(),col:nuovoColosso(),car:nuovoCarro(),fie:nuovaFiera(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
 // i primi acquisti restano facili; dopo la soglia ogni passo costa un po' di più del precedente
 const salita=(l,da,k)=>k**Math.max(0,l-da);
 const costoZolla=n=>Math.round(5*2**(n-1)*salita(n,6,1.06));
