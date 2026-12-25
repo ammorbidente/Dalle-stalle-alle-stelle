@@ -108,7 +108,7 @@ const raccontaM=()=>{const g=grado(S),px=gigante(g-1,2);return{titolo:g>1?`Ortol
 function figuraG(g,T){const G=S.mest.gi;if(!G)return;const [x,y]=centroG(G.i),q=Math.max(0,Math.min(1,(T-G.s)/(G.e-G.s))),s=q>=1?2:q>.7?3:q>.35?1:0,c=img(`gg${G.c}-${s}`,()=>gigante(G.c,s)),t=(T-colpoG)/260,B=y+15,su=calmo?0:G.q/COLPI_G*3,nata=(T-(G.s+(G.e-G.s)*[0,.35,1,.7][s]))/300,a=!calmo&&nata<1&&nata>=0?.7+.3*nata+Math.sin(nata*Math.PI)*.12:1;
  g.save();g.translate(x,B-su);if(!calmo)g.transform(1,0,t<1?Math.sin(t*14)*.22*(1-t):Math.sin(T/700)*.035,1,0,0);g.scale(a,a);g.drawImage(c,-(c.width>>1),-c.height);g.restore()}
 function disegnaG(g,T){const G=S.mest.gi;if(!G)return;const [x,y]=centroG(G.i),q=(T-G.s)/(G.e-G.s);const secca=fase()==0;g.drawImage(img('aiuola'+secca,()=>aiuola(secca)),x-33,y-25);
- figuraG(g,T);if(q<1)timerG(x-31,y+13,62,q);else{timerG(x-31,y+13,62,G.q/COLPI_G,'pronto');if(!calmo)for(let j=0;j<5;j++){const l=(T/1000+j/5)%1,k=Math.floor(T/1000+j/5),X=Math.round(x-29+rnd(k,j+7)*58),Y=Math.round(y+10-l*33);g.globalAlpha=1-l;g.fillStyle='#fff3b8';g.fillRect(X-1,Y,3,1);g.fillRect(X,Y-1,1,3);g.globalAlpha=1}}}
+ figuraG(g,T);if(q<1)barraTempo(g,x-31,y+13,62,q);else{barraTempo(g,x-31,y+13,62,G.q/COLPI_G,'pronto');if(!calmo)for(let j=0;j<5;j++){const l=(T/1000+j/5)%1,k=Math.floor(T/1000+j/5),X=Math.round(x-29+rnd(k,j+7)*58),Y=Math.round(y+10-l*33);g.globalAlpha=1-l;g.fillStyle='#fff3b8';g.fillRect(X-1,Y,3,1);g.fillRect(X,Y-1,1,3);g.globalAlpha=1}}}
 // la pagina del mestiere: i gradi e i giganti raccolti. Ci si arriva dalla casa
 function vaiMest(x){if(!grado(S))return;const b=el('button','vaidec vaimest'),t=el('span');t.append(el('b','','Ortolano'),el('small','',grado(S)<GRADI_MAX?`Mestiere, grado ${grado(S)} di ${GRADI_MAX}`:'Mestiere, grado massimo'));b.append(icona(crop(0,2)),t,el('i','','Apri'));b.onclick=()=>{suono(440,554);mestiere()};x.append(b)}
 function mestiere(){apri('Ortolano',x=>{$('foglio').className='mestiere';const g=grado(S);
@@ -378,9 +378,6 @@ const chiama=(T,i)=>{i??=ultimaSpecie<0?Math.random()*3|0:(ultimaSpecie+1+(Math.
 // dal tramonto all'alba passano solo rondini piccole, in stormi da 3, 5 o 7
 // ---------- decorazioni in scena
 let decF='';
-// i timer stanno sempre davanti a tutto: durante la scena si mettono in fila, poi si disegnano per ultimi, sopra decorazioni, piante, animali e meteo. Prendono la stessa luce del resto
-const filaT=[],timerG=(...a)=>filaT.push(a);
-function mostraBarre(g,[r,v,b,a]){for(const q of filaT){barraTempo(g,...q);const [x,y,w]=q;g.fillStyle=`rgba(${r|0},${v|0},${b|0},${a})`;g.fillRect(x+1,y,w-2,7);g.fillRect(x,y+1,1,5);g.fillRect(x+w-1,y+1,1,5)}filaT.length=0}
 function decora(g,z,T,solo){const D=S.dec;for(const [p,,L] of POSTI_D[z]){const k=D.posti[z+'-'+p];if(!L[k]||(p=='collina')!=(solo=='collina'))continue;const n=GIRANO[k]||1,f=n<2||calmo?0:Math.floor(T/(k=='fontana'?260:ventoso()?70:170))%n,o=img('de'+k+f,()=>figD(k,f)),[x,y]=L[k];g.drawImage(o,x,y-o.height)}}
 function accese(g,L){const a=Math.max(0,(L.notte-.3)/.7);if(a)for(const [p,,D] of POSTI_D[zona]){const k=S.dec.posti[zona+'-'+p];if(k!='lampione'&&k!='faro'||!D[k])continue;const X=D[k][0]+(k=='faro'?10:6),Y=D[k][1]-(k=='faro'?36:29);for(const [r,q] of [[14,.1],[9,.16],[5,.3]]){g.fillStyle=`rgba(255,215,110,${q*a})`;g.fillRect(X-r,Y-r,r*2+1,r*2+1)}}}
 // ---------- meteo in scena: ogni cambio dura quattro secondi, prima se ne va il tempo vecchio e poi arriva il nuovo
@@ -437,10 +434,10 @@ function disegna(){if(zona=='stagno')return disegnaStagno();if(zona=='pollaio')r
   if(q>=1&&!calmo){const l=(T/900+i*.37)%1;if(l<.3){const X=x+5+rnd(i,Math.floor(T/900+i*.37)%50)*22|0,Y=y+2+rnd(i+9,Math.floor(T/900+i*.37)%50)*9|0,z=l>.08&&l<.22;g.fillStyle='#fffbd0';g.fillRect(X,Y,1,1);if(z){g.fillRect(X-1,Y,3,1);g.fillRect(X,Y-1,1,3)}}}
   if(p.r&&q>.7&&!calmo)for(let j=0;j<1+p.r;j++){const l=(T/800+j/(1+p.r)+i*.2)%1,k=Math.floor(T/800+j/(1+p.r)+i*.2);g.fillStyle=p.r==4?arcobaleno(rnd(k,j),.7):ALONI[p.r];g.globalAlpha=1-l;g.fillRect(Math.round(x+3+rnd(k,j+20)*26),Math.round(y+13-l*15),l<.5?2:1,l<.5?2:1);g.globalAlpha=1} // qualcosa di speciale sta crescendo
   if(p.c>5&&!calmo)for(let j=0;j<4;j++){const l=(T/1100+j/4+i*.2)%1,k=Math.floor(T/1100+j/4+i*.2),X=Math.round(x+3+rnd(k,j+31)*26),Y=Math.round(y+12-l*17);g.globalAlpha=1-l;g.fillStyle=j%2?'#fff3b8':'#a4f08a';g.fillRect(X,Y,1,1);if(l<.55){g.fillRect(X-1,Y,3,1);g.fillRect(X,Y-1,1,3)}g.globalAlpha=1}
-  if(q<1)timerG(x+1,y+15,30,q)}
+  if(q<1)barraTempo(g,x+1,y+15,30,q)}
  disegnaG(g,T);bestiola('racc',g,T);bestiola('semi',g,T);animaleInScena(g,T);contadino(g,T,f,t);
  g.globalCompositeOperation='source-atop';const [vr,vg,vb,va]=L.velo;g.fillStyle=`rgba(${vr|0},${vg|0},${vb|0},${va})`;g.fillRect(0,0,144,H);g.globalCompositeOperation='source-over';
- luci(g,T,L);sfarfalla(g,T,L);disegnaSorpresa(g,T);particelle(g,T);if(!calmo)uccelli(g,T,L);dietro(g,T,L,f);accese(g,L);meteoScena(g,T,L,H);mostraBarre(g,L.velo);orologio();
+ luci(g,T,L);sfarfalla(g,T,L);disegnaSorpresa(g,T);particelle(g,T);if(!calmo)uccelli(g,T,L);dietro(g,T,L,f);accese(g,L);meteoScena(g,T,L,H);orologio();
  const st=tinta(['#a9a050','#86bd48','#6cc244'][f]);$('campo').style.background=mix(st,'#'+[vr,vg,vb].map(v=>(v|0).toString(16).padStart(2,'0')).join(''),va)}
 // bottoni trasparenti sopra le zolle
 let bz=[];
@@ -930,7 +927,7 @@ function aiutoSt(){const st=S.st,n=Date.now(),tot=st.cnt.reduce((a,b)=>a+b,0),ab
  return 'Tira su il pesce appena abbocca: vale di più!'}
 
 // aiutanti: la lontra tira su, il ranocchio rilancia
-const CUCCIA={lontra:{x:88,y:152},rana:{x:72,y:187}},bestieSt={},contaSt={};
+const CUCCIA={lontra:{x:88,y:152},rana:{x:72,y:187+PRATO}},bestieSt={},contaSt={};
 function azzeraSt(){for(const k in CUCCIA){bestieSt[k]={...CUCCIA[k],i:null};contaSt[k]=0}if(S.st.up.rana)contaSt.rana=-passoAiuto(S,S.st.up.rana)/2;salti.length=0}
 const metaSt=(k,i)=>k=='lontra'?{x:POSTI[i][0]+(i%3==2?-12:12),y:POSTI[i][1]+6}:{x:POSTI[i][0]-7,y:POSTI[i][1]+17};
 function turnoSt(k,n,d){const l=S.st.up[k];if(!l)return;const o=passoAiuto(S,l)/(1+effetto(S,'aiuti')),b=bestieSt[k],C=S.st.canne;b.o=o;contaSt[k]+=d;
@@ -950,7 +947,7 @@ function bestiolaSt(k,g,T){if(!S.st.up[k])return;const b=bestieSt[k],dt=Math.min
  if(k=='lontra'){g.fillStyle='#bfe4f4';g.fillRect(x-8,y-1,16,1);g.fillRect(x-5,y+1,4,1);g.fillRect(x+3,y+1,3,1)}}
 
 // ---------- animali speciali: nessuno occupa il posto degli altri e il loro effetto è nei conti, qui c'è solo la scena
-const CASA_G={riccio:()=>({x:72,y:Math.min(alt()-3,Y0+Math.ceil(S.plots.length/4)*23+19)}),tarta:()=>({x:89,y:189}),gatto:()=>({x:99,y:107}),regina:()=>({x:108,y:160})},bestieG={},ZONA_G={orto:'riccio',stagno:'tarta',pollaio:'gatto',frutteto:'regina'};
+const CASA_G={riccio:()=>({x:72,y:Math.min(alt()-3,Y0+Math.ceil(S.plots.length/4)*23+19)}),tarta:()=>({x:89,y:189+PRATO}),gatto:()=>({x:99,y:107}),regina:()=>({x:108,y:160})},bestieG={},ZONA_G={orto:'riccio',stagno:'tarta',pollaio:'gatto',frutteto:'regina'};
 function animaleInScena(g,T){const k=ZONA_G[zona];if(!S.perm[k])return;const c=CASA_G[k](),b=bestieG[k]??={...c,i:null,pross:T+3000,dx:0},dt=Math.min(.1,(T-(b.ora||T))/1000);b.ora=T;let posa='fermo';
  if(calmo){b.x=c.x;b.y=c.y}
  else{if(k=='riccio'){const P=S.plots,ok=i=>P[i]&&!P[i].g&&P[i].e-T>1800;
@@ -1003,15 +1000,15 @@ function disegnaStagno(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Math
   else{const L=T-p.s<350?(T-p.s)/350:1,by=y+(ab?2:calmo?0:Math.floor(T/700+i)%2),fx=Math.round(px+(x+2-px)*L),fy=Math.round(py+(by-py)*L-Math.sin(L*Math.PI)*16);
    riga2(g,tx+1,ty,fx,fy-3,'#f4f1e4');g.fillStyle='#e8392c';g.fillRect(fx-2,fy-3,5,ab?2:3);if(!ab){g.fillStyle='#fff';g.fillRect(fx-2,fy,5,2)}
    // barra dell'attesa, come nell'orto
-   timerG(x-15,py-1,31,q,ab?'pronto':'')}});
+   barraTempo(g,x-15,py-1,31,q,ab?'pronto':'')}});
  decora(g,'stagno',T);vitaRiva(g,T,n);scuoti(g,T,f);guizza(g,T);bestiolaSt('lontra',g,T);bestiolaSt('rana',g,T);animaleInScena(g,T);
  const P=pescatore,dtp=Math.min(.1,(T-(P.ora||T))/1000);P.ora=T;const dxp=P.meta-P.x,corre=Math.abs(dxp)>.5&&!calmo;if(calmo)P.x=P.meta;else if(corre)P.x+=Math.sign(dxp)*Math.min(Math.abs(dxp),95*dtp);
- const pp=corre?(Math.floor(T/120)%2?'p1f':'p2f'):T<P.fino?P.posa:'f',bo=pp=='f'?Math.floor(T/600)%2:0;g.drawImage(img(`m${f}${pp}${bo}`,()=>man(f,bo,pp)),Math.round(P.x)-3,160-gioia({gioia:P.salto},T));
- for(let j=salti.length-1;j>=0;j--){const a=salti[j],q=(T-a.t)/700;if(q>1){salti.splice(j,1);continue}const o=figR('s',a.c,a.r),z=a.tg==5?1.5:a.tg==2?1.25:1,w=o.width*z,x=a.x+((a.mano?P.x+12:a.x+8)-a.x)*q,y=a.y+((a.mano?168:a.y)-a.y)*q-Math.sin(q*Math.PI)*26;
+ const pp=corre?(Math.floor(T/120)%2?'p1f':'p2f'):T<P.fino?P.posa:'f',bo=pp=='f'?Math.floor(T/600)%2:0;g.drawImage(img(`m${f}${pp}${bo}`,()=>man(f,bo,pp)),Math.round(P.x)-3,160+PRATO-gioia({gioia:P.salto},T));
+ for(let j=salti.length-1;j>=0;j--){const a=salti[j],q=(T-a.t)/700;if(q>1){salti.splice(j,1);continue}const o=figR('s',a.c,a.r),z=a.tg==5?1.5:a.tg==2?1.25:1,w=o.width*z,x=a.x+((a.mano?P.x+12:a.x+8)-a.x)*q,y=a.y+((a.mano?168+PRATO:a.y)-a.y)*q-Math.sin(q*Math.PI)*26;
   g.save();g.translate(Math.round(x),Math.round(y));if(!calmo)g.rotate((q-.5)*1.6);g.drawImage(o,-w/2,-o.height*z/2,w,o.height*z);g.restore();if(q<.4){g.fillStyle='#e6f7ff';for(let i=0;i<6;i++)g.fillRect(Math.round(a.x+(i-2.5)*4*(q+.4)*2),Math.round(a.y-Math.sin(q/.4*Math.PI)*(5+i%3*3)),1,2)}}
  g.globalCompositeOperation='source-atop';const [vr,vg,vb,va]=L.velo;g.fillStyle=`rgba(${vr|0},${vg|0},${vb|0},${va})`;g.fillRect(0,0,144,H);g.globalCompositeOperation='source-over';
  const a=Math.max(0,(L.notte-.3)/.7);if(a){g.fillStyle=`rgba(230,236,255,${.5*a})`;const lx=8+128*Math.max(0,Math.min(1,(L.p-.6)/.37));if(n>2)for(let i=0;i<9;i++){const w=2+(i*7)%5+(calmo?0:Math.round(Math.sin(T/500+i)*1.5));g.fillRect(Math.round(lx-w/2),(n>4?98:134)+i*4,Math.max(1,w),1)}lucciole(g,T,a,H);if(n>4)for(const x of LANTERNE){g.fillStyle=`rgba(255,205,90,${.2*a})`;g.fillRect(x-9,150,20,22);g.fillRect(x-6,153,14,16);g.fillStyle=`rgba(255,225,120,${a})`;g.fillRect(x-1,158,4,6)}}
- luciStagno(g,T,n,a,L.notte);sfarfalla(g,T,L);disegnaSorpresa(g,T);particelle(g,T);if(!calmo)uccelli(g,T,L);dietro(g,T,L,f);accese(g,L);meteoScena(g,T,L,H);mostraBarre(g,L.velo);orologio();
+ luciStagno(g,T,n,a,L.notte);sfarfalla(g,T,L);disegnaSorpresa(g,T);particelle(g,T);if(!calmo)uccelli(g,T,L);dietro(g,T,L,f);accese(g,L);meteoScena(g,T,L,H);orologio();
  $('campo').style.background=mix(tinta(['#a9a050','#86bd48','#6cc244'][f]),'#'+[vr,vg,vb].map(v=>(v|0).toString(16).padStart(2,'0')).join(''),va)}
 
 // bottoni sopra ai galleggianti
@@ -1041,13 +1038,15 @@ function miglioraSt(){apri('Migliora',x=>{const att=['esca','lenza','muli'],aiu=
  pagina(xt,'Attrezzi da pesca');for(const k of att)migliorM(xt,MIGLIORIE_ST[k],k,iconaPot(k),S.st.up,costoMigP);
  pagina(xa,'Aiutanti','lavorano da soli');const w=gruppo(xa,'t2');for(const k of aiu)migliorM(w,MIGLIORIE_ST[k],k,animaleSt(k,k=='rana'?'fermo':'lavoro'),S.st.up,costoMigP,1);
  xa.append(el('p','sugg','Con lontra e ranocchio insieme lo stagno va avanti da solo e rende anche a gioco chiuso.'))})}
-function cambia(z){if(z==zona)return;zona=z;$('bcolosso').hidden=!col||z!='stagno';$('bmerc').hidden=!(S.car.resta>0)||z!='orto';fx.length=0;if(ev){via(30)}guizzo=null;msgT=0;$('scena').querySelectorAll('.su').forEach(e=>e.remove());$('campo').scrollTop=0;cv.setAttribute('aria-label',{orto:'La fattoria',stagno:'Lo stagno',pollaio:'Il pollaio',frutteto:'Il frutteto'}[z]);zolle();aggiorna();disegna();$('campo').scrollTop=z=='orto'?0:999}
+function cambia(z){if(z==zona)return;zona=z;$('bcolosso').hidden=!col||z!='stagno';$('bmerc').hidden=!(S.car.resta>0)||z!='orto';fx.length=0;if(ev){via(30)}guizzo=null;msgT=0;$('scena').querySelectorAll('.su').forEach(e=>e.remove());$('campo').scrollTop=0;cv.setAttribute('aria-label',{orto:'La fattoria',stagno:'Lo stagno',pollaio:'Il pollaio',frutteto:'Il frutteto'}[z]);zolle();aggiorna();disegna();$('campo').scrollTop=vistaZ(z)}
+// all'apertura si vede più in basso possibile, ma con la fila alta libera dai pulsanti e dalla tendina, se è aperta
+function vistaZ(z){if(z=='orto')return 0;const k=scala(),fondo=ALTO_ST*k-$('campo').clientHeight;return Math.max(0,Math.min(fondo,tenda?fondo-(z=='frutteto'?PRATO+7:PRATO)*k:(z=='pollaio'?105:z=='stagno'?92:88)*k-104))}
 $('campo').onscroll=()=>{const y=$('campo').scrollTop;$('vie').style.top=8+y+'px';$('besci').style.top=122+y+'px';$('menu').style.top=40+y+'px';$('bonus').style.top=48+y+'px'};
 for(const b of [$('bzona'),$('bzona2'),$('bzona3')])b.onclick=()=>{suono(330,440);cambia(b.dataset.z)};
 function scopri(){S.st.visto=true;salva(true);suono(392,523,659,784,1047);novita({titolo:'Nuova zona!',acqua:true,foto:[[pesce(1),5],[animaleSt('rana','fermo'),4]],cosa:'Hai scoperto uno stagno!',info:'Per ora è solo una pozza fangosa con una canna. Pesca, guadagna e falla diventare un lago!',tasto:'Vai allo stagno',fai:()=>cambia('stagno')})}
 
 // ========== POLLAIO: le galline depongono da sole; tu raccogli le uova e tieni piena la mangiatoia ==========
-const fattore={x:34,fino:0,posa:''},bestiePo={},contaPo={},TANA={cane:{x:66,y:189},maiale:{x:94,y:189}};
+const fattore={x:34,fino:0,posa:''},bestiePo={},contaPo={},TANA={cane:{x:66,y:189+PRATO},maiale:{x:94,y:189+PRATO}};
 const quanteUova=(p,n=Date.now())=>n<p.e?0:Math.min(MAXUOVA,1+Math.floor((n-p.e)/(p.e-p.s)));
 const cova=i=>{const n=Date.now();S.po.nidi[i]={c:S.po.sel,s:n,e:n+durataU(S,S.po.sel)*1000/(1+effetto(S,'cova')),r:sorteR(S.po.sel)}};
 function azzeraPo(){for(const k in TANA){bestiePo[k]={...TANA[k],i:null};contaPo[k]=0}}
@@ -1084,14 +1083,14 @@ function disegnaPollaio(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Mat
  for(const i of [3,4,5,0,1,2]){const p=po.nidi[i];if(!p)continue;const [x,y]=NIDI[i],q=quanteUova(p,T),fame=po.cibo<=0,v=(T/1000+i*1.7)%5,posa=di==1?'chiude':!calmo&&v<.35&&!q?'giu':'',vicino=!calmo&&!q&&p.e-T<900?Math.floor(T/80)%2:0,su=q&&!calmo?Math.round(Math.abs(Math.sin(T/260+i))*2)+2:fame?-1:0;
   const o=img('ga'+p.c+posa,()=>gallina(p.c,posa));g.drawImage(o,x-11+vicino,y-15-su);g.drawImage(img('nido',()=>NIDO),x-16,y);
   for(let j=0;j<q;j++){const u=figR('p',p.c,j?0:p.r);g.drawImage(u,x-(u.width>>1)+(j-(q-1)/2)*8,y+7-u.height+(calmo?0:Math.floor(T/220+j)%4==0?-1:0))}
-  timerG(x-15,y+7,30,q?1:(T-p.s)/(p.e-p.s),q>=MAXUOVA?'pieno':q?'pronto':fame?'lento':'')}
+  barraTempo(g,x-15,y+7,30,q?1:(T-p.s)/(p.e-p.s),q>=MAXUOVA?'pieno':q?'pronto':fame?'lento':'')}
  // mangiatoia
  {const [x,y]=TROGOLO,q=po.cibo/ciboMax(S);g.fillStyle=INK;g.fillRect(x-1,y,38,10);g.fillRect(x+3,y+10,4,3);g.fillRect(x+29,y+10,4,3);g.fillStyle='#8fa0ab';g.fillRect(x,y+1,36,8);g.fillStyle='#c3ced5';g.fillRect(x,y+1,36,1);g.fillStyle='#4b3a2a';g.fillRect(x+2,y+2,32,5);const h=Math.ceil(q*5);if(h){g.fillStyle='#e8b23a';g.fillRect(x+2,y+7-h,32,h);g.fillStyle='#ffe08a';for(let j=0;j<8;j++)g.fillRect(x+3+j*4,y+7-h,2,1)}}
  bestiolaPo('cane',g,T);bestiolaPo('maiale',g,T);
- {const F=fattore,posa=T<F.fino?F.posa:'',sal=gioia({gioia:F.salto},T),p=sal&&!posa?'r':posa,b=p||calmo?0:Math.floor(T/600)%2;g.drawImage(img(`m${f}${b}${p}`,()=>man(f,b,p)),F.x-3,160-sal)}
+ {const F=fattore,posa=T<F.fino?F.posa:'',sal=gioia({gioia:F.salto},T),p=sal&&!posa?'r':posa,b=p||calmo?0:Math.floor(T/600)%2;g.drawImage(img(`m${f}${b}${p}`,()=>man(f,b,p)),F.x-3,160+PRATO-sal)}
  g.globalCompositeOperation='source-atop';const [vr,vg,vb,va]=L.velo;g.fillStyle=`rgba(${vr|0},${vg|0},${vb|0},${va})`;g.fillRect(0,0,144,H);g.globalCompositeOperation='source-over';
  const a=Math.max(0,(L.notte-.3)/.7);if(a){lucciole(g,T,a,H);if(n>1)for(const x of [16,48]){g.fillStyle=`rgba(255,205,90,${.2*a})`;g.fillRect(x-4,79,15,15);g.fillStyle=`rgba(255,217,102,${.92*a})`;for(const i of [0,4])for(const j of [83,87])g.fillRect(x+i,j,3,3)}}
- sfarfalla(g,T,L);disegnaSorpresa(g,T);particelle(g,T);if(!calmo)uccelli(g,T,L);dietro(g,T,L,f);accese(g,L);meteoScena(g,T,L,H);mostraBarre(g,L.velo);orologio();
+ sfarfalla(g,T,L);disegnaSorpresa(g,T);particelle(g,T);if(!calmo)uccelli(g,T,L);dietro(g,T,L,f);accese(g,L);meteoScena(g,T,L,H);orologio();
  $('campo').style.background=mix(tinta(['#a9a050','#86bd48','#6cc244'][f]),'#'+[vr,vg,vb].map(v=>(v|0).toString(16).padStart(2,'0')).join(''),va)}
 let bn=[],bg=[],bma=null;
 function nidi(){$('nidi').textContent='';bn=[];S.po.nidi.forEach((p,i)=>{const [x,y]=NIDI[i],b=el('button'),s=el('span');b.id='n'+i;Object.assign(b.style,{left:(x-23)/1.44+'%',width:46/1.44+'%',top:(y-16)/ALTO_ST*100+'%',height:30/ALTO_ST*100+'%'});b.append(s);b.onclick=()=>toccaNido(i);$('nidi').append(b);bn.push([b,s])});
@@ -1130,7 +1129,7 @@ function scopriPo(){S.po.visto=true;salva(true);suono(392,523,659,784,1047);novi
 // anteprima per chi crea il gioco: da togliere prima della versione per gli store. La partita vera resta ferma e intatta
 function iniziaProva(){salva(true);prova=JSON.stringify({...S,t:Date.now()});const d=JSON.parse(prova);d.runs=Math.max(d.runs,PODERI_POLLAIO);d.house=Math.max(d.house,10);d.gold=Math.max(d.gold,70);d.coins=Math.max(d.coins,1e11);d.st={...d.st,visto:true};d.po={...nuovoPollaio(),visto:true};d.t=0;carica(d);riprendi();cambia('pollaio');messaggio('Prova: la tua partita è al sicuro.')}
 // ========== FRUTTETO: gli alberi rifanno la frutta da soli; le api riempiono l'arnia e, quando si prende il miele, volano a far maturare tutto più in fretta ==========
-const fruttaiolo={x:34,fino:0,posa:''},bestieFr={},contaFr={},TANA_FR={scoia:{x:64,y:190},orso:{x:86,y:190}};
+const fruttaiolo={x:34,fino:0,posa:''},bestieFr={},contaFr={},TANA_FR={scoia:{x:64,y:190+PRATO},orso:{x:86,y:190+PRATO}};
 // foglie, petali o neve che cadono da un albero da frutto
 function scuotiF(i){const [x,y]=ALBERI[i],C=FOGLIE_F[STG];if(STG=='inverno')nevica(x-15,y-38,30,14,8);else{schizzo(x,y-24,[C[1],C[2],C[0]],7,.8);if(STG=='primavera')petali(x-13,y-34,26,12,3)}}
 const cresci=i=>{const n=Date.now();S.fr.alberi[i]={c:S.fr.sel,s:n,e:n+durataFr(S,S.fr.sel)*1000/(1+effetto(S,'cresce')),r:sorteR(S.fr.sel)}};
@@ -1173,14 +1172,14 @@ function disegnaFrutteto(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Ma
  g.drawImage(img('bgfr'+f+n,()=>sfondoFrutteto(f,n)),0,0);decora(g,'frutteto',T);scuoti(g,T,f);
  // alberi, dal fondo in avanti: in fiore, con i frutti acerbi, maturi
  for(const i of [3,4,5,0,1,2]){const p=fr.alberi[i];if(!p)continue;const [x,y]=ALBERI[i],q=(T-p.s)/(p.e-p.s),st=q>=1?2:q>.45?1:0,r=st>1?p.r||0:0,o=img(`al${p.c}${st}${r}`,()=>alberoF(p.c,st,r)),an=calmo?0:st>1?Math.sin(T/260+i)*.035:fr.volo>0?Math.sin(T/60+i)*.02:0;
-  g.save();g.translate(x,y+1);if(an)g.transform(1,0,an,1,0,0);g.drawImage(o,-20,-o.height);g.restore();timerG(x-15,y+1,30,Math.min(1,q),q>=1?'pronto':'')}
- {const [x,y]=ARNIA,q=fr.miele/PIENA,h=Math.min(6,Math.floor(q*6)),pieno=q>=1,o=img('ar'+(pieno?7:h),()=>arnia(pieno?1:Math.min(.99,h/6))),b=pieno&&!calmo?Math.round(Math.abs(Math.sin(T/260))*2):0;g.drawImage(o,x-12,y-o.height-b);timerG(x-13,y-1,26,q,pieno?'pronto':'')}
+  g.save();g.translate(x,y+1);if(an)g.transform(1,0,an,1,0,0);g.drawImage(o,-20,-o.height);g.restore();barraTempo(g,x-15,y+1,30,Math.min(1,q),q>=1?'pronto':'')}
+ {const [x,y]=ARNIA,q=fr.miele/PIENA,h=Math.min(6,Math.floor(q*6)),pieno=q>=1,o=img('ar'+(pieno?7:h),()=>arnia(pieno?1:Math.min(.99,h/6))),b=pieno&&!calmo?Math.round(Math.abs(Math.sin(T/260))*2):0;g.drawImage(o,x-12,y-o.height-b);barraTempo(g,x-13,y-1,26,q,pieno?'pronto':'')}
  bestiolaFr('scoia',g,T);bestiolaFr('orso',g,T);
- {const F=fruttaiolo,posa=T<F.fino?F.posa:'',sal=gioia({gioia:F.salto},T),p=sal&&!posa?'r':posa,b=p||calmo?0:Math.floor(T/600)%2;g.drawImage(img(`m${f}${b}${p}`,()=>man(f,b,p)),F.x-3,160-sal)}
+ {const F=fruttaiolo,posa=T<F.fino?F.posa:'',sal=gioia({gioia:F.salto},T),p=sal&&!posa?'r':posa,b=p||calmo?0:Math.floor(T/600)%2;g.drawImage(img(`m${f}${b}${p}`,()=>man(f,b,p)),F.x-3,160+PRATO-sal)}
  sciame(g,T,L);animaleInScena(g,T);
  g.globalCompositeOperation='source-atop';const [vr,vg,vb,va]=L.velo;g.fillStyle=`rgba(${vr|0},${vg|0},${vb|0},${va})`;g.fillRect(0,0,144,H);g.globalCompositeOperation='source-over';
  const a=Math.max(0,(L.notte-.3)/.7);if(a)lucciole(g,T,a,H);
- sfarfalla(g,T,L);disegnaSorpresa(g,T);particelle(g,T);if(!calmo)uccelli(g,T,L);dietro(g,T,L,f);accese(g,L);meteoScena(g,T,L,H);mostraBarre(g,L.velo);orologio();
+ sfarfalla(g,T,L);disegnaSorpresa(g,T);particelle(g,T);if(!calmo)uccelli(g,T,L);dietro(g,T,L,f);accese(g,L);meteoScena(g,T,L,H);orologio();
  $('campo').style.background=mix(tinta(['#a9a050','#86bd48','#6cc244'][f]),'#'+[vr,vg,vb].map(v=>(v|0).toString(16).padStart(2,'0')).join(''),va)}
 let bal=[],bfr=[],bar=null;
 function alberi(){$('alberi').textContent='';bal=[];const posa=(b,x,y,w,h)=>Object.assign(b.style,{left:(x-w/2)/1.44+'%',width:w/1.44+'%',top:(y-h)/ALTO_ST*100+'%',height:h/ALTO_ST*100+'%'});
@@ -1206,7 +1205,7 @@ function aggiornaFr(){const fr=S.fr,n=Date.now();
  if(bar){const q=Math.floor(fr.miele/PIENA*100);testo(bar[1],q>99?'Miele!':'');classe(bar[1],q>99?'gesto miele':'');const a=q>99?'Arnia piena: tocca per prendere il miele':`Arnia, piena al ${Math.floor(q/10)*10}%`;if(bar[0].ariaLabel!=a)bar[0].ariaLabel=a}}
 // il frutteto intero, con gli alberi carichi: per le finestre
 const frutteto=(n,f)=>{const o=new Px(144,ALTO_ST);o.put(sfondoFrutteto(f,n),0,0);for(const i of [3,4,5,0,1,2])if(i<n){const a=alberoF(S.fr.sel,2);o.put(a,ALBERI[i][0]-20,ALBERI[i][1]+1-a.h)}const a=arnia(.7);return o.put(a,ARNIA[0]-12,ARNIA[1]-a.h)};
-const GIU_FR=[0,82,82,64,50,42,42],vistaFr=(n,f,giu)=>{const o=new Px(LW,LH);return o.put(frutteto(n,f),-5,-giu)};
+const GIU_FR=[0,86,86,68,50,36,36],vistaFr=(n,f,giu)=>{const o=new Px(LW,LH);return o.put(frutteto(n,f),-5,-giu)};
 const SCENE_FR=[null,['Tutto pulito!','lancio',['#6d7a35','#8a5630']],['Che bel muretto!','pioggia',['#b6c0c4','#8a959b']],['Che fioritura!','pittura',['#ff9fb8','#ffd84a','#a67be0']],['Arrivano le api!','vortice',['#ffc92e','#3a2214']],['Che meraviglia!','cascata',['#a67be0','#d3b4f7','#ffd23f']]];
 function ampliaFr(n){const giu=GIU_FR[n];scena({st:n,fr:true,f0:fase(),f1:fase(),s:SCENE_FR[n],a:f=>['fa'+f+n+S.fr.sel,()=>vistaFr(n,f,giu)],b:f=>['fb'+f+n+S.fr.sel,()=>vistaFr(n+1,f,giu)],x:0,y:0,lato:6},FRUTTETI[n].fai,'Si comincia!')}
 const schedaFrutteto=()=>schedaZona({titolo:'Il tuo frutteto',posti:()=>S.fr.alberi,max:MAXALBERI,livelli:FRUTTETI,costi:COSTI_ALBERI,cosa:'Alberi',uno:'albero',fama:S.eq?[[COIN,'In ogni zona tutto vale',n=>1+FAMA.albero*(n-1)]]:[[crop(2,2),'Tutti gli altri prodotti valgono',n=>1+FAMA_V.albero*(n-1)]],vista:(k,n)=>vistaFr(k,fase(),GIU_FR[n]),nuovo:n=>cresci(n),festa:n=>ampliaFr(n),finito:'Il frutteto è al completo!',come:'Come funziona',
@@ -1642,7 +1641,7 @@ function sorpresa(d){if(!libero()||S.guida||col)return; // con una finestra aper
  if(ev){ev.eta+=d;if(ev.eta>DURATA_EVENTO)via();return}
  S.evento-=d;if(S.evento<=0)appare()}
 function appare(tipo){const st=zona=='stagno';tipo??=Math.random()<.5?'pacco':st?'ostrica':'talpa';
- ev={tipo,eta:0,nato:Date.now(),x:tipo=='pacco'?caso(34,110):tipo=='talpa'?caso(20,78):caso(108,126),suolo:tipo=='pacco'?(st?106:112):tipo=='talpa'?(zona=='pollaio'?190:115):188};if(zona=='pollaio')ev.x=tipo=='pacco'?caso(78,100):caso(12,24);if(zona=='frutteto'){ev.x=tipo=='pacco'?caso(92,100):caso(10,20);ev.suolo=tipo=='pacco'?142:190}
+ ev={tipo,eta:0,nato:Date.now(),x:tipo=='pacco'?caso(34,110):tipo=='talpa'?caso(20,78):caso(108,126),suolo:tipo=='pacco'?(st?106:112):tipo=='talpa'?(zona=='pollaio'?190+PRATO:115):188+(zona=='orto'?0:PRATO)};if(zona=='pollaio')ev.x=tipo=='pacco'?caso(78,100):caso(12,24);if(zona=='frutteto'){ev.x=tipo=='pacco'?caso(92,100):caso(10,20);ev.suolo=tipo=='pacco'?150:190+PRATO}
  $('evento').ariaLabel={talpa:'Una talpa con un diamante: tocca',pacco:'Un pacco con dei diamanti: tocca',ostrica:'Un\'ostrica con un diamante: tocca'}[tipo];$('evento').hidden=false;suono(1047,1319);messaggio({talpa:'Una talpa ha trovato un diamante! Toccala.',pacco:'Arriva un pacco dal cielo! Toccalo.',ostrica:'Un\'ostrica luccica sulla riva! Toccala.'}[tipo])}
 function disegnaSorpresa(g,T){if(!ev)return;const o=img('so'+ev.tipo,SORPRESE[ev.tipo]),t=(T-ev.nato)/1000,sparisce=ev.eta>DURATA_EVENTO-4&&!calmo&&Math.floor(T/160)%2;let x=ev.x,y=ev.suolo,gira=0;
  if(ev.tipo=='pacco'){const q=calmo?1:Math.min(1,ev.eta/10);y=8+(ev.suolo-8)*q;if(q<1){x+=Math.sin(t*1.3)*7;gira=Math.sin(t*1.3+.6)*.12}}
@@ -1745,13 +1744,13 @@ function passoDec(){const D=S.dec,P=D.posti,largo=S.house>11,k=JSON.stringify([P
 // il pulsante dentro alle finestre Casa, Stagno e Pollaio
 function vaiDec(x,z){if(!S.dec.visto)return;const b=el('button','vaidec'+(nuoveD(z).length?' nuovo':'')),t=el('span');t.append(el('b','','Decorazioni'),el('small','',`${bellezza(S)} su ${TOT_DEC}, tutto vale +${bellezza(S)}%`));b.append(icona(VASO),t,el('i','','Apri'));b.onclick=()=>{suono(440,554);decorazioni(z)};x.append(b)}
 // la zona in piccolo, con quello che è in mostra
-function quadroD(c,z){const g=c.getContext('2d'),f=fase(),y0=z=='orto'?22:44,T=Date.now();c.width=144;c.height=z=='orto'?86:148;g.drawImage(cieloD(f),0,0);g.translate(0,-y0);
+function quadroD(c,z){const g=c.getContext('2d'),f=fase(),y0=z=='orto'?22:44,T=Date.now();c.width=144;c.height=z=='orto'?86:148+PRATO;g.drawImage(cieloD(f),0,0);g.translate(0,-y0);
  if(z=='orto'){g.drawImage(img(`bg${f}`,()=>sfondo(f,122+6*23+4)),0,-TAGLIO);decora(g,z,T,'collina');g.drawImage(img('h'+S.house,()=>house(S.house)),4,40-TAGLIO)}
  else if(z=='frutteto')g.drawImage(img('vf'+f+S.fr.alberi.length+S.fr.sel,()=>frutteto(S.fr.alberi.length,f)),0,0);else{const n=(z=='stagno'?S.st.canne:S.po.nidi).length;g.drawImage(z=='stagno'?img('bgst'+f+n,()=>sfondoStagno(f,n)):img('bgpo'+f+n,()=>sfondoPollaio(f,n)),0,0)}decora(g,z,T)}
 const cieloD=f=>img('cid'+f,()=>cielo(CIELO_S[STG]||CIELO[f]));
 const NOMI_P={casa:'Casa',alberi:'Alberi',collina:'Collina',cima:'Tetto',tetto:'Colore',riva:'Riva',dietro:'Dietro',aia:'Aia',recinto:'Recinto',prato:'Prato',muretto:'Muretto'};
 function decorazioni(z){const Z=[['orto','Orto',crop(1,2)],...(haStagno(S)?[['stagno','Stagno',pesce(1)]]:[]),...(haPollaio(S)?[['pollaio','Pollaio',gallina(0)]]:[]),...(haFrutteto(S)?[['frutteto','Frutteto',frutta(4)]]:[])],D=S.dec;scelta.deco=Math.max(0,Z.findIndex(q=>q[0]==z));
- apri('Decorazioni',x=>{const B=schede(x,'deco',Z.map(([k,n,p])=>['d'+k,n,p,()=>nuoveD(k).length]));$('foglio').classList.add('deco');Z.forEach(([z],i)=>{const b=B[i],q=el('div','dvista'),t=el('div','dtot'),n=el('b'),pc=el('strong'),c=el('canvas','quadrod'),W=el('div','dgruppi'),te=el('div','dtesta'),po=el('div','dposti'),ba=el('div','barra'),bi=el('i');c.width=144;c.height=z=='orto'?86:148;ba.append(bi);t.append(icona(VASO),n,el('small','','decorazioni'),ba,pc,el('small','','su tutto'));c.setAttribute('role','img');c.ariaLabel='La zona con le decorazioni in mostra';q.append(c,t);te.append(q,po);b.append(te,W);
+ apri('Decorazioni',x=>{const B=schede(x,'deco',Z.map(([k,n,p])=>['d'+k,n,p,()=>nuoveD(k).length]));$('foglio').classList.add('deco');Z.forEach(([z],i)=>{const b=B[i],q=el('div','dvista'),t=el('div','dtot'),n=el('b'),pc=el('strong'),c=el('canvas','quadrod'),W=el('div','dgruppi'),te=el('div','dtesta'),po=el('div','dposti'),ba=el('div','barra'),bi=el('i');c.width=144;c.height=z=='orto'?86:148+PRATO;ba.append(bi);t.append(icona(VASO),n,el('small','','decorazioni'),ba,pc,el('small','','su tutto'));c.setAttribute('role','img');c.ariaLabel='La zona con le decorazioni in mostra';q.append(c,t);te.append(q,po);b.append(te,W);
   righeF.push(()=>{testo(n,`${bellezza(S)} / ${TOT_DEC}`);testo(pc,`+${bellezza(S)}%`);bi.style.width=bellezza(S)/TOT_DEC*100+'%';if(!b.hidden){quadroD(c,z);const v=nuoveD(z);if(v.length){for(const k of v)b.querySelector(`[data-k="${k}"]`)?.classList.add('fresca');D.viste.push(...v)}}});
   const sezione=(posto,titolo,chiavi,messa,metti)=>{const se=el('section','q'+chiavi.length),h=pagina2(titolo,''),w=el('div','dg');se.append(h,w);W.append(se);
    // un riquadro per posto, sotto alla scena: dice cosa c'è e porta alla sua sezione

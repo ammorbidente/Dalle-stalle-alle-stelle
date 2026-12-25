@@ -392,9 +392,9 @@ const DECORAZIONI={posta:{n:'Cassetta',c:5e6},aiuola:{n:'Aiuola',c:4e7},nano:{n:
  pozzo:{n:'Pozzo',c:4e11},fenicottero:{n:'Fenicottero',c:1e12},blu:{n:'Blu',c:2e12,tetto:1},casetta:{n:'Casetta',c:4e12},fontana:{n:'Fontana',c:7e12},verde:{n:'Verde',c:12e12,tetto:1},faro:{n:'Faro',c:2e13},mulino:{n:'Mulino',c:4e13},viola:{n:'Viola',c:8e13,tetto:1}};
 // posti fissi di ogni zona: in ognuno sta un oggetto solo. [x, y] del disegno, y è la base
 const POSTI_D={orto:[['casa','Accanto alla casa',{fontana:[66,103],pozzo:[70,103],lampione:[80,104],spavento:[72,103]}],['alberi','Vicino agli alberi',{posta:[130,104],nano:[131,104],fieno:[116,104]}],['collina','Sulla collina',{mulino:[68,62]}],['cima','Sul tetto',{gallo:[26,48]}]],
- stagno:[['riva','Sulla riva',{ombrellone:[2,191],aiuola:[2,191],girandola:[8,191]}],['dietro','Dietro allo stagno',{fenicottero:[84,97],faro:[84,98],casetta:[84,97]}]],
- pollaio:[['aia','Davanti all\'aia',{girandola:[5,191],spavento:[2,191],aiuola:[1,191],nano:[8,191]}],['recinto','Dietro al recinto',{casetta:[96,92],pozzo:[92,96],fieno:[90,98]}]],
- frutteto:[['prato','Davanti agli alberi',{girandola:[5,191],spavento:[2,191],aiuola:[1,191],nano:[8,191]}],['muretto','Dietro al muretto',{casetta:[96,94],pozzo:[92,96],fieno:[92,97]}]]};
+ stagno:[['riva','Sulla riva',{ombrellone:[2,209],aiuola:[2,209],girandola:[8,209]}],['dietro','Dietro allo stagno',{fenicottero:[84,97],faro:[84,98],casetta:[84,97]}]],
+ pollaio:[['aia','Davanti all\'aia',{girandola:[5,209],spavento:[2,209],aiuola:[1,209],nano:[8,209]}],['recinto','Dietro al recinto',{casetta:[96,92],pozzo:[92,96],fieno:[90,98]}]],
+ frutteto:[['prato','Davanti agli alberi',{girandola:[5,209],spavento:[2,209],aiuola:[1,209],nano:[8,209]}],['muretto','Dietro al muretto',{casetta:[87,82],pozzo:[84,82],fieno:[82,82]}]]};
 const CASA_DEC=8,haDec=s=>s.house>=CASA_DEC||s.runs>0,nuoveDec=()=>({visto:false,mie:[],viste:[],posti:{},tetto:'rosso'}),bellezza=s=>s.dec?s.dec.mie.length:0,TOT_DEC=Object.keys(DECORAZIONI).length;
 // ---------- fiera del paese: ogni sabato e domenica una gara contro quattro abitanti. Contano solo i raccolti fatti a gioco aperto
 // un raccolto dà punti in proporzione al tempo che ci mette: si può vincere con qualsiasi prodotto

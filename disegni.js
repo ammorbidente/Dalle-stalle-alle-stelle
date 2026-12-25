@@ -252,7 +252,8 @@ function pesce(i,ombra,coda=0,r=0){const f=PESCE[i],o=new Px(f.r[0].length+2,f.r
  if(r)tingi(o,r);if(ombra){const v=r?alone(o,r):o;v.a=v.a.map(c=>sottacqua(c,r?.72:.42));return v}o.outline();return r?alone(o,r):o}
 const animaleSt=(k,posa)=>bestia(k,ANIMALI_ST[k],posa);
 // postazioni di pesca: la prima fila vicino alla riva, la seconda più in là
-const ALTO_ST=192,POSTI=[[72,146],[25,146],[119,146],[72,110],[25,110],[119,110]];
+// PRATO: la striscia d'erba davanti. Contadino, decorazioni, barca, arnia e mangiatoia stanno qui, sotto ai timer, così niente li copre
+const PRATO=18,ALTO_ST=192+PRATO,POSTI=[[72,146],[25,146],[119,146],[72,110],[25,110],[119,110]];
 // ---------- arredi dello stagno: ogni livello aggiunge i suoi e tiene quelli di prima
 const CARTELLO=new Px(17,19).map(['bbbbbbbbbbbbbbb','bcccccccccccccb','bccccooooccoccb','bcccooooooooccb','bccokooooooocccb'.slice(0,15),'bcccooooooooccb','bccccooooccoccb','bcccccccccccccb','bbbbbbbbbbbbbbb','......pP.......','......pP.......','......pP.......','......pP.......','......pP.......','......pP.......','......pP.......'],{b:'#8a5a30',c:'#e0b070',o:'#4a86b0',k:'#17121f',p:'#8a5a30',P:'#5a341c'},1,1).outline();
 const cespuglio=f=>new Px(20,12).map(['.....ggGg.........','...gGGGGGg.gGg....','..gGGpGGGGgGGGg...','.gGGGGGGpGGGpGGg..','.gGpGGGGGGGGGGGgg.','gGGGGGpGGGpGGGpGGg','gdGGGGGGGGGGGGGGdg','.ddgdddgddddgddd..'],{G:'#5fae45',g:'#4a9438',d:'#357029',p:f},1,2).outline();
@@ -269,8 +270,8 @@ function dietroStagno(o,f,n){ // dietro all'acqua: va disegnato prima dello stag
  if(n==1){const s=new Px(24,24);CARTELLO.a.forEach((c,i)=>{const x=i%17,y=i/17|0;if(c)for(const k of [0,1])s.set(x+(17-y)*.45+k*.5,y+x*.25,c==='#4a86b0'?'#8a6a42':c)});o.put(s,114,96)}
  else if(n<6)o.put(CARTELLO,n<4?118:112,n<4?98:86)}
 function davantiStagno(o,f,n){ // sul prato davanti
- if(n>2&&STG!='inverno'&&SGOMBRO.riva)for(const [i,x] of [10,15,20,25,30].entries())tulipano(o,x,189-(i%2)*3,['#e8463a','#ffd84a','#ff9fb8'][i%3]);
- if(n>3)o.put(BARCA,104,170)}
+ if(n>2&&STG!='inverno'&&SGOMBRO.riva)for(const [i,x] of [10,15,20,25,30].entries())tulipano(o,x,189+PRATO-(i%2)*3,['#e8463a','#ffd84a','#ff9fb8'][i%3]);
+ if(n>3)o.put(BARCA,104,170+PRATO)}
 function sfondoStagno(f,n){const o=new Px(144,ALTO_ST);o.put(sfondo(f,ALTO_ST+14,postoS('stagno',n)),0,-14);
  const gr=tinta(['#a9a050','#86bd48','#6cc244'][f]),gs=tinta(['#989044','#74aa3d','#59ad39'][f]),gl=tinta(['#b9b161','#9ccd5c','#8ad85a'][f]);
  for(let y=93;y<118;y++)for(let x=0;x<144;x++){const r=rnd(x,y+9);o.set(x,y,r<.04?gs:r>.965?gl:gr)} // copre il sentiero
@@ -291,7 +292,7 @@ function sfondoStagno(f,n){const o=new Px(144,ALTO_ST);o.put(sfondo(f,ALTO_ST+14
  if(n>2&&!gelo){ninfea(49,136,1);ninfea(96,137,0);ninfea(48,162,0);ninfea(96,162,1)}if(n>4&&!gelo){ninfea(49,102,0);ninfea(95,121,1)}
  if(n>3)[[4,132],[7,136],[1,138],[138,130],[141,135],[135,134]].forEach(([x,y],i)=>{const h=13+i%3*3;o.rect(x,y-h,1,h,'#4a8a35');o.rect(x+2,y-h+5,1,h-5,'#5fa544');o.rect(x-1,y-h-4,3,6,'#7a4a28')});
  if(n>4)for(const x of LANTERNE){o.rect(x,164,2,18,'#5a341c');o.rect(x-2,157,6,8,INK);o.rect(x-1,158,4,6,'#ffd966');o.rect(x-2,156,6,1,'#7a4a28')}
- if(f&&!gelo)[[12,103],[139,104],[60,97],[84,100],[20,181],[52,184],[110,186],[128,186]].forEach(([x,y],i)=>{if(!w(x,y)&&!w(x,y+4)){const p=['#ffffff','#ffd84a','#ff9fb8'][i%3];o.rect(x,y,1,4,'#3f8f3a');o.rect(x-1,y-1,3,1,p);o.set(x,y-2,p);o.set(x,y,p);o.set(x,y-1,'#e8a82e')}}); // fiori sul prato
+ if(f&&!gelo)[[12,103],[139,104],[60,97],[84,100],[20,181],[52,184],[78,183],[122,182],[40,200],[66,203],[96,198],[139,205]].forEach(([x,y],i)=>{if(!w(x,y)&&!w(x,y+4)){const p=['#ffffff','#ffd84a','#ff9fb8'][i%3];o.rect(x,y,1,4,'#3f8f3a');o.rect(x-1,y-1,3,1,p);o.set(x,y-2,p);o.set(x,y,p);o.set(x,y-1,'#e8a82e')}}); // fiori sul prato
  davantiStagno(o,f,n);
  return o}
 const LANTERNE=[4,138];
@@ -344,7 +345,7 @@ function gallina(i,posa=''){const o=new Px(22,19),p={h:PIUMA_CHIARA[i],...PIUME[
  const corpo=['Ss...............','sSs..............','hwsS.......ww....','hwwsS....wwwww...','.hwwwwwwwwwwww...','.hwwssssssswwww..','.hwwsSwSwSwswww..','..wwwsSwSwSswww..','..swwwsssssswws..','...swwwwwwwwws...','....ssswwwsss....'];
  o.map(corpo,p,1,7);const giu=posa=='giu';o.map(posa=='chiude'?testa.map(r=>r.replace('gk','ww').replace('kk','ss')):testa,p,giu?12:11,giu?5:1);if(i==4)for(const [x,y] of [[4,11],[11,11],[14,14],[6,15]])o.set(x,y,p.S);if(i==5)for(const [x,y] of [[7,12],[13,11]])o.set(x,y,'#fffbe0');return o.outline()}
 const UOVO=(i,r=0)=>{if(r)return alone(tingi(UOVO(i),r),r);const [a,b,c]=uovoCol[i],o=new Px(9,10).map(['..aaa..','.awwaa.','.awaaab','aawaaab','aaaaabb','aaaabbc','.abbbc.','..ccc..'],{a,b,c,w:i==3?'#c98a68':'#ffffff'},1,1);if(i==4)for(const [x,y] of [[3,2],[6,4],[3,6],[5,7]])o.set(x,y,'#8a6236');return o.outline()};
-const NIDI=[[72,150],[25,150],[119,150],[72,121],[25,121],[119,121]],TROGOLO=[104,177];
+const NIDI=[[72,154],[25,154],[119,154],[72,121],[25,121],[119,121]],TROGOLO=[104,177+PRATO];
 const NIDO=new Px(32,15);NIDO.rect(3,4,26,10,'#a8703a').rect(3,4,26,1,'#d39a58').rect(3,13,26,1,'#7a4a28').rect(3,4,2,10,'#8a5a30').rect(27,4,2,10,'#8a5a30');for(let x=2;x<30;x++){const v=rnd(x,4),u=rnd(x,9);NIDO.rect(x,1+(v>.4)+(v>.75),1,3+(u>.6),v>.7?'#fff0a8':v>.35?'#f2cf5b':'#d9ab3a')}for(const x of [1,30])NIDO.rect(x,3,1,2,'#f2cf5b');for(const x of [6,11,19,24])NIDO.set(x,6,'#d9ab3a');NIDO.outline();
 function pollaio(o,n,f){ // l'edificio, dal rudere alla torretta
  const [m,M,hh]=n<2?['#9a8a74','#7d6e5b','#b3a48c']:n<3?['#c08a50','#9a6a38','#d9a86c']:['#c8402f','#9c2c22','#dd5a46'],[t,T]=n<2?['#7b7466','#5e584d']:n<5?['#8a5a34','#6b4224']:['#4f6d8c','#3a5269'],b=n<3?M:'#fff6e6';
@@ -441,7 +442,7 @@ const ANIMALI_FR={
   b:['...........MM.MM','...hhhhhhhmhmmhm','.hhmmmmmmmmmmmm.','.mmmmmmmmmmmgemm','mmmmmmmmmmmmeell','mmmmmmmmmmrmmlln','.mmmmmmmmmrrmll.','.mMmmmmmmmMr....','...mMm.mMm......','...DDD.DDD......'],
   lavoro:mez(['.MM....','MhhMmmm','Mhmmhhh','.mmmmmm','.mgemmm','.meelll','.qmllnn','..mlnnn','..wwwww','mmwyyyy','mmwyyyy','.mwYyyy','.mmwwww','.DDD...'])}};
 const animaleFr=(k,posa)=>bestia(k,ANIMALI_FR[k],posa);
-const ALBERI=[[24,164],[72,164],[120,164],[24,121],[72,121],[120,121]],ARNIA=[108,190];
+const ALBERI=[[24,168],[72,168],[120,168],[24,114],[72,114],[120,114]],ARNIA=[108,190+PRATO];
 function sfondoFrutteto(f,n){const o=new Px(144,ALTO_ST);o.put(sfondo(f,ALTO_ST+14,postoS('frutteto',n)),0,-14);
  const gr=tinta(['#a9a050','#86bd48','#6cc244'][f]),gs=tinta(['#989044','#74aa3d','#59ad39'][f]),gl=tinta(['#b9b161','#9ccd5c','#8ad85a'][f]),fiori=n>3&&STG!='inverno',W=n>5;
  for(let y=93;y<118;y++)for(let x=0;x<144;x++){const r=rnd(x,y+9);o.set(x,y,r<.04?gs:r>.965?gl:gr)}
@@ -458,8 +459,8 @@ function sfondoFrutteto(f,n){const o=new Px(144,ALTO_ST);o.put(sfondo(f,ALTO_ST+
  ALBERI.forEach(([x,y],i)=>{if(i<n)terra(x,y-1);else if(n<2||i%2){o.rect(x-4,y-5,8,6,'#8a6a42').rect(x-4,y-6,8,2,'#c9a56c').rect(x-1,y-5,2,1,'#8a6a42')}});
  const ciuffo=(x,y,c)=>{o.rect(x,y-4,1,5,c).rect(x+2,y-7,1,8,c).rect(x+4,y-5,1,6,c).rect(x+6,y-3,1,4,c)};
  if(n<2){for(const [x,y] of [[52,122],[92,116],[136,150],[60,150],[96,150],[4,146],[42,184],[132,184],[110,110]])ciuffo(x,y,tinta(rnd(x,y)<.5?'#6d7a35':'#7f8f3f'));for(const [x,y] of [[56,138],[104,138],[134,122]]){for(let i=0;i<34;i++){const a=i*.7,q=2+i*.2;o.set(x+Math.cos(a)*q*1.3,y+Math.sin(a)*q*.6,i%5?tinta('#5a6b2f'):'#8a3a5a')}}}
- else for(const [x,y] of [[50,184],[4,150],[137,186]])ciuffo(x,y,gs);
- if(fiori)for(let i=0;i<64;i++){const x=3+rnd(i,21)*138|0,y=106+rnd(i,22)*80|0;if(ALBERI.some(([a,b])=>((x-a)/20)**2+((y-b)/8)**2<1)||x>92&&x<124&&y>166)continue;const p=['#ffffff','#ffd84a','#ff9fb8','#a67be0','#ff7a4a'][i%5];o.rect(x,y,1,3,'#3f8f3a').rect(x-1,y-1,3,1,p);o.set(x,y-2,p);o.set(x,y,p);o.set(x,y-1,'#ffc02e')}
+ else for(const [x,y] of [[50,192],[4,150],[137,204]])ciuffo(x,y,gs);
+ if(fiori)for(let i=0;i<64;i++){const x=3+rnd(i,21)*138|0,y=106+rnd(i,22)*(80+PRATO)|0;if(ALBERI.some(([a,b])=>((x-a)/20)**2+((y-b)/8)**2<1)||x>92&&x<124&&y>166+PRATO)continue;const p=['#ffffff','#ffd84a','#ff9fb8','#a67be0','#ff7a4a'][i%5];o.rect(x,y,1,3,'#3f8f3a').rect(x-1,y-1,3,1,p);o.set(x,y-2,p);o.set(x,y,p);o.set(x,y-1,'#ffc02e')}
  if(n>4){o.put(arnia(.5,'#7cb8e8','#4f8cc0'),37,81);o.put(arnia(.5,'#f29ab0','#c9687f'),85,81)}
  for(let j=-4;j<=2;j++)for(let i=-15;i<=15;i++)if(i*i/225+j*j/16<=1)o.set(ARNIA[0]+i,ARNIA[1]+j-1,gs);
  return o}
