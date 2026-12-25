@@ -532,6 +532,17 @@ function colosso(i,coda=0){const F=FORME_C[i],o=new Px(66,30),cy=15,x0=11,fine=x
  if(i==0){baffo(fine-1,cy+5,1,4);baffo(fine-4,cy+7,-1,3)}if(i==3){baffo(fine-4,cy+4,1,4);baffo(fine-7,cy+5,1,4)}
  return o}
 const ombraC=(i,coda)=>{const o=colosso(i,coda);o.a=o.a.map(c=>c?'#123a5c':null);return o};
+// l'ombra nello stagno: il pesce visto dall'alto, che nuota ondeggiando. 72 x 30, la testa a destra, 8 pose
+const FORME_O=[{l:44,w:8,h:.56,e:.6,c:8},{l:52,w:5.4,h:.6,e:.75,c:6},{l:50,w:7.6,h:.8,e:.42,c:4},{l:53,w:6.2,h:.55,e:1.15,c:7}];
+function ombraS(i,fr=0){const F=FORME_O[i],o=new Px(72,30),x0=68-F.l,cy=15,on=t=>Math.round(Math.sin(fr/8*2*Math.PI+t*4.2)*3.4*(1-t)**1.4),B='#0c3152',D='#1a4f78',L='#3f86b3';
+ const w=t=>F.w*(t<F.h?.2+.8*Math.sin(t/F.h*Math.PI/2)**1.2:Math.max(0,Math.cos((t-F.h)/(1-F.h)*Math.PI/2))**F.e);
+ for(let x=-11;x<1;x++){const q=-x/11,h=1+q*F.c,buco=q>.6?(q-.6)*F.c*1.5:0,y0=on(x/F.l);for(let y=-Math.round(h);y<=h;y++)if(Math.abs(y)>=buco)o.set(x0+x,cy+y0+y,B)}
+ for(const t of [.68,.3]){const n=t>.5?8:5,X=Math.round(t*F.l);for(let j=0;j<n;j++)for(let k=0;k<n-j;k++)for(const s of [-1,1])o.set(x0+X-j-(k>>1),cy+on(t)+s*(Math.round(w(t))+(t>.5?j*.8|0:j>>1)),B)}
+ for(let x=0;x<F.l;x++){const t=x/(F.l-1),h=Math.round(w(t)),y=cy+on(t);for(let j=-h;j<=h;j++)o.set(x0+x,y+j,Math.abs(j)<h*.45&&t>.08&&t<.93?D:B)}
+ if(i==3)for(let x=5;x<F.l-10;x+=4)o.set(x0+x,cy+on(x/F.l),L);if(i==1)for(let x=6;x<F.l-10;x+=5){o.set(x0+x,cy+on(x/F.l)-1,B);o.set(x0+x,cy+on(x/F.l)+1,B)}
+ for(const s of [-1,1])o.set(x0+Math.round(F.l*(i==2?.9:.86)),cy+s*Math.max(2,Math.round(w(.86)*.6)),L);
+ if(i==2)for(const s of [-1,1])for(let j=0;j<9;j++)o.set(x0+F.l-3-Math.round(j*.5)+(fr>>1)%2*(j>5),cy+s*(4+j),B);
+ o.outline(L);return o}
 // ---------- il mercante di passaggio: faccia, carro in scena e carro grande per la sua finestra
 const MERCANTE=new Px(15,16).map(['......f......','..vvvvfv.....','.vVVVVfVvvv..','vvvvvvvvvvvvv','.yyyyyyyyyyy.','..hssssssss..','..sesssses...','..sesssses...','..ssscssss...','..bbbssbbbb..','.bb.bbbb.bbb.','...ssmmsss...','....ssssss...','...rrryrrr...'],{f:'#ffd23f',v:'#6d3fa0',V:'#8d5cc4',y:'#ffd23f',h:'#6b3a22',s:'#f2b487',e:INK,c:'#ea8068',b:'#5b3320',m:'#a8432f',r:'#2f8f86'},1,1).outline();
 const ruota=(o,x,y,r)=>{o.disc(x,y,r,'#7a4a26');o.disc(x,y,r-2,'#d9a868');for(let i=-r+1;i<r;i++){o.set(x+i,y,'#7a4a26');o.set(x,y+i,'#7a4a26')}o.set(x,y,'#ffd23f')};
