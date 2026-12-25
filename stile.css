@@ -604,12 +604,8 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 .pop #vinfo{min-height:66px}.pop #cinfo{min-height:0}
 @media(max-width:350px){:is(#novita,#lavori,#viaggio,#ritorno,#lotta,#pubblicita).pop .testa h2{font-size:28px}:is(#novita,#lavori,#viaggio,#ritorno,#lotta,#pubblicita).pop .rit{padding:10px}.pop #nfoto{margin:-10px -10px 10px;min-height:124px;padding-top:18px}:is(#novita,#lavori,#viaggio,#ritorno,#lotta,#pubblicita).pop .rit h3{font-size:27px}.pop .rit>p:not(.rs):not(:empty):not(.sugg){font-size:14.5px;padding:7px 9px 9px}}
 @media(max-height:640px){.pop #vinfo{min-height:0}}
-/* ---------- cartellini degli effetti speciali */
-.pot{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,-100%);display:flex;align-items:center;gap:7px;padding:4px 10px 6px 5px;white-space:nowrap;color:#fff6da;background:var(--scuro);border:3px solid var(--oro);box-shadow:0 0 0 2px var(--ink),0 5px 0 2px #0005;animation:pot 1.9s ease-out both}
-.pot canvas{width:32px;height:30px;object-fit:contain;padding:2px;background:linear-gradient(#bfe3f2 70%,#86c25a 70%)}
-.pot b{display:block;font:400 21px/.95 "Jersey 10",sans-serif;color:var(--oro)}.pot span{display:block;font:800 12.5px/1.15 Nunito,sans-serif}
-@keyframes pot{0%{transform:translate(-50%,-60%) scale(.5);opacity:0}8%{transform:translate(-50%,-108%) scale(1.08);opacity:1}14%,84%{transform:translate(-50%,-100%);opacity:1}100%{transform:translate(-50%,-125%);opacity:0}}
-@media(prefers-reduced-motion:reduce){.pot{animation:none}}
+/* ---------- effetti speciali: disegnino accanto alla scritta che sale */
+.su.pot{display:flex;align-items:center;gap:3px;color:var(--oro);animation:pot 1.2s ease-out forwards}@keyframes pot{60%{opacity:1}to{transform:translate(-50%,-30px);opacity:0}}@media(prefers-reduced-motion:reduce){.su.pot{animation:none}}.su.pot canvas{width:22px;height:20px;object-fit:contain}
 /* ---------- vendita automatica: colore fisso */
 #azioni #bvendi.auto:disabled{display:flex;align-items:center;justify-content:center;gap:5px;background:#3f7f38;color:#fff6da;border-bottom-color:#0003;font-size:20px;line-height:.9;text-align:left;opacity:1}
 #bvendi.auto canvas{width:34px;height:28px;object-fit:contain;flex:none}
