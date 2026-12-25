@@ -1186,7 +1186,8 @@ function passoGuida(){const p=S.plots,n=Date.now(),pronte=[],vuote=[];p.forEach(
  const costo=o.costo();
  if(S.coins>=costo)return{t:o.vai,o};
  if(sacca&&(S.coins+valore()>=costo||sacca>=p.length*4))return{t:'Vendi quello che hai raccolto.',dove:'bvendi'};
- return{t:`Semina e raccogli: ${num(S.coins)}\u00a0/\u00a0${num(costo)} per ${o.per}.`,dove:n-dito.t>2500?qui:null}} // la freccia torna se ci si ferma
+ const sa=!!(S.tra&&S.tra.s&&S.tra.r); // imparato a trascinare, non si indica più una zolla sola
+ return{t:`${sa?'Trascina il dito sulle zolle':'Semina e raccogli'}: ${num(S.coins)}\u00a0/\u00a0${num(costo)} per ${o.per}.`,dove:!sa&&n-dito.t>2500?qui:null}} // la freccia torna se ci si ferma
 // il pulsante giusto per un acquisto, dentro o fuori dalle finestre
 const inMigliora=()=>$('foglio').open&&$('foglio').dataset.t=='Migliora',inCasa=()=>$('foglio').open&&$('foglio').dataset.t.startsWith('Casa di ');
 function bersaglio(o){if(o.mig){if(!inMigliora())return $('foglio').open?null:$('bmig');const l=$('l-'+(TAB[o.mig]||'colture'));return l.getAttribute('aria-selected')=='true'?document.querySelector(`#fcorpo [data-k="${o.mig}"]`):l}
