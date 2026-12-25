@@ -203,8 +203,8 @@ function velato(b,T){if(b.px!=b.x||b.py!=b.y){b.px=b.x;b.py=b.y;b.mosso=T}const 
 // dorme solo di notte e solo se non fa niente da almeno due minuti
 function dorme(b,T,occupato){if(occupato||b.att==null)b.att=T;return di==1&&T-b.att>=SONNO}
 // un turno dell'aiutante: si avvia verso la zolla poco prima, poi lavora quando scatta il suo tempo
-const conta={racc:0,semi:0};
-function turno(k,n,d){if(!S.up[k])return;const o=passoAiuto(S,S.up[k])/(1+effetto(S,'aiuti')),b=bestie[k],N=S.plots.length;conta[k]+=d;
+const conta={racc:0,semi:0},gesto=(b,m)=>Math.min(m,(b.o||9)*350),corsa=b=>Math.max(1,1.4/(b.o||9)); // durata del gesto e velocità, secondo il passo dell'aiutante
+function turno(k,n,d){if(!S.up[k])return;const o=passoAiuto(S,S.up[k])/(1+effetto(S,'aiuti')),b=bestie[k],N=S.plots.length;b.o=o;conta[k]+=d;
  const cerca=t=>piuVicino(b,N,i=>pronta(k,i,t),centro,'orto');
  if(conta[k]>=o){let q=Math.min(8,Math.floor(conta[k]/o));conta[k]=q>7?0:conta[k]%o;
   while(q--){const i=b.i!=null&&!b.fatto&&b.i<N&&pronta(k,b.i,n)?b.i:cerca(n);if(i<0){b.i=null;return}const c=S.plots[i]?.c;k=='racc'?raccogli(i):semina(i);compiuto(k,i,c);b.att=Date.now()}}
@@ -213,9 +213,9 @@ let di=0; // 1 quando è notte fonda: chi riposa si appisola
 function bestiola(k,g,T){if(!S.up[k])return;const b=bestie[k],dt=Math.min(.1,(T-(b.ora||T))/1000);b.ora=T;let posa='fermo',su=0;
  const riposo=b.i==null||b.fatto&&b.lav&&T>b.lav,m=riposo?attivo()?scansati(k):bordo(k,b.r):{x:5+b.i%4*34+16,y:Y0+(b.i/4|0)*23+13};
  if(calmo){const c=bordo(k,0);b.x=c.x;b.y=c.y}
- else{const dx=m.x-b.x,dy=m.y-b.y,l=Math.hypot(dx,dy),v=(riposo?30:Math.max(75,l*2.5))*dt;
+ else{const dx=m.x-b.x,dy=m.y-b.y,l=Math.hypot(dx,dy),v=(riposo?30:Math.max(75,l*2.5)*corsa(b))*dt;
   if(l>.01){if(l<=v){b.x=m.x;b.y=m.y}else{b.x+=dx/l*v;b.y+=dy/l*v}if(Math.abs(dx)>1)b.sin=dx<0;const q=T%320/320;posa=q<.5?'a':'b';if(k=='semi')su=Math.round(Math.sin(q*Math.PI)*4)}
-  else if(b.fatto&&!riposo){if(!b.lav)b.lav=T+600;if(T<b.lav)posa='lavoro'}
+  else if(b.fatto&&!riposo){if(!b.lav)b.lav=T+gesto(b,600);if(T<b.lav)posa='lavoro'}
    else if(k=='semi'&&T%2600<130)su=1}
  const allegro=gioia(b,T),zz=dorme(b,T,!riposo||posa!='fermo'||allegro);if(posa=='fermo'){if(allegro)posa=k=='racc'?'lavoro':'fermo';else if(T%3400<150||zz){posa='chiude'}}su+=allegro;
  if(posa=='chiude'&&zz&&!calmo&&T-(b.zeta||0)>1100){b.zeta=T;lancia1({x:b.x+6,y:b.y-14,vx:5,vy:-9,d:1.4,onda:1.5,o:segno('zeta')})}
@@ -474,7 +474,7 @@ const pagina=(x,t,q)=>{const h=el('h3','pagina',t);if(q)h.append(el('small','',q
 function prodottiM(x,t,L,z,dis,mae,sog,cos,pre,chiave){pagina(x,t,'quanto valgono');const w=gruppo(x,'t3');
  L.forEach((p,i)=>{if(i>=z.unl){const r=el('div','riga ignota'),f=el('div','foto'),d=el('div');f.append(icona(dis(i)));d.append(el('b','','???'),el('small','','Da sbloccare'));r.append(f,d);w.append(r);return}
   const k=riga(w,dis(i),p.n,()=>{const m=mae(S,i);return m<TRAGUARDI.length?`${num(z.cnt[i])}/${num(sog(i,m))}: ${premioT(z.cnt,i,sog(i,m),()=>pre(S,i))}`:'Premi finiti'},()=>cos(S,i),()=>z.lv[i]++,()=>valePoi(z.lv,i,()=>pre(S,i)),()=>{const m=mae(S,i);return m<TRAGUARDI.length?Math.min(1,z.cnt[i]/sog(i,m)):1},()=>z.lv[i]);if(chiave)k.dataset.k=chiave+i});x.append(el('p','sugg tienip','Tieni premuto il prezzo per comprare più livelli di fila.'));
- x.append(el('p','sugg','La barra verde segna il prossimo premio: più ne raccogli, più ognuno vale.'+(z.unl>3?' I prodotti veloci rendono di più se li raccogli tu, quelli lenti se lasci fare agli aiutanti.':'')))}
+ x.append(el('p','sugg','La barra verde segna il prossimo premio: più ne raccogli, più ognuno vale.'+(z.unl>3?' I prodotti veloci rendono di più se li raccogli tu oppure con aiutanti veloci.':'')))}
 function migliorM(x,m,k,px,up,cos,aiuto){const b=riga(x,px,m.n,()=>m.d.call?m.d(up[k],S):m.d,()=>up[k]<m.max?cos(S,k):null,()=>up[k]++,
   ()=>{const l=up[k];if(aiuto)return l?'Ogni '+dopo(tempoAiuto(l,S),l<m.max?tempoAiuto(l+1,S):null):'Uno ogni '+tempoAiuto(1,S);return(m.eti?m.eti+' ':'')+dopo(m.va(l,S),l<m.max?m.va(l+1,S):null)},()=>up[k]/m.max,()=>up[k]+'/'+m.max),r=b.parentNode;
  b.dataset.k=k;r.classList.add('gradi');r.style.setProperty('--n',m.max);if(aiuto){r.classList.add('aiuto');righeF.push(()=>r.classList.toggle('assente',!up[k]))}return b}
@@ -885,13 +885,13 @@ function aiutoSt(){const st=S.st,n=Date.now(),tot=st.cnt.reduce((a,b)=>a+b,0),ab
 const CUCCIA={lontra:{x:88,y:152},rana:{x:72,y:187}},bestieSt={},contaSt={};
 function azzeraSt(){for(const k in CUCCIA){bestieSt[k]={...CUCCIA[k],i:null};contaSt[k]=0}if(S.st.up.rana)contaSt.rana=-passoAiuto(S,S.st.up.rana)/2;salti.length=0}
 const metaSt=(k,i)=>k=='lontra'?{x:POSTI[i][0]+(i%3==2?-12:12),y:POSTI[i][1]+6}:{x:POSTI[i][0]-7,y:POSTI[i][1]+17};
-function turnoSt(k,n,d){const l=S.st.up[k];if(!l)return;const o=passoAiuto(S,l)/(1+effetto(S,'aiuti')),b=bestieSt[k],C=S.st.canne;contaSt[k]+=d;
+function turnoSt(k,n,d){const l=S.st.up[k];if(!l)return;const o=passoAiuto(S,l)/(1+effetto(S,'aiuti')),b=bestieSt[k],C=S.st.canne;b.o=o;contaSt[k]+=d;
  const ok=(i,t)=>k=='lontra'?!!C[i]&&t>=C[i].e:!C[i],cerca=t=>piuVicino(b,C.length,i=>ok(i,t),i=>POSTI[i],'stagno');
  if(contaSt[k]>=o){let q=Math.min(6,Math.floor(contaSt[k]/o));contaSt[k]=q>5?0:contaSt[k]%o;
-  while(q--){const i=b.i!=null&&!b.fatto&&b.i<C.length&&ok(b.i,n)?b.i:cerca(n);if(i<0){b.i=null;return}k=='lontra'?tira(i,false):lancia(i);b.att=Date.now();b.i=i;b.fatto=true;b.lav=Date.now()+650}}
+  while(q--){const i=b.i!=null&&!b.fatto&&b.i<C.length&&ok(b.i,n)?b.i:cerca(n);if(i<0){b.i=null;return}k=='lontra'?tira(i,false):lancia(i);b.att=Date.now();b.i=i;b.fatto=true;b.lav=Date.now()+gesto(b,650)}}
  else if(o-contaSt[k]<1.4&&(b.i==null||b.fatto)&&!(b.lav>Date.now())){const i=cerca(n+(o-contaSt[k])*1000);if(i>=0){b.i=i;b.fatto=false}}}
 function bestiolaSt(k,g,T){if(!S.st.up[k])return;const b=bestieSt[k],dt=Math.min(.1,(T-(b.ora||T))/1000);b.ora=T;let posa='fermo',su=0;
- const libero=b.i==null||b.fatto&&T>b.lav,m=libero?CUCCIA[k]:metaSt(k,b.i),dx=m.x-b.x,dy=m.y-b.y,l=Math.hypot(dx,dy),v=(libero?28:Math.max(70,l*2.5))*dt;
+ const libero=b.i==null||b.fatto&&T>b.lav,m=libero?CUCCIA[k]:metaSt(k,b.i),dx=m.x-b.x,dy=m.y-b.y,l=Math.hypot(dx,dy),v=(libero?28:Math.max(70,l*2.5)*corsa(b))*dt;
  if(calmo){b.x=CUCCIA[k].x;b.y=CUCCIA[k].y}
  else if(l>.01){if(l<=v){b.x=m.x;b.y=m.y}else{b.x+=dx/l*v;b.y+=dy/l*v}if(Math.abs(dx)>1)b.sin=dx<0;const q=T%360/360;posa=q<.5?'a':'b';if(k=='rana'){posa='b';su=Math.round(Math.sin(q*Math.PI)*7)}}
  else if(b.fatto&&!libero)posa='lavoro';
@@ -1013,14 +1013,14 @@ function riempi(){if(S.po.cibo>ciboMax(S)*.95){messaggio('La mangiatoia è già 
 // scorre il tempo del pollaio: il mangime cala e, quando finisce, le galline vanno a metà velocità
 function passoPo(n,d){const po=S.po;for(let i=0;i<po.nidi.length;i++)if(!po.nidi[i])cova(i);
  if(po.cibo<=0)for(const p of po.nidi){p.s+=d*500;p.e+=d*500}po.cibo=Math.max(0,po.cibo-d);turnoPo('cane',n,d);turnoPo('maiale',n,d)}
-function turnoPo(k,n,d){const l=S.po.up[k];if(!l)return;const o=passoAiuto(S,l)/(1+effetto(S,'aiuti')),b=bestiePo[k],N=S.po.nidi;contaPo[k]+=d;
+function turnoPo(k,n,d){const l=S.po.up[k];if(!l)return;const o=passoAiuto(S,l)/(1+effetto(S,'aiuti')),b=bestiePo[k],N=S.po.nidi;b.o=o;contaPo[k]+=d;
  if(k=='maiale'){if(contaPo[k]>=o){const q=Math.min(6,Math.floor(contaPo[k]/o));contaPo[k]%=o;if(S.po.cibo<ciboMax(S)-VERSATA*doppioM(S)){versaMangime(VERSATA*doppioM(S)*q);b.lav=Date.now()+600}}return}
  const cerca=t=>piuVicino(b,N.length,i=>N[i]&&t>=N[i].e,i=>NIDI[i],'pollaio');
  if(contaPo[k]>=o){let q=Math.min(6,Math.floor(contaPo[k]/o));contaPo[k]=q>5?0:contaPo[k]%o;
-  while(q--){const i=b.i!=null&&!b.fatto&&N[b.i]&&n>=N[b.i].e?b.i:cerca(n);if(i<0){b.i=null;return}raccogliUova(i);b.att=Date.now();b.i=i;b.fatto=true;b.lav=Date.now()+650}}
+  while(q--){const i=b.i!=null&&!b.fatto&&N[b.i]&&n>=N[b.i].e?b.i:cerca(n);if(i<0){b.i=null;return}raccogliUova(i);b.att=Date.now();b.i=i;b.fatto=true;b.lav=Date.now()+gesto(b,650)}}
  else if(o-contaPo[k]<1.4&&(b.i==null||b.fatto)&&!(b.lav>Date.now())){const i=cerca(n+(o-contaPo[k])*1000);if(i>=0){b.i=i;b.fatto=false}}}
 function bestiolaPo(k,g,T){if(!S.po.up[k])return;const b=bestiePo[k],dt=Math.min(.1,(T-(b.ora||T))/1000);b.ora=T;let posa='fermo',su=0;
- const libero=k=='maiale'||b.i==null||!NIDI[b.i]||b.fatto&&T>b.lav,m=libero?TANA[k]:{x:NIDI[b.i][0]+(b.i%3==2?-19:19),y:NIDI[b.i][1]+9},dx=m.x-b.x,dy=m.y-b.y,l=Math.hypot(dx,dy),v=(libero?38:Math.max(75,l*2.5))*dt;
+ const libero=k=='maiale'||b.i==null||!NIDI[b.i]||b.fatto&&T>b.lav,m=libero?TANA[k]:{x:NIDI[b.i][0]+(b.i%3==2?-19:19),y:NIDI[b.i][1]+9},dx=m.x-b.x,dy=m.y-b.y,l=Math.hypot(dx,dy),v=(libero?38:Math.max(75,l*2.5)*corsa(b))*dt;
  if(calmo){b.x=TANA[k].x;b.y=TANA[k].y}
  else if(l>.01){if(l<=v){b.x=m.x;b.y=m.y}else{b.x+=dx/l*v;b.y+=dy/l*v}if(Math.abs(dx)>1)b.sin=dx<0;posa=T%300<150?'a':'b'}
  else if(b.lav>T)posa='lavoro';
@@ -1101,14 +1101,14 @@ function prendiMiele(mano){const fr=S.fr;if(fr.miele<PIENA){if(mano){suono(196);
 function passoFr(n,d){const fr=S.fr,A=fr.alberi,q=quotaMiele(S),vola=Math.min(d,fr.volo);let cr=0,v=0;for(let i=0;i<A.length;i++)if(!A[i])cresci(i);
  for(const p of A)if(n<p.e){cr++;v+=prezzoFr(S,p.c)*moltV('f',p.c)*q*(d+vola)*1000/(p.e-p.s);if(vola){p.s-=vola*1000;p.e-=vola*1000}}
  fr.volo=Math.max(0,fr.volo-d);if(cr&&fr.miele<PIENA){fr.miele=Math.min(PIENA,fr.miele+d*cr/A.length);fr.vm+=v}turnoFr('scoia',n,d);turnoFr('orso',n,d)}
-function turnoFr(k,n,d){const l=S.fr.up[k];if(!l)return;const o=passoAiuto(S,l)/(1+effetto(S,'aiuti')),b=bestieFr[k],A=S.fr.alberi;contaFr[k]+=d;
+function turnoFr(k,n,d){const l=S.fr.up[k];if(!l)return;const o=passoAiuto(S,l)/(1+effetto(S,'aiuti')),b=bestieFr[k],A=S.fr.alberi;b.o=o;contaFr[k]+=d;
  if(k=='orso'){if(contaFr[k]>=o){contaFr[k]%=o;if(prendiMiele()){b.att=Date.now();b.lav=Date.now()+1600}}return}
  const cerca=t=>piuVicino(b,A.length,i=>A[i]&&t>=A[i].e,i=>ALBERI[i],'frutteto');
  if(contaFr[k]>=o){let q=Math.min(6,Math.floor(contaFr[k]/o));contaFr[k]=q>5?0:contaFr[k]%o;
-  while(q--){const i=b.i!=null&&!b.fatto&&A[b.i]&&n>=A[b.i].e?b.i:cerca(n);if(i<0){b.i=null;return}prendiFrutta(i);b.att=Date.now();b.i=i;b.fatto=true;b.lav=Date.now()+650}}
+  while(q--){const i=b.i!=null&&!b.fatto&&A[b.i]&&n>=A[b.i].e?b.i:cerca(n);if(i<0){b.i=null;return}prendiFrutta(i);b.att=Date.now();b.i=i;b.fatto=true;b.lav=Date.now()+gesto(b,650)}}
  else if(o-contaFr[k]<1.4&&(b.i==null||b.fatto)&&!(b.lav>Date.now())){const i=cerca(n+(o-contaFr[k])*1000);if(i>=0){b.i=i;b.fatto=false}}}
 function bestiolaFr(k,g,T){if(!S.fr.up[k])return;const b=bestieFr[k],dt=Math.min(.1,(T-(b.ora||T))/1000);b.ora=T;let posa='fermo',su=0;
- const libero=k=='orso'||b.i==null||!ALBERI[b.i]||b.fatto&&T>b.lav,m=libero?TANA_FR[k]:{x:ALBERI[b.i][0]+(b.i%3==2?-15:15),y:ALBERI[b.i][1]+3},dx=m.x-b.x,dy=m.y-b.y,l=Math.hypot(dx,dy),v=(libero?38:Math.max(75,l*2.5))*dt;
+ const libero=k=='orso'||b.i==null||!ALBERI[b.i]||b.fatto&&T>b.lav,m=libero?TANA_FR[k]:{x:ALBERI[b.i][0]+(b.i%3==2?-15:15),y:ALBERI[b.i][1]+3},dx=m.x-b.x,dy=m.y-b.y,l=Math.hypot(dx,dy),v=(libero?38:Math.max(75,l*2.5)*corsa(b))*dt;
  if(calmo){b.x=TANA_FR[k].x;b.y=TANA_FR[k].y}
  else if(l>.01){if(l<=v){b.x=m.x;b.y=m.y}else{b.x+=dx/l*v;b.y+=dy/l*v}if(Math.abs(dx)>1)b.sin=dx<0;posa=T%300<150?'a':'b'}
  else if(b.lav>T)posa='lavoro';

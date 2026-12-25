@@ -58,11 +58,11 @@ const conBonus=(v,l,st=0)=>{const x=v*(1+PERM.prod.passo*l)*(1+st/100);return !l
 const MIGLIORIE={
  conc:{n:'Concime',d:"Le piante crescono prima",eti:"Crescita",va:l=>`+${6*l}%`,ora:l=>`Crescita +${6*l}%`,c:25,k:3.9,max:12},
  zappa:{n:'Zappa affilata',d:"Probabilità di raccogliere il doppio",eti:"Doppio",va:(l,s)=>`${Math.round(100*doppioO(s,l))}%`,ora:(l,s)=>`Raccolto doppio ${Math.round(100*doppioO(s,l))}%`,c:40,k:3.2,max:15},
- racc:{n:'Marmotta raccoglitrice',d:'Raccoglie le piante pronte',ora:oraAiuto,c:700,k:5.5,max:10},
- semi:{n:'Coniglietto seminatore',d:'Risemina le zolle vuote',ora:oraAiuto,c:1500,k:5.5,max:10},
+ racc:{n:'Marmotta raccoglitrice',d:'Raccoglie le piante pronte',ora:oraAiuto,c:700,k:3.4,s:1,max:10},
+ semi:{n:'Coniglietto seminatore',d:'Risemina le zolle vuote',ora:oraAiuto,c:1500,k:3.4,s:1,max:10},
  tempo:{off:1,n:'Tempo offline',d:"Durata del lavoro a gioco chiuso",eti:"",va:(l,s)=>oraT(oreS(s,l)),c:600,k:15,max:5,ora:(l,s)=>(oreS(s,l)?'fino a ':'')+oraT(oreS(s,l))+(l<5?` (poi ${oraT(oreS(s,l+1))})`:'')},
  guad:{off:1,n:'Guadagno offline',d:"Rispetto a quando giochi",eti:"",va:(l,s)=>quotaT(quotaS(s,l)),c:2500,k:5.7,max:10,ora:(l,s)=>quotaT(quotaS(s,l))+(l<10?` (poi ${quotaT(quotaS(s,l+1))})`:'')}};
-const tempoAiuto=(l,s)=>(''+Math.round((s?passoAiuto(s,l):ogni(l))*10)/10).replace('.',',')+'\u00a0s';
+const tempoAiuto=(l,s)=>{const x=s?passoAiuto(s,l):ogni(l),q=x<1?100:10;return(''+Math.round(x*q)/q).replace('.',',')+'\u00a0s'};
 const GIORNATA=840; // secondi di gioco per un giorno intero (14 minuti): un'ora del gioco dura 35 secondi
 const COSTO_VECCHIO_CARRETTO=4000; // rimborso a chi l'aveva comprato quando era un miglioramento
 const haCarretto=s=>s.runs>0; // ricompensa del primo nuovo podere
@@ -99,7 +99,7 @@ const salita=(l,da,k)=>k**Math.max(0,l-da);
 const costoZolla=n=>Math.round(5*2**(n-1)*salita(n,6,1.06));
 const SCONTO=[1,1,.8,.6,.45,.35]; // livelli meno cari, in proporzione, per le colture lente
 const costoLiv=(s,c)=>Math.round(COLTURE[c].v*8*SCONTO[c]*1.6**s.lv[c]*salita(s.lv[c],5,1.05));
-const costoMig=(s,k)=>Math.round(MIGLIORIE[k].c*MIGLIORIE[k].k**s.up[k]*salita(s.up[k],2,1.1));
+const costoMig=(s,k)=>Math.round(MIGLIORIE[k].c*MIGLIORIE[k].k**s.up[k]*salita(s.up[k],2,MIGLIORIE[k].s||1.1));
 const PESO=[1,.7,.25,.09,.035,.014]; // le colture lente raggiungono prima i traguardi
 const soglia=(c,i)=>Math.max(i+1,Math.round(TRAGUARDI[i]*PESO[c]));
 const maestria=(s,c)=>TRAGUARDI.filter((x,i)=>s.cnt[c]>=soglia(c,i)).length;
@@ -117,7 +117,7 @@ function traino(s,z,c){const [L,n,unl,lv,vel,val,m]=z=='o'?[COLTURE,s.plots.leng
  return a*QUOTA[z][c]*(1+.02*lv[c])*(1+.1*m(s,c))*y/al(c)}
 const velocita=s=>1/((1+.06*s.up.conc)*(1+SPECIALI.riccio.passo*(s.perm?.riccio||0))*velR(s,'o')); // +6% di velocità per livello: al livello 4 è +24%
 const durata=(s,c,r=Math.random())=>(COLTURE[c].min+(COLTURE[c].max-COLTURE[c].min)*r)*velocita(s);
-const ogni=l=>Math.round(80*.8**(l-1))/10; // secondi fra un gesto e l'altro degli aiutanti
+const PASSI=[6,4.5,3.4,2.6,2,1.5,1.1,.9,.7,.5],ogni=l=>PASSI[Math.max(1,l)-1]; // secondi fra un gesto e l'altro degli aiutanti, livello per livello: i bonus di velocità si applicano sopra
 // raccolti al secondo a gioco chiuso, con la semente scelta: servono tutti e due gli aiutanti
 const ritmoOff=s=>s.up.racc&&s.up.semi?quotaS(s)*(1+doppioO(s))*Math.min(s.plots.length/(durata(s,s.sel,.5)+1),1/passoAiuto(s,Math.min(s.up.racc,s.up.semi))):0;
 const doppioO=(s,l=s.up.zappa)=>.04*l+(ram(s,'o')>3?RAMO.doppio:0),doppiaF=s=>ram(s,'f')>3?RAMO.doppio:0; // probabilità di raccogliere il doppio, nell'orto e nel frutteto
@@ -173,13 +173,13 @@ const MIGLIORIE_ST={
  esca:{n:'Esca profumata',d:"I pesci abboccano prima",eti:"Velocità",va:l=>`+${6*l}%`,ora:l=>`Abboccano +${6*l}%`,c:6e4,k:3,max:12},
  lenza:{n:'Lenza robusta',d:(l,s)=>`Valgono il doppio. Giganti (x5): ${Math.round(100*pGigante(s,l))}%`,eti:"Grandi",va:l=>`${15+3*l}%`,ora:(l,s)=>`${15+3*l}% grandi, ${Math.round(100*pGigante(s,l))}% giganti`,c:9e4,k:3.2,max:10},
  muli:{n:'Mulinello veloce',d:"Se tiri su subito il pesce",eti:"Extra",va:(l,s)=>`+${Math.round(100*bonusVolo(s,l))-100}%`,ora:(l,s)=>`+${Math.round(100*bonusVolo(s,l))-100}% se tiri subito`,c:5e4,k:2.8,max:10},
- lontra:{n:'Lontra pescatrice',d:'Tira su i pesci',ora:oraAiuto,c:25e4,k:3.6,max:10},
- rana:{n:'Ranocchio lanciatore',d:'Rilancia le lenze vuote',ora:oraAiuto,c:4e5,k:3.6,max:10}};
+ lontra:{n:'Lontra pescatrice',d:'Tira su i pesci',ora:oraAiuto,c:25e4,k:2.3,s:1,max:10},
+ rana:{n:'Ranocchio lanciatore',d:'Rilancia le lenze vuote',ora:oraAiuto,c:4e5,k:2.3,s:1,max:10}};
 const PESO_ST=[1,.5,.22,.09,.036,.015];
 const sogliaP=(c,i)=>Math.max(i+1,Math.round(TRAGUARDI[i]*PESO_ST[c]));
 const maestriaP=(s,c)=>TRAGUARDI.filter((x,i)=>s.st.cnt[c]>=sogliaP(c,i)).length;
 const costoLivP=(s,c)=>Math.round(PESCI[c].v*8*SCONTO[c]*1.6**s.st.lv[c]*salita(s.st.lv[c],5,1.07));
-const costoMigP=(s,k)=>Math.round(MIGLIORIE_ST[k].c*MIGLIORIE_ST[k].k**s.st.up[k]*salita(s.st.up[k],2,1.1));
+const costoMigP=(s,k)=>Math.round(MIGLIORIE_ST[k].c*MIGLIORIE_ST[k].k**s.st.up[k]*salita(s.st.up[k],2,MIGLIORIE_ST[k].s||1.1));
 const proprioP=(s,c)=>PESCI[c].v*(1+.3*s.st.lv[c])*1.5**maestriaP(s,c)*1.2**s.house*(1+.1*s.gold)*famaS(s,'s')*valR(s,'s');
 const prezzoP=(s,c)=>conBonus(Math.ceil(proprioP(s,c)+traino(s,'s',c)-1e-6),s.perm.pes[c],s.stelle+bellezza(s));
 const velocitaP=s=>1/((1+.06*s.st.up.esca)*velR(s,'s'));
@@ -212,13 +212,13 @@ const MIGLIORIE_PO={
  grano:{n:'Mangime ricco',d:"Le galline depongono prima",eti:"Velocità",va:l=>`+${6*l}%`,ora:l=>`Velocità +${6*l}%`,c:15e7,k:2.2,max:12},
  mangia:{n:'Mangiatoia grande',d:"Si svuota più lentamente",eti:"Dura",va:(l,s)=>`${(90+30*l)*doppioM(s)}\u00a0s`,ora:(l,s)=>`Dura ${(90+30*l)*doppioM(s)}\u00a0s`,c:1e8,k:2,max:10},
  oro:{n:'Paglia dorata',d:"Valgono 5 volte tanto",eti:"Uova d'oro",va:(l,s)=>`${Math.round(100*pOro(s,l))}%`,ora:(l,s)=>`${Math.round(100*pOro(s,l))}% uova d'oro`,c:2e8,k:2.3,max:10},
- cane:{n:'Cagnolino raccoglitore',d:'Raccoglie le uova',ora:oraAiuto,c:4e8,k:2.4,max:10},
- maiale:{n:'Maialino del mangime',d:'Riempie la mangiatoia',ora:oraAiuto,c:4e8,k:2.4,max:10}};
+ cane:{n:'Cagnolino raccoglitore',d:'Raccoglie le uova',ora:oraAiuto,c:4e8,k:1.8,s:1,max:10},
+ maiale:{n:'Maialino del mangime',d:'Riempie la mangiatoia',ora:oraAiuto,c:4e8,k:1.8,s:1,max:10}};
 const PESO_PO=[1,.4,.17,.065,.042,.02];
 const sogliaU=(c,i)=>Math.max(i+1,Math.round(TRAGUARDI[i]*PESO_PO[c]));
 const maestriaU=(s,c)=>TRAGUARDI.filter((x,i)=>s.po.cnt[c]>=sogliaU(c,i)).length;
 const costoLivU=(s,c)=>Math.round(GALLINE[c].v*2000*SCONTO[c]*1.6**s.po.lv[c]*salita(s.po.lv[c],5,1.07));
-const costoMigU=(s,k)=>Math.round(MIGLIORIE_PO[k].c*MIGLIORIE_PO[k].k**s.po.up[k]*salita(s.po.up[k],2,1.1));
+const costoMigU=(s,k)=>Math.round(MIGLIORIE_PO[k].c*MIGLIORIE_PO[k].k**s.po.up[k]*salita(s.po.up[k],2,MIGLIORIE_PO[k].s||1.1));
 const proprioU=(s,c)=>GALLINE[c].v*(1+.3*s.po.lv[c])*1.5**maestriaU(s,c)*1.2**s.house*(1+.1*s.gold)*famaS(s,'p')*valR(s,'p');
 const prezzoU=(s,c)=>conBonus(Math.ceil(proprioU(s,c)+traino(s,'p',c)-1e-6),s.perm.uov[c],s.stelle+bellezza(s));
 const velocitaU=s=>1/((1+.06*s.po.up.grano)*velR(s,'p'));
@@ -250,13 +250,13 @@ const MIGLIORIE_FR={
  pota:{n:'Potatura',d:'La frutta matura prima',eti:'Velocità',va:l=>`+${6*l}%`,ora:l=>`Velocità +${6*l}%`,c:15e9,k:2.2,max:12},
  fiori:{n:'Fiori di campo',d:'Il miele vale di più',eti:'Miele',va:(l,s)=>`${Math.round(100*quotaMiele(s,l))}%`,ora:(l,s)=>`Miele ${Math.round(100*quotaMiele(s,l))}% della frutta`,c:2e10,k:2.3,max:10},
  api:{n:'Api operaie',d:'Il volo delle api dura di più',eti:'Volo',va:l=>`${20+4*l}\u00a0s`,ora:l=>`Volo ${20+4*l}\u00a0s`,c:1e10,k:2,max:10},
- scoia:{n:'Scoiattolo raccoglifrutta',d:'Raccoglie la frutta',ora:oraAiuto,c:4e10,k:2.4,max:10},
- orso:{n:'Orsetto del miele',d:'Raccoglie il miele',ora:oraAiuto,c:4e10,k:2.4,max:10}};
+ scoia:{n:'Scoiattolo raccoglifrutta',d:'Raccoglie la frutta',ora:oraAiuto,c:4e10,k:1.8,s:1,max:10},
+ orso:{n:'Orsetto del miele',d:'Raccoglie il miele',ora:oraAiuto,c:4e10,k:1.8,s:1,max:10}};
 const PESO_FR=[1,.4,.17,.065,.042,.02];
 const sogliaFr=(c,i)=>Math.max(i+1,Math.round(TRAGUARDI[i]*PESO_FR[c]));
 const maestriaFr=(s,c)=>TRAGUARDI.filter((x,i)=>s.fr.cnt[c]>=sogliaFr(c,i)).length;
 const costoLivFr=(s,c)=>Math.round(FRUTTA[c].v*2000*SCONTO[c]*1.6**s.fr.lv[c]*salita(s.fr.lv[c],5,1.07));
-const costoMigFr=(s,k)=>Math.round(MIGLIORIE_FR[k].c*MIGLIORIE_FR[k].k**s.fr.up[k]*salita(s.fr.up[k],2,1.1));
+const costoMigFr=(s,k)=>Math.round(MIGLIORIE_FR[k].c*MIGLIORIE_FR[k].k**s.fr.up[k]*salita(s.fr.up[k],2,MIGLIORIE_FR[k].s||1.1));
 const proprioFr=(s,c)=>FRUTTA[c].v*(1+.3*s.fr.lv[c])*1.5**maestriaFr(s,c)*1.2**s.house*(1+.1*s.gold)*valR(s,'f');
 const prezzoFr=(s,c)=>conBonus(Math.ceil(proprioFr(s,c)+traino(s,'f',c)-1e-6),s.perm.fru[c],s.stelle+bellezza(s));
 const velocitaFr=s=>1/((1+.06*s.fr.up.pota)*velR(s,'f'));
