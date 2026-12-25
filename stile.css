@@ -457,10 +457,10 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 .premioi{display:flex;align-items:center;justify-content:center;gap:5px;font:400 24px/1 "Jersey 10",sans-serif!important}.premioi canvas{width:24px;height:20px}
 @media(max-width:350px){.lab .testa h2,.lab #ftit{font-size:25px}.lab .ora{font-size:13px}.lab .compra .prezzo{font-size:20px}}
 /* scheda Potenzia del laboratorio */
-.lab #t-potenzia .riga{border-color:#9ccabd}.lab #t-potenzia .riga.ignota{background:#c3dfd7}.lab #t-potenzia .foto{height:74px}.lab #t-potenzia .foto canvas{width:60px;height:52px;object-fit:contain}.lab #t-potenzia .riga b{font-size:21px}.lab .avanza{height:8px;background:#cfe3dc;position:relative}.lab .avanza i{background:#4aa53a}
+.lab .avanza{height:8px;background:#cfe3dc;position:relative}.lab .avanza i{background:#4aa53a}
 /* fila unica: le misure seguono la larghezza dello schermo, come la scena, così finisce sempre prima delle zolle */
 .aperta #tenda{gap:0;padding:2px 0 0}.aperta #tenda>button:not(#bchiudi){height:min(11.2vw,48px)}.aperta #tenda>button canvas{max-height:min(10.4vw,44px);object-fit:contain}.aperta #bchiudi{height:min(9.6vw,42px)}.aperta #tenda>button>span{top:0}.aperta #tenda>button.nuovo::after{top:1px}
-.lab #t-potenzia .nascosta canvas{filter:brightness(0) opacity(.4)}
+
 #bfiera:not(.pronta) span{background:#ffd23f;color:#2e1c1a}
 #scena .su.cinque{z-index:6}
 /* scelta del podere */
@@ -514,7 +514,7 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 
 /* laboratorio: banco e ricetta fermi in alto, i sei incroci sotto */
 #foglio.lab #fcorpo{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}.lab .linguette{flex:none;margin-bottom:0}
-#foglio.lab #t-incroci:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0;padding:0}#foglio.lab #t-potenzia:not([hidden]){flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -8px;padding:0 8px 12px}
+#foglio.lab .carte:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0;padding:0}
 .ltesta{flex:none;margin:0 -8px;padding:8px 8px 9px;background:#1f4a41;box-shadow:0 4px 0 #0002;z-index:1}.lscena{position:relative;border:2px solid #a9d8cb}.lab .banco{display:block;width:100%;image-rendering:pixelated}
 .bolle i{position:absolute;left:51.4%;bottom:26%;width:5px;height:5px;background:#b5f5df;opacity:0;animation:bolla 2.4s linear infinite}.bolle i:nth-child(2){left:53.4%;width:4px;height:4px;animation-delay:.8s}.bolle i:nth-child(3){left:50.2%;width:4px;height:4px;animation-delay:1.6s}@keyframes bolla{0%{opacity:0;translate:0}15%{opacity:1}70%{opacity:1}100%{opacity:0;translate:0 -46px}}
 .lcambia .banco{animation:lcambia .24s}@keyframes lcambia{0%{filter:brightness(1.35)}}
@@ -531,3 +531,12 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 @media(max-height:640px){.ltesta{padding:5px 8px 6px}.lscena{height:92px;overflow:hidden}.lab .banco{margin-top:-16px}.lcarta{min-height:0;margin-top:5px;padding:4px 5px 4px 8px}.lab .lcarta .compra{min-height:50px}.lab .lcarta .prezzo{font-size:23px}.lcarta b{font-size:23px}.lt{grid-template-rows:50px auto auto;gap:3px}.lfoto canvas{height:42px}}
 @media(max-width:350px){.lcarta{grid-template-columns:minmax(0,1fr) 100px;gap:7px}.lcarta .ora{font-size:13.5px}.lcarta small{font-size:12.5px}.lt b{font-size:17px}.lstato{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.bolle{display:none}}
+
+/* laboratorio, Migliora: come il Migliora dell'orto, con i livelli in alto */
+.lliv{display:grid;grid-template-columns:52px minmax(0,1fr);gap:11px;align-items:center;color:#fff}.lliv canvas{width:52px;height:58px;object-fit:contain}.lliv b{display:block;font:400 27px/1 "Jersey 10",sans-serif;color:var(--oro)}.lliv small{font-size:13.5px;line-height:1.2}.lliv .barra{height:12px;margin:4px 0;background:#12302a;border:2px solid #a9d8cb;overflow:hidden}.lliv .barra i{display:block;height:100%;background:var(--oro)}
+.lab .riga{border-color:#9ccabd}.lab .riga.ignota{background:#cfe3dc;color:var(--ink);font-family:Nunito,sans-serif;font-weight:600}.lab .riga.ignota:not(.attesa) canvas{filter:brightness(0) opacity(.38)}.lab .riga.attesa canvas{filter:none;opacity:.6}.lab .riga.ignota[data-giu]{transform:translateY(2px);filter:brightness(.95)}
+.lab .avanza{background:#cfe3dc}.lab .avanza i{background:#4aa53a}.lab .pagina small{background:#a9d8cb;color:#17443b}.lab .lvuoto .compra{width:100%;font:800 17px/1 Nunito,sans-serif}
+/* la barra in basso non cambia mai altezza: un messaggio su due righe sale sopra il campo, senza spingerlo */
+#posta{position:relative;height:22px;margin:0 2px 11px}#posta #aiuto:not([data-g]){position:absolute;left:-12px;right:-12px;bottom:0;margin:0;padding:0 12px;background:var(--legno);z-index:3}#posta #aiuto:not([data-g],.tocca){pointer-events:none}#posta:has([data-g]){height:auto;margin:0}
+#azioni button{line-height:.88;padding:1px 2px}
+@media(max-height:640px){.lliv canvas{width:40px;height:44px}.lliv{grid-template-columns:40px minmax(0,1fr)}.lliv b{font-size:23px}}

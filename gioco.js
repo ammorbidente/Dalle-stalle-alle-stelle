@@ -465,7 +465,7 @@ function schede(x,z,voci){$('foglio').className='schede';const barra=el('div','l
 // riga rossa delle colture e dei pesci: valore di adesso e del prossimo livello
 // aumento vero del prossimo traguardo, provando il conto con la quantità richiesta
 const premioT=(cnt,i,q,f)=>{const a=f(),v=cnt[i];cnt[i]=Math.max(v,q);const b=f();cnt[i]=v;return `+${Math.round((b/a-1)*100)}%`};
-const dopo=(a,b)=>a+(b==null?'':` ➜\u00a0${b}`),valePoi=(lv,i,f)=>{const a=f();lv[i]++;const b=f();lv[i]--;return dopo(soldi(a),soldi(b))};
+const dopo=(a,b)=>a+(b==null?'':` ➜\u00a0${b}`),valePoi=(lv,i,f)=>{const a=f();lv[i]++;const b=f();lv[i]--;return soldi(a)==soldi(b)?`${soldi(a)} +${Math.max(1,Math.round((b/a-1)*100))}%`:dopo(soldi(a),soldi(b))};
 // ---------- finestra Migliora: tessere per i prodotti, righe per gli attrezzi, riquadri grandi per gli aiutanti
 const pagina=(x,t,q)=>{const h=el('h3','pagina',t);if(q)h.append(el('small','',q));x.append(h)},gruppo=(x,cl)=>{const w=el('div','tessere '+cl);x.append(w);return w};
 // z: la parte di salvataggio con lv e cnt; mae, sog, cos, pre sono le regole della zona
@@ -648,7 +648,7 @@ function aiutoGioco(){const voci=[[],[],[]],v=(k,...q)=>voci[k].push(q);
  if(haRichieste(S))v(1,BACHECA,'Richieste','In bacheca gli abitanti chiedono dei prodotti e pagano un premio in più. Conta quello che raccogli, e non c\'è scadenza.');
  if(haMomento(S))v(1,STELLA,'Prodotto del momento','Per 10 minuti un prodotto vale da 2 a 4 volte tanto: ha il bordo dorato e il conto alla rovescia. Conviene passare a quello!');
  if(S.met.visto)v(1,IC.pioggia,'Meteo e stagioni','Ogni tempo dà un piccolo aiuto e ogni stagione fa valere di più alcuni prodotti. Tocca il giorno, in alto a sinistra, per vedere effetti e previsioni.');
- if(haAlbero(S))v(1,figI(),'Laboratorio',"Si sblocca con l'albero d'oro, in Prestigio. Poi lo trovi nell'orto, nella tendina della bacheca: unisci due ortaggi per crearne uno nuovo, piantalo e potenzialo. Ogni incrocio si sblocca una volta sola, anche per i prossimi poderi, e si pianta come gli altri ortaggi. Vale di più e regala un diamante.");
+ if(haAlbero(S))v(1,figI(),'Laboratorio',"Si sblocca con l'albero d'oro, in Prestigio. Poi lo trovi nell'orto, nella tendina della bacheca: unisci due ortaggi per crearne uno nuovo, piantalo e miglioralo. Ogni incrocio si sblocca una volta sola, anche per i prossimi poderi, e si pianta come gli altri ortaggi. Vale di più e regala un diamante.");
  if(haMerc(S))v(1,MERCANTE,'Mercante di passaggio','Arriva con il suo carro ogni 60-90 minuti, anche se il gioco era chiuso, e resta 5 minuti. Ogni volta ha tre offerte diverse, una sola per tipo.');
  if(haColossi(S)||S.col.sp)v(1,colosso(0),'Colossi dello stagno','Ogni tanto nello stagno passa un\'ombra enorme. Toccala, poi tieni premuto per avvicinare il pesce e alza il dito quando si agita, altrimenti la lenza si spezza. In premio monete e, la prima volta che peschi ogni colosso, un diamante. Il peso record resta nell\'album, tra i pesci.');
  if(haFiera(S))v(1,TENDA,'Fiera del paese','Ogni sabato e domenica c\'è una gara contro gli abitanti. Contano i raccolti fatti a gioco aperto: più un prodotto è lento, più punti dà. In premio coppe e diamanti. La trovi anche nella bacheca, tra le richieste.');if(S.dec.visto)v(1,VASO,'Decorazioni','Tocca il vaso di fiori nella tendina della bacheca: si comprano con le monete e restano per sempre. Ognuna fa valere tutto l\'1% in più, anche se non la metti in mostra.');
@@ -1435,15 +1435,18 @@ function sbloccaI(k){const K=INCROCI[k];if(S.inc.ok[k]||!apertoI(S,k)||!paga(cos
  novita({titolo:'Nuovo incrocio!',foto:[[crop(K.a,2),3],[crop(6+k,2),6],[crop(K.b,2),3]],cosa:K.n+'!',info:`Ora puoi piantare ${K.art} quando vuoi. È in basso, dopo gli altri ortaggi. Tempo: ${esteso(fasciaI(k))}. Valore: ${num(valoreI(S,k))} monete.${n==INCROCI.length?' Li hai sbloccati tutti!':''}`,extra:[e],tasto:'Evviva!'})}
 let provI=0; // incrocio sul banco
 function potenziaI(x,vai){const P=INCROCI.map((K,k)=>k).filter(k=>pronteI(S,k)),N=INCROCI.map((K,k)=>k).filter(k=>!pronteI(S,k));
- if(P.length){pagina(x,'Potenzia','quanto valgono');const w=gruppo(x,'t2');for(const k of P){const K=INCROCI[k],L=S.inc.lv,C=S.inc.cnt,b=riga(w,crop(6+k,2),K.n,()=>{const m=maestriaI(S,k);return m<TRAGUARDI.length?`${num(C[k])}/${num(sogliaI(k,m))}: ${premioT(C,k,sogliaI(k,m),()=>valoreI(S,k))}`:'Premi finiti'},()=>L[k]<MAX_I?costoLivI(S,k):null,()=>L[k]++,()=>L[k]<MAX_I?valePoi(L,k,()=>valoreI(S,k)):'Vale '+num(valoreI(S,k)),
-   ()=>{const m=maestriaI(S,k);return m<TRAGUARDI.length?Math.min(1,C[k]/sogliaI(k,m)):1},()=>L[k]+'/'+MAX_I);b.dataset.k='i'+k}}
- else{const v=el('div','lvuoto');v.append(icona(figI()),el('b','','Ancora niente da potenziare'),el('p','','Sblocca un incrocio: qui potrai farlo valere di più.'));bot(v,'Vai agli incroci',()=>vai(),'compra');x.append(v)}
- if(N.length){pagina(x,P.length?'Gli altri':'Gli incroci',P.length?'tocca per vederli':'');const w=el('div','ltess pic'+(N.length==4?' due':''));for(const k of N){const b=el('button','lt '+(S.inc.ok[k]?'attesa':'chiuso'));b.append(icona(crop(6+k,2)),el('b','',INCROCI[k].n));b.onclick=()=>vai(k);w.append(b)}x.append(w)}
- x.append(el('p','sugg',P.length?`La barra verde segna il prossimo premio: più ne raccogli, più ognuna vale. Ogni livello aggiunge il ${PIU_I*100}%. Livelli e premi ricominciano a ogni nuovo podere, come quelli degli ortaggi.`:'Livelli e premi ricominciano a ogni nuovo podere, come quelli degli ortaggi.'))}
+ if(P.length){const T=el('div','ltesta lliv'),d=el('div'),t=el('b'),ba=el('div','barra'),bi=el('i'),G=el('div','lgiu');ba.append(bi);d.append(t,ba,el('small','',`Ogni livello: valore +${PIU_I*100}%`));T.append(icona(figI()),d);x.append(T,G);
+  righeF.push(()=>{const q=INCROCI.reduce((a,K,k)=>a+S.inc.lv[k],0),m=INCROCI.length*MAX_I;testo(t,`Livelli ${q} / ${m}`);bi.style.width=q/m*100+'%'});
+  pagina(G,'Incroci','quanto valgono');const w=gruppo(G,'t3');INCROCI.forEach((K,k)=>{if(!pronteI(S,k)){const q=S.inc.ok[k],e=el('button','riga ignota'+(q?' attesa':'')),f=el('div','foto'),d=el('div');f.append(icona(crop(6+k,2)));d.append(el('b','',K.n),el('small','',q?`Prima sblocca ${COLTURE[K.b].art}`:'Da sbloccare'));e.append(f,d);e.onclick=()=>vai(k);w.append(e);return}
+   const L=S.inc.lv,C=S.inc.cnt,b=riga(w,crop(6+k,2),K.n,()=>{const m=maestriaI(S,k);return m<TRAGUARDI.length?`${num(C[k])}/${num(sogliaI(k,m))}: ${premioT(C,k,sogliaI(k,m),()=>valoreI(S,k))}`:'Premi finiti'},()=>L[k]<MAX_I?costoLivI(S,k):null,()=>L[k]++,()=>L[k]<MAX_I?valePoi(L,k,()=>valoreI(S,k)):'Vale '+num(valoreI(S,k)),
+    ()=>{const m=maestriaI(S,k);return m<TRAGUARDI.length?Math.min(1,C[k]/sogliaI(k,m)):1},()=>L[k]+'/'+MAX_I);b.dataset.k='i'+k});
+  G.append(el('p','sugg tienip','Tieni premuto il prezzo per comprare più livelli di fila.'),el('p','sugg','La barra verde segna il prossimo premio: più ne raccogli, più ognuno vale. Livelli e premi ricominciano a ogni nuovo podere, come quelli degli ortaggi.'));return}
+ const G=el('div','lgiu');x.append(G);const v=el('div','lvuoto');v.append(icona(figI()),el('b','','Ancora niente da migliorare'),el('p','','Sblocca un incrocio: qui potrai farlo valere di più.'));bot(v,'Vai agli incroci',()=>vai(),'compra');G.append(v);
+ pagina(G,'Gli incroci','tocca per vederli');const w=el('div','ltess pic');for(const k of N){const b=el('button','lt '+(S.inc.ok[k]?'attesa':'chiuso'));b.append(icona(crop(6+k,2)),el('b','',INCROCI[k].n));b.onclick=()=>vai(k);w.append(b)}G.append(w)}
 function laboratorio(){const compra=k=>!S.inc.ok[k]&&apertoI(S,k)&&S.coins>=costoI(S,k),tutti=INCROCI.map((K,k)=>k);if(!tutti.some(k=>S.inc.ok[k]||compra(k)))S.inc.v=1;if(!S.inc.ok.some(q=>q))scelta.lab=0;
  // sul banco: il primo che si può sbloccare, altrimenti quello in uso
  provI=tutti.find(compra)??sceltoI(S)??tutti.find(k=>!S.inc.ok[k])??0;
- apri('Laboratorio',X=>{const [x,xp]=schede(X,'lab',[['incroci','Incroci',figI(),()=>tutti.filter(compra).length],['potenzia','Potenzia',iconaPot('conc'),()=>INCROCI.filter((K,k)=>pronteI(S,k)&&S.inc.lv[k]<MAX_I&&S.coins>=costoLivI(S,k)).length]]);$('foglio').classList.add('lab');
+ apri('Laboratorio',X=>{const [x,xp]=schede(X,'lab',[['incroci','Incroci',figI(),()=>tutti.filter(compra).length],['potenzia','Migliora',iconaPot('conc'),()=>INCROCI.filter((K,k)=>pronteI(S,k)&&S.inc.lv[k]<MAX_I&&S.coins>=costoLivI(S,k)).length]]);$('foglio').classList.add('mig','lab');
   const su=el('div','ltesta'),q=el('div','lscena'),t=el('canvas','banco'),bolle=el('div','bolle'),c=el('div','lcarta'),d=el('div'),no=el('b'),v=el('strong','ora'),ri=el('small'),b=el('button','compra'),sb=el('small','','Sblocca'),p=el('span','prezzo'),W=el('div','lgiu'),G=el('div','ltess'),B=[];
   t.width=160;t.height=66;t.setAttribute('role','img');bolle.append(el('i'),el('i'),el('i'));q.append(t,bolle);d.append(no,v,ri);b.append(sb,p);c.append(d,b);su.append(q,c);x.append(su,W);
   const mostra=()=>{const K=INCROCI[provI],n=c=>COLTURE[c].n;const g=t.getContext('2d');g.clearRect(0,0,160,66);g.drawImage(bancoL(provI,S.inc.ok[provI],S.unl).img(),0,0);t.setAttribute('aria-label',`${n(K.a)} più ${n(K.b)}: ${K.n}`);testo(no,K.n);testo(ri,`${n(K.a)} + ${n(K.b)}`)};
@@ -1842,14 +1845,13 @@ function passaSu(b){if(!b||!b.isConnected)return;const i=+b.id.slice(1),k=b.id[0
  S.stri=2}
 const sottoS=(x,y)=>document.elementFromPoint(x,y)?.closest('#zolle button,#canne button,#nidi button,#alberi button');
 function avanzaS(d,x,y){const n=Math.max(1,Math.ceil(Math.hypot(x-d.px,y-d.py)/12));for(let i=1;i<=n;i++){const b=sottoS(d.px+(x-d.px)*i/n,d.py+(y-d.py)*i/n);if(b!=d.su){d.su=b;gestoS=d;passaSu(b);gestoS=null}}d.px=x;d.py=y}
-// vicino al bordo il campo scorre da solo, così in un gesto si arriva a tutte le zolle
-function bordoS(t0){giroS=requestAnimationFrame(t=>{const c=$('campo'),r=c.getBoundingClientRect(),dt=Math.min(50,t-t0)/1000;for(const d of strisce)if(dita.get(d.id)!=d||document.querySelector('dialog[open]'))strisce.delete(d);
- for(const d of strisce){const v=d.py>r.bottom-34?1:d.py<r.top+34?-1:0,y=c.scrollTop;if(v){c.scrollTop=y+v*Math.max(1,240*dt);if(c.scrollTop!=y)avanzaS(d,d.px,d.py)}}
- if(strisce.size)bordoS(t);else giroS=0})}
+// mentre si striscia la visuale resta dov'era quando si è appoggiato il dito
+function fermaS(y){const c=$('campo');giroS=requestAnimationFrame(()=>{for(const d of strisce)if(dita.get(d.id)!=d||document.querySelector('dialog[open]'))strisce.delete(d);
+ if(strisce.size){if(c.scrollTop!=y)c.scrollTop=y;fermaS(y)}else giroS=0})}
 $('scena').addEventListener('touchmove',e=>{for(const t of e.changedTouches){const d=dita.get(t.identifier);if(!d||d.no)continue;
  if(!d.st){const dx=Math.abs(t.clientX-d.x),dy=Math.abs(t.clientY-d.y),c=$('campo');if(!d.mo&&Math.max(dx,dy)>2)d.mo=e.timeStamp;if(Math.max(dx,dy)<8)continue;
   if(!e.cancelable&&!$('scena').hasAttribute('data-tra')||d.t.closest('#vie,#evento,#bcolosso,#bmerc,#besci,#menu,#bmet,#bcasa2')||!$('scena').hasAttribute('data-tra')&&dx<dy&&d.mo-d.qu<FERMO_S&&c.scrollHeight>c.clientHeight+2){d.no=true;continue}
-  d.st=d.via=true;d.id=t.identifier;d.px=d.x;d.py=d.y;d.su=sottoS(d.x,d.y);gestoS=d;passaSu(d.su);gestoS=null;strisce.add(d);if(!giroS)bordoS(performance.now())}
+  d.st=d.via=true;d.id=t.identifier;d.px=d.x;d.py=d.y;d.su=sottoS(d.x,d.y);gestoS=d;passaSu(d.su);gestoS=null;strisce.add(d);if(!giroS)fermaS($('campo').scrollTop)}
  avanzaS(d,t.clientX,t.clientY)}
  if([...e.touches].some(t=>dita.get(t.identifier)?.st)&&e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()}); // tenere premuto non apre menu
