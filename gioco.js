@@ -213,12 +213,14 @@ const righe=()=>Math.min(6,Math.max(3,(S.plots.length/4|0)+2)),alt=()=>Y0+righe(
 const cache={},img=(k,f)=>(cache[k]??=f().img());
 // il contadino segue i tocchi: è solo scena, semina e raccolta restano immediate
 const CASA={x:92,y:86-TAGLIO},om={...CASA,sin:false,coda:[],fa:null,da:0,ozio:0,ora:0};
+// se accanto alla casa c'è una decorazione, si mette subito dopo
+const casaOm=()=>{const k=S.dec.posti['orto-casa'];return k?Math.max(CASA.x,Math.min(108,postoD(S,'orto',k)[0]+img('de'+k+0,()=>figD(k,0)).width-4)):CASA.x};
 function manda(i,tipo,c){if(calmo)return;om.coda.push({i,tipo,c});if(om.coda.length>4)om.coda.shift()}
 function meta(i){const k=i%4,px=5+k*34,py=Y0+(i/4|0)*23,sin=k==0||(k<3&&om.x+15>px+16);return{x:px+(sin?29:3)-15,y:py-11,sin}}
 function contadino(g,T,f,t){
- const dt=Math.min(.1,(T-om.ora)/1000);om.ora=T;let posa='',c=null;
+ if(T-om.ora>1500&&!om.fa&&!om.coda.length&&!(S.car.resta>0)){om.x=casaOm();om.y=CASA.y}const dt=Math.min(.1,(T-om.ora)/1000);om.ora=T;let posa='',c=null;
  if(om.fa){const e=T-om.da,D=om.coda.length?260:620;if(e>D){om.fa=null;om.ozio=T}else if(om.fa.tipo=='r'){posa='r';c=om.fa.c}else posa=Math.floor(e/155)%2?'z2':'z1'}
- if(!om.fa){const q=om.coda[0],casa=!q&&T-om.ozio>2500,m=q?(q.m??=meta(q.i)):casa?{...CASA,...(S.car.resta>0?{x:70}:{}),sin:false}:om,dx=m.x-om.x,dy=m.y-om.y,l=Math.hypot(dx,dy),v=(q?100+60*om.coda.length:55)*dt;
+ if(!om.fa){const q=om.coda[0],casa=!q&&T-om.ozio>2500,m=q?(q.m??=meta(q.i)):casa?{...CASA,x:S.car.resta>0?70:casaOm(),sin:false}:om,dx=m.x-om.x,dy=m.y-om.y,l=Math.hypot(dx,dy),v=(q?100+60*om.coda.length:55)*dt;
   if(l>.01){if(l<=v){om.x=m.x;om.y=m.y}else{om.x+=dx/l*v;om.y+=dy/l*v}if(Math.abs(dx)>1)om.sin=dx<0;posa=Math.floor(T/110)%2?'p1':'p2'}
   else if(m!=om)om.sin=m.sin;
   if(q&&om.x==m.x&&om.y==m.y){om.sin=m.sin;om.fa=om.coda.shift();om.da=T}}
@@ -336,7 +338,7 @@ function toccaScena(x,y,ferma,su){const T=Date.now(),st=zona!='orto',po=zona=='p
  const m=su?(fr?bal:po?bn:st?bc:bz).findIndex(q=>q[0]==su):-1,posto=(fr?S.fr.alberi:po?S.po.nidi:st?S.st.canne:S.plots)[m],utile=!!su&&!(posto&&T<posto.e),lavora=dito.z==zona&&T-dito.t<1200;
  for(const k of fr?['orso','scoia','regina']:po?['maiale','cane','gatto']:st?['rana','lontra','tarta']:['semi','racc','riccio']){const sp=k in SPECIALI,b=(sp?bestieG:fr?bestieFr:po?bestiePo:st?bestieSt:bestie)[k];if((sp?S.perm:fr?S.fr.up:po?S.po.up:st?S.st.up:S.up)[k]&&b&&tra(b.x,b.y-7,su?10:13,su?12:14)){if(T-(b.mosso||0)<150||lavora)continue;if(su&&!utile)ferma();coccola(k,b);if(!su)return;break}}
  if(su){if(utile&&m>=0){const [X,Y]=fr?ALBERI[m]:po?NIDI[m]:st?POSTI[m]:centro(m);dito={x:X,y:Y,t:T,z:zona}}return}
- const o=fr?{x:fruttaiolo.x+11,y:175}:po?{x:fattore.x+11,y:175}:st?{x:pescatore.x+11,y:175}:{x:om.x+15,y:om.y+15};
+ const o=fr?{x:fruttaiolo.x+11,y:175+PRATO}:po?{x:fattore.x+11,y:175+PRATO}:st?{x:pescatore.x+11,y:175+PRATO}:{x:om.x+15,y:om.y+15};
  if(tra(o.x,o.y,10,17)){(fr?fruttaiolo:po?fattore:st?pescatore:om).salto=T;verso('contadino');const F=st&&!po&&!fr?FRASI_ST:FRASI;ultimaFrase=(ultimaFrase+1+Math.floor(Math.random()*(F.length-1)))%F.length;fumetto(o.x,o.y-20,F[ultimaFrase]);return}
  const [ax,ay]=st?[41+51,46]:[92,49];
  if(tra(ax+30,ay+18,28,17)){albero=T;suono(200,160);const f=fase();if(STG=='inverno'){nevica(ax+(f?6:24),ay+6,f?44:20,20,14);return}for(let i=0;i<9;i++)lancia1({x:ax+caso(6,50),y:ay+caso(8,26),vx:caso(-5,5),vy:caso(10,20),d:caso(1.2,2),onda:4,...(f?{o:segnoS('foglia')}:{c:'#7d6350',s:2})});if(f==2&&STG=='primavera')petali(ax+6,ay+6,44,18,6);else if(f==2)for(let i=0;i<2;i++)lancia1({x:ax+caso(8,48),y:ay+20,g:130,d:.75,o:segnoS('mela')});return}
@@ -378,8 +380,8 @@ const chiama=(T,i)=>{i??=ultimaSpecie<0?Math.random()*3|0:(ultimaSpecie+1+(Math.
 // dal tramonto all'alba passano solo rondini piccole, in stormi da 3, 5 o 7
 // ---------- decorazioni in scena
 let decF='';
-function decora(g,z,T,solo){const D=S.dec;for(const [p,,L] of POSTI_D[z]){const k=D.posti[z+'-'+p];if(!L[k]||(p=='collina')!=(solo=='collina'))continue;const n=GIRANO[k]||1,f=n<2||calmo?0:Math.floor(T/(k=='fontana'?260:ventoso()?70:170))%n,o=img('de'+k+f,()=>figD(k,f)),[x,y]=L[k];g.drawImage(o,x,y-o.height)}}
-function accese(g,L){const a=Math.max(0,(L.notte-.3)/.7);if(a)for(const [p,,D] of POSTI_D[zona]){const k=S.dec.posti[zona+'-'+p];if(k!='lampione'&&k!='faro'||!D[k])continue;const X=D[k][0]+(k=='faro'?10:6),Y=D[k][1]-(k=='faro'?36:29);for(const [r,q] of [[14,.1],[9,.16],[5,.3]]){g.fillStyle=`rgba(255,215,110,${q*a})`;g.fillRect(X-r,Y-r,r*2+1,r*2+1)}}}
+function decora(g,z,T,solo){const D=S.dec;for(const [p,,L] of POSTI_D[z]){const k=D.posti[z+'-'+p];if(!L[k]||(p=='collina')!=(solo=='collina'))continue;const n=GIRANO[k]||1,f=n<2||calmo?0:Math.floor(T/(k=='fontana'?260:ventoso()?70:170))%n,[x,y,s]=postoD(S,z,k),o=img('de'+(s||k)+f,()=>figD(s||k,f));g.drawImage(o,x,y-o.height)}}
+function accese(g,L){const a=Math.max(0,(L.notte-.3)/.7);if(a)for(const [p,,D] of POSTI_D[zona]){const k=S.dec.posti[zona+'-'+p];if(k!='lampione'&&k!='faro'||!D[k])continue;const q=postoD(S,zona,k),X=q[0]+(k=='faro'?10:6),Y=q[1]-(k=='faro'?36:29);for(const [r,q] of [[14,.1],[9,.16],[5,.3]]){g.fillStyle=`rgba(255,215,110,${q*a})`;g.fillRect(X-r,Y-r,r*2+1,r*2+1)}}}
 // ---------- meteo in scena: ogni cambio dura quattro secondi, prima se ne va il tempo vecchio e poi arriva il nuovo
 const mv={m:'sole',p:'sole',t:-1e4};
 const cambiaTempo=m=>{if(m==mv.m)return;mv.p=mv.m;mv.m=m;mv.t=Date.now()};
@@ -1738,7 +1740,7 @@ const nuoveD=z=>{const D=S.dec;D.viste||=[];return chiaviD(z).filter(k=>!D.mie.i
 const zoneD=()=>['orto',...(haStagno(S)?['stagno']:[]),...(haPollaio(S)?['pollaio']:[]),...(haFrutteto(S)?['frutteto']:[])],tutteD=()=>zoneD().some(z=>nuoveD(z).length);
 $('bdeco').append(icona(VASO));$('bdeco').onclick=()=>{suono(440,554);decorazioni(zona)};
 function passoDec(){const D=S.dec,P=D.posti,largo=S.house>11,k=JSON.stringify([P,D.tetto,largo]),bd=$('bdeco');bd.hidden=!D.visto||!!prova||S.guida;if(!bd.hidden){const n=tutteD();classe(bd,n?'nuovo':'');const a='Decorazioni'+(n?': puoi comprarne una nuova':'');if(bd.ariaLabel!=a)bd.ariaLabel=a}
- if(k!=decF){decF=k;TET=D.tetto;SGOMBRO.orto=largo?!P['orto-alberi']&&[114,0]:!P['orto-casa']&&[74,0];SGOMBRO.riva=!P['stagno-riva'];SGOMBRO.stagno=!P['stagno-dietro'];SGOMBRO.pollaio=!P['pollaio-recinto'];SGOMBRO.frutteto=!P['frutteto-muretto'];svuota()}
+ if(k!=decF){decF=k;TET=D.tetto;SGOMBRO.orto=largo?!P['orto-alberi']&&!P['orto-casa']&&[114,0]:!P['orto-casa']&&[74,0];SGOMBRO.riva=!P['stagno-riva'];SGOMBRO.stagno=!P['stagno-dietro'];SGOMBRO.pollaio=!P['pollaio-recinto'];SGOMBRO.frutteto=!P['frutteto-muretto'];svuota()}
  if(D.visto||prova||S.guida||!haDec(S)||!S.met.visto&&!fermoMet||!libero()||ev)return;
  D.visto=true;salva(true);suono(392,523,659,784);novita({titolo:'Le decorazioni!',foto:[[figD('fontana'),3],[VASO,3],[figD('nano'),3]],cosa:'Fai bella la fattoria!',info:'Compra oggetti da mettere in mostra: restano tuoi per sempre e ognuno fa valere tutto l\'1% in più. Li trovi toccando il vaso di fiori, nella tendina della bacheca.',tasto:'Guarda le decorazioni',fai:()=>decorazioni('orto')})}
 // il pulsante dentro alle finestre Casa, Stagno e Pollaio

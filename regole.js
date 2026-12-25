@@ -395,6 +395,14 @@ const POSTI_D={orto:[['casa','Accanto alla casa',{fontana:[66,103],pozzo:[70,103
  stagno:[['riva','Sulla riva',{ombrellone:[2,209],aiuola:[2,209],girandola:[8,209]}],['dietro','Dietro allo stagno',{fenicottero:[84,97],faro:[84,98],casetta:[84,97]}]],
  pollaio:[['aia','Davanti all\'aia',{girandola:[5,209],spavento:[2,209],aiuola:[1,209],nano:[8,209]}],['recinto','Dietro al recinto',{casetta:[96,92],pozzo:[92,96],fieno:[90,98]}]],
  frutteto:[['prato','Davanti agli alberi',{girandola:[5,209],spavento:[2,209],aiuola:[1,209],nano:[8,209]}],['muretto','Dietro al muretto',{casetta:[87,82],pozzo:[84,82],fieno:[82,82]}]]};
+// la posizione segue il livello della zona: casa, stagno, pollaio e frutteto cambiano misura crescendo. Terzo valore: un disegno più stretto
+const livZ=(s,z)=>z=='orto'?s.house:(z=='stagno'?s.st.canne:z=='pollaio'?s.po.nidi:s.fr.alberi).length;
+function postoD(s,z,k){const n=livZ(s,z);let v;
+ if(z=='orto'){v=n>11?{fontana:[87,103],pozzo:[87,103],spavento:[87,103],lampione:[89,104],fieno:[128,104,'fienoS']}[k]:n<5?{fontana:[73,103],pozzo:[73,103],spavento:[74,103]}[k]:{fontana:[70,103]}[k];if(k=='mulino')v=[65,65]}
+ if(z=='stagno')v={faro:n<2?[88,112]:n<4?[93,115]:n<5?[90,90]:n<6?[90,89]:[93,90],casetta:n<2?[89,112]:n<4?[94,115]:n<5?[90,90]:n<6?[90,89]:[93,90],fenicottero:n<2?[89,112]:n<4?[94,115]:n<5?[90,91]:n<6?[90,89]:[93,91]}[k];
+ if(z=='pollaio')v=n<5?{casetta:[75,93],pozzo:[72,93],fieno:[70,93]}[k]:{casetta:[89,92],pozzo:[90,92],fieno:[90,92]}[k];
+ if(z=='frutteto')v=n<5?{casetta:[76,92],pozzo:[73,92],fieno:[72,92]}[k]:n<6?{casetta:[113,92],pozzo:[110,92],fieno:[110,92]}[k]:{casetta:[87,81],pozzo:[84,81],fieno:[82,81]}[k];
+ if(v)return v;for(const [,,L] of POSTI_D[z])if(L[k])return L[k]}
 const CASA_DEC=8,haDec=s=>s.house>=CASA_DEC||s.runs>0,nuoveDec=()=>({visto:false,mie:[],viste:[],posti:{},tetto:'rosso'}),bellezza=s=>s.dec?s.dec.mie.length:0,TOT_DEC=Object.keys(DECORAZIONI).length;
 // ---------- fiera del paese: ogni sabato e domenica una gara contro quattro abitanti. Contano solo i raccolti fatti a gioco aperto
 // un raccolto dà punti in proporzione al tempo che ci mette: si può vincere con qualsiasi prodotto
