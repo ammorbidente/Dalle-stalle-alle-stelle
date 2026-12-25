@@ -309,7 +309,12 @@ const ICONE={
  esca:['..........pp.','.........pPp.','.........pp..','...pp...pp...','..pPPp..pP...','.pp..pppp....','.pP...PP.....','..pp.........','...pp........','....pP.......','...pp........'],
  lenza:['mmmmmmmmm....','.MMMMMMM.....','.wwwwwww.....','.wggggwwww...','.wwwwwww..g..','.wggggww..g..','.wwwwwww..g..','.MMMMMMM..g..','mmmmmmmmm.g..','.......g..g..','.......g..g..','........gg...'],
  muli:['mmmmmmmmmmmmm','MMMMMkkMMMMMM','.....kk......','...GggggG....','..GgbbbbgG...','..gbbwwbbg...','..gbwkkwbgkkk','..gbbwwbbg..r','..GgbbbbgG..r','...GggggG....'],
- carro:['..rr..v...r..','.rrrrvvv.rrr.','mmmmmmmmmmmmm','mMmMmMmMmMmMm','mmmmmmmmmmmmm','.MMMMMMMMMMM.','..kkk...kkk..','.kgwgk.kgwgk.','.kwgwk.kwgwk.','..kkk...kkk..']};
+ carro:['..rr..v...r..','.rrrrvvv.rrr.','mmmmmmmmmmmmm','mMmMmMmMmMmMm','mmmmmmmmmmmmm','.MMMMMMMMMMM.','..kkk...kkk..','.kgwgk.kgwgk.','.kwgwk.kwgwk.','..kkk...kkk..'],
+ rad:['.....vv......','.vv..vv..vv..','.vvv.vv.vvv..','..vVVvvVVv...','....VvvV.....','MMMMMVVMMMMMM','mmmmmwwmmmmmm','mmmwmwwmwmmmm','mmwmmwmwmwmmm','mwmmwmmwmmwmm','mmmmwmmwmmmmm'],
+ cas:['......y......','..r..yyy..r..','.rrryyyyyrrr.','.rrr.yyy.rrr.','mmmmmmmmmmmmm','mMMMMMMMMMMMm','mmmmmmmmmmmmm','mMMMMMMMMMMMm','mmmmmmmmmmmmm','MM.........MM'],
+ mano:['....g..g.....','.g..ss.ss.g..','..g.ss.ss..g.','....ss.ss.ss.','.ss.ss.ss.ss.','.sssssssssss.','..sssssssssS.','...ssssssssS.','...ssssssSS..','....rrrrrr...','....PPPPPP...'],
+ amo:['......g......','......g......','......g......','...gggggggg..','...g......g..','..bbb...bbb..','.bkbbb.bkbbb.','.bbbbB.bbbbB.','..bBB...bBB..','..b.b...b.b..','.bb.bb.bb.bb.'],
+ past:['....y...Y....','..Y...y...y..','....Y...y....','..yyYyyYyyy..','.yYyyyYyyyYy.','mmmmmmmmmmmmm','mMMMMMMMMMMMm','.mmmmmmmmmmm.','.MMMMMMMMMMM.','..MMMMMMMMM..']};
 const iconaPot=k=>new Px(15,ICONE[k].length+2).map(ICONE[k],PI,1,1).outline();
 ICONE.ferro=['...yyyyyyy...','..yywwwwyyY..','.yyw.....yyY.','.ywy.....yyY.','.ykY.....ykY.','.yyY.....yyY.','.ykY.....ykY.','..yyY...yyY..','.yyyY...yyyY.','.YYYY...YYYY.'];
 ICONE.trif=['...vv.vv....','..vVvvvVv...','..vvvvvvv...','...vvyvv....','..vvyyyvv...','.vvvvyvvvv..','.vVvv.vvVv..','..vv.G.vv...','.....GG.....','......GG....'];Object.assign(PI,{v:PI.v||'#4fa845',V:PI.V||'#2f7d38'});
@@ -652,3 +657,15 @@ function paesaggio(k){const o=new Px(PW,PH),R=(x,y,w,h,c)=>o.rect(x,y,w,h,c),not
  if(k=='collina'){casa(29,3);for(const [x,y,w] of [[4,31,7],[49,30,8],[20,35,5]]){R(x+1,y-2,w-2,1,'#c9ced6');R(x,y-1,w,4,'#9aa3b0');R(x+1,y-1,2,1,'#e6eaf0');R(x,y+3,w,1,'#6b7482')}for(let i=0;i<9;i++)R(35-Math.round(Math.sin(i/2)*4),17+i*2,3,2,'#e8d08a')}
  if(k=='oro'){casa(3,14);for(let x=20;x<60;x+=4)for(const y of [27,32]){const X=x+(y>30?2:0);R(X,y,1,9,'#b1832a');R(X-1,y-4,3,5,'#ffd23f');o.set(X,y-5,'#fff3b8');o.set(X-1,y-2,'#d99a2b');o.set(X+1,y-3,'#d99a2b')}}
  return o}
+
+// ---------- miglioramenti per fattorie esperte
+const GALLO_P=[97,113];
+// il gallo canterino: becco aperto quando canta
+function galloP(canta){const o=new Px(20,21),p={r:'#e8453a',R:'#a92a2a',o:'#ffb52e',m:'#c8662a',M:'#94431a',h:'#e88f3f',v:'#2f7a5a',V:'#1d5440',b:'#3f6fb0',k:'#1d1210',g:'#ffffff'};
+ o.map(['.vv.......r.r.....','vVvv.....rrrrr....','vVbvv.....hhhh....','vVbbv....hhgkhoo..','.vVbb....hhkkhoO..'.replace('O','o'),'.vVVb....hhhhrr...','..vVV...hhhhhrr...','..vVmmmmhhhhh.....','...mmmmmmmhhm.....','...mMmMmMmmmm.....','...mmMmMmmmm......','....mmmmmmm.......','.....MMMMM........','......o.o.........','......o.o.........','.....oo.oo........'],p,1,2);
+ if(canta){o.rect(15,5,3,1,'#ffb52e').rect(15,6,2,1,'#7a1f1f').rect(15,7,3,1,'#ffb52e')}return o.outline()}
+// l'albero in fiore: fiori rosa e bianchi su tutta la chioma
+function inFiore(o){const L=FOGLIE_F[STG],C=['#e8749a','#ff9fc0','#ffc8dc'];for(let i=0;i<o.a.length;i++){const k=L.indexOf(o.a[i]);if(k>=0&&k<3)o.a[i]=C[k]}const FI=[[8,14],[19,6],[29,12],[14,19],[25,20],[6,22],[33,21],[20,13],[13,8],[26,7],[20,26]];FI.forEach(([x,y],i)=>{const c='#fffafc';for(const [a,b] of [[0,-1],[0,1],[-1,0],[1,0]])if(o.get(x+a,y+b))o.set(x+a,y+b,c);if(o.get(x,y))o.set(x,y,'#ffd23f')});return o}
+const iconaNu=k=>{const due=(a,b,d,w)=>{const o=new Px(w,Math.max(a.h,b.h));o.put(a,0,o.h-a.h);o.put(b,d,o.h-b.h);return crop0(o)};
+ return k=='rich'?pesceG():k=='amo'?duePesci():k=='nidi'?nidoP():k=='gem'?due(UOVO(0),UOVO(0),7,17):k=='gallo'?crop0(galloP(true)):k=='arnia'?arnia(1):k=='rif'?crop0(alberoF(4,2)):k=='fiore'?crop0(inFiore(alberoF(4,0))):iconaPot(k)};
+const crop0=o=>o,pesceG=()=>pesce(4),duePesci=()=>{const a=pesce(0),o=new Px(a.w+7,a.h*2+3);o.rect(a.w+3,0,1,o.h-7,'#7f8f99');o.put(a,0,0);o.put(a,5,a.h+2);return o},nidoP=()=>{const o=new Px(32,22);o.put(NIDO,0,7);for(const [x,y] of [[4,3],[12,3],[20,3],[8,0],[16,0]])o.put(UOVO(0),x-1,y);return o};

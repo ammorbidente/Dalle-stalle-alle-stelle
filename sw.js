@@ -1,5 +1,5 @@
 // fa funzionare il gioco senza internet. VERSIONE cambia a ogni aggiornamento: i file di una versione si scaricano tutti insieme, così non se ne mescolano mai due
-const VERSIONE='eda4687d4a',CASSA='fattoria-'+VERSIONE,PAGINA='./';
+const VERSIONE='a66709dbca',CASSA='fattoria-'+VERSIONE,PAGINA='./';
 const FILE=[PAGINA,'stile.css','caratteri.css','regole.js','disegni.js','gioco.js','manifest.webmanifest','icona-192.png','icona-512.png','jersey10.woff2','nunito.woff2'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CASSA);
  await Promise.all(FILE.map(async f=>{const r=await fetch(f+'?v='+VERSIONE,{cache:'reload'});if(!r.ok)throw Error(f+' '+r.status);await c.put(f,r)}));await self.skipWaiting()})()));
