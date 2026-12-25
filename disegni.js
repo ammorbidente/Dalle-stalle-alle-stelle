@@ -108,13 +108,18 @@ const acerba=C=>Object.fromEntries(Object.entries(C).map(([k,v])=>{const [a,b,c]
 // l'icona del laboratorio: un'ampolla con dentro un germoglio
 const figI=()=>new Px(20,24).map([
 '....GG....GG....','...GllG..GllG...','...gGGGggGGGg...','....ggGkkGgg....','.......kk.......','.....wwkkww.....','.....eckkce.....','......ckkc......','......ckkc......','.....wckkce.....','.....wckkce.....','....wcckkcce....','...wccckkccce...','...wtttttttte...','..wtnttttntte...'.padEnd(16,'.'),'..wttttnttttte..','.wtntttttttntte.','.wtttttntttttte.','..eeeeeeeeeeee..'],{G:'#74c04a',l:'#b6ec7c',g:'#3f8f3a',k:'#2b6630',w:'#ffffff',c:'#d8f2fb',e:'#8fc4da',t:'#49c9b0',n:'#b5f5df'},2,2).outline();
-// il banco del laboratorio, in cima al suo menù
-function bancoL(){const o=new Px(160,44),R=(x,y,w,h,q)=>o.rect(x,y,w,h,q);R(0,0,160,44,'#8a5a34');for(let y=0;y<34;y+=8){R(0,y,160,1,'#6f4526');for(let x=(y%16)*2;x<160;x+=38)R(x,y,1,8,'#6f4526')}
- R(60,4,40,24,'#4a2d17');R(62,6,36,20,'#8fd6f5');R(62,19,36,7,'#79cf8a');R(79,6,2,20,'#4a2d17');R(66,9,8,2,'#fff');R(86,12,9,2,'#fff');
- for(const x of [6,112]){R(x,18,42,2,'#c98d52');R(x,20,42,1,'#4a2d17')}
- [['#ff6f91',10],['#ffd23f',20],['#7cc6f0',30],['#b98ae8',116],['#7ee05a',126],['#ff9d2e',136]].forEach(([q,x],i)=>{const a=i%2?9:7;R(x+2,18-a-3,3,3,'#e8f6fb');R(x,18-a,7,a,'#e8f6fb');R(x+1,18-a+3,5,a-4,q);R(x+1,18-a+1,1,2,'#fff')});
- R(0,36,160,8,'#c98d52');R(0,36,160,1,'#eab778');R(0,42,160,2,'#7a4a28');
- const f=figI();o.put(f,80-(f.w>>1),38-f.h);[[6,16],[8,42],[7,118],[9,144]].forEach(([k,x])=>{const v=crop(k,2);o.put(v,x-(v.w>>1),38-v.h)});return o}
+// il banco del laboratorio: i due ortaggi, l'ampolla e, sotto la campana, l'incrocio scelto
+const sagoma=(m,c)=>{const o=new Px(m.w,m.h);m.a.forEach((v,i)=>{if(v)o.a[i]=c});return o},doppia=m=>{const o=new Px(m.w*2,m.h*2);m.a.forEach((v,i)=>{if(v)o.rect(i%m.w*2,(i/m.w|0)*2,2,2,v)});return o};
+function bancoL(k,ok,unl){const K=INCROCI[k],o=new Px(160,66),R=(x,y,w,h,q)=>o.rect(x,y,w,h,q);R(0,0,160,56,'#8a5a34');for(let y=0;y<56;y+=8){R(0,y,160,1,'#774c2a');for(let x=(y%16)*2+4;x<160;x+=38)R(x,y,1,8,'#774c2a')}
+ R(4,20,56,2,'#c98d52');R(4,22,56,1,'#4a2d17');[['#ff6f91',8],['#ffd23f',19],['#7cc6f0',30],['#7ee05a',41]].forEach(([q,x],i)=>{const a=i%2?9:7;R(x+2,20-a-3,3,3,'#e8f6fb');R(x,20-a,7,a,'#e8f6fb');R(x+1,20-a+3,5,a-4,q);R(x+1,20-a+1,1,2,'#fff')});R(51,14,7,6,'#c9653a');R(50,13,9,2,'#e0845a');R(52,8,2,5,'#3f8f3a');R(55,6,2,7,'#74c04a');
+ R(67,3,34,24,'#4a2d17');R(69,5,30,20,'#8fd6f5');R(69,19,30,6,'#79cf8a');R(83,5,2,20,'#4a2d17');R(72,8,7,2,'#fff');R(88,11,8,2,'#fff');
+ R(0,54,160,12,'#c98d52');R(0,54,160,1,'#eab778');R(0,63,160,3,'#7a4a28');for(let x=11;x<160;x+=34)R(x,58,13,1,'#b57a44');
+ const su=(m,x,y)=>o.put(m,x-(m.w>>1),y-m.h);for(const [c,x] of [[K.a,20],[K.b,51]]){R(x-9,55,18,2,'#7a4a28');const m=crop(c,2);su(c<unl?m:sagoma(m,'#5d3a20'),x,56)}
+ R(33,45,6,2,'#fff6da');R(35,43,2,6,'#fff6da');su(figI(),83,57);R(98,45,5,2,'#fff6da');R(102,43,2,6,'#fff6da');R(104,44,1,4,'#fff6da');R(105,45,1,2,'#fff6da');
+ // campana di vetro
+ const x=109,w=46;R(x+3,9,w-6,1,'#fff');R(x+1,10,w-2,1,'#fff');R(x,11,w,43,'#fff');R(x+4,10,w-8,1,ok?'#d6f3ec':'#a9d5cd');R(x+2,11,w-4,1,ok?'#d6f3ec':'#a9d5cd');R(x+1,12,w-2,42,ok?'#d6f3ec':'#a9d5cd');R(130,6,4,3,'#e8f6fb');R(131,4,2,2,'#fff');
+ const v=doppia(crop(6+k,2));su(ok?v:sagoma(v,'#4d8a80'),132,54);R(x+4,15,2,14,'#fff');R(x+4,31,2,4,'#fff');R(x-2,53,w+4,4,'#4a2d17');R(x-1,53,w+2,2,'#ffd23f');
+ if(!ok)o.map(['.www.','w...w','....w','...w.','..w..','.....','..w..'].flatMap(r=>{const q=[...r].map(c=>c+c).join('');return[q,q]}),{w:'#fff'},127,28);return o}
 // g: 0 germoglio, 1 giovane, 3 quasi matura, 2 matura
 function crop(k,g,r=0){if(r)return alone(tingi(crop(k,g),r,k==3?2:k!=2),r);const C=CROPS[k],m=g==3?C[3]||C[2]:g?C[g]:SPROUT,o=new Px(m[0].length+2,m.length+2);return o.map(m,C[4]&&g>1?g==3?acerba(C[4]):C[4]:g==3&&!C[3]?ACERBO:cp,1,1).outline(g>1?INK:'#33200f')}
 
