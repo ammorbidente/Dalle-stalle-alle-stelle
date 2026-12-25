@@ -390,7 +390,6 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 /* fiera del paese */
 #bfiera{position:relative;width:50px;height:46px;padding:0;background:none;display:grid;place-items:center;z-index:2}#bfiera[hidden]{display:none}#bfiera canvas{width:48px;height:44px;object-fit:contain}#bfiera span{position:absolute;right:-5px;top:-4px;min-width:20px;padding:2px 4px;font:400 18px/1 "Jersey 10",sans-serif;background:var(--rosso);color:#fff}#bfiera span:empty{display:none}#bfiera.nuovo::after{content:"";position:absolute;right:-2px;top:-2px;width:11px;height:11px;background:#e8392c}
 @media(prefers-reduced-motion:no-preference){#bfiera.pronta canvas{animation:dondola 1.2s ease-in-out infinite}}
-.vaifie{position:relative;background:#fff1e6;border-color:#dd9a78;border-bottom-width:4px}.vaifie.giu{order:9}.vaifie small{color:#a13a22}.vaifie i{background:#c2452f}
 #foglio.fiera{height:fit-content;max-height:min(92%,740px)}#foglio.fiera #fcorpo{padding:8px 12px 12px;background:#fbe9d6}.fiera .borsa:not(.bgem){display:none}.fiera .bgem{padding:5px 9px;margin-right:8px;background:var(--scuro)}.fiera .testa h2{margin-right:auto}
 .fhero{position:relative;border:3px solid #7a2e22;background:#7a2e22}.fhero>canvas:first-child{display:block;width:100%;image-rendering:pixelated}.fhero .fcoppa{position:absolute;left:50%;top:8px;width:88px;transform:translateX(-50%);filter:drop-shadow(0 0 8px #fff8)}.ffascia{padding:5px 10px 7px;color:#fff;text-align:center}.ffascia b{display:block;font:400 26px/1 "Jersey 10",sans-serif;color:#ffd23f}.ffascia small{font-size:14px;line-height:1.2}.ftempo{position:absolute;left:6px;top:6px;padding:3px 7px;font:800 12.5px/1.1 Nunito,sans-serif;background:#7a2e22;color:#fff}
 #foglio.fiera .pagina{display:flex;align-items:center;gap:7px;font-size:23px!important;line-height:1!important;margin:9px 0 4px!important}.fiera .pagina small{background:#eebd9a;color:#6e2a12}
@@ -460,3 +459,4 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 /* fila unica: le misure seguono la larghezza dello schermo, come la scena, così finisce sempre prima delle zolle */
 .aperta #tenda{gap:0;padding:2px 0 0}.aperta #tenda>button:not(#bchiudi){height:min(11.2vw,48px)}.aperta #tenda>button canvas{max-height:min(10.4vw,44px);object-fit:contain}.aperta #bchiudi{height:min(9.6vw,42px)}.aperta #tenda>button>span{top:0}.aperta #tenda>button.nuovo::after{top:1px}
 .lab #t-potenzia .nascosta canvas{filter:brightness(0) opacity(.4)}
+#bfiera:not(.pronta) span{background:#ffd23f;color:#2e1c1a}

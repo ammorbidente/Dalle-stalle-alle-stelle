@@ -28,7 +28,7 @@ const valido=d=>d&&d.v==1&&Array.isArray(d.plots)&&d.name;
 const pulisci=()=>{const a=S.alb,E=nuovo().eco;a.nu=a.nu.filter(k=>CHIAVI_P.includes(k));a.pre=Object.fromEntries(Object.entries(a.pre).filter(([k])=>CHIAVI_P.includes(k)));if(S.eco!=E&&S.house<12&&costoCasa({...S,eco:E})<costoCasa(S))S.eco=E};
 const carica=d=>{const n=nuovo();S={...n,...d,eco:d.eco||0,up:{...n.up,...d.up},st:{...n.st,...d.st,up:{...n.st.up,...d.st?.up}},po:{...n.po,...d.po,up:{...n.po.up,...d.po?.up}},fr:{...n.fr,...d.fr,up:{...n.fr.up,...d.fr?.up}}};S.perm={...n.perm,...d.perm};S.spi={...n.spi,...d.spi};S.inc={...n.inc,...d.inc};if(d.inc&&!d.inc.cnt)S.inc.cnt=[...S.inc.n];S.ram={...n.ram,...d.ram};if(d.ram&&d.ram.l==null)S.ram.v=null;S.fie={...n.fie,...d.fie};S.col={...n.col,...d.col};S.car={...n.car,...d.car};delete S.cuc;S.met={...n.met,...d.met};S.dec={...n.dec,...d.dec};S.alb=d.alb?{...n.alb,...d.alb}:{...n.alb,o:[...S.cnt],s:[...S.st.cnt],p:[...S.po.cnt]};S.alb.r={...n.alb.r,...S.alb.r};pulisci();S.stelle=haAlbum(S)?totO(S)+totA(S):0;S.coins=Math.floor(S.coins*100+1e-6)/100;
  // se cambia la durata del giorno, chi sta già giocando ritrova lo stesso giorno e la stessa ora
- S.gioco*=GIORNATA/(d.gg||480);S.gg=GIORNATA;if(S.up.carro&&!haCarretto(S))S.coins+=COSTO_VECCHIO_CARRETTO;delete S.up.carro;S.up.tempo=Math.min(S.up.tempo,MIGLIORIE.tempo.max)};
+ S.gioco=Math.max(0,S.gioco)*GIORNATA/(d.gg||480);S.gg=GIORNATA;if(S.up.carro&&!haCarretto(S))S.coins+=COSTO_VECCHIO_CARRETTO;delete S.up.carro;S.up.tempo=Math.min(S.up.tempo,MIGLIORIE.tempo.max)};
 // sul sito il gioco può essere aperto due volte, dall'icona e nel browser, con la stessa partita: salva solo l'ultimo aperto, l'altro si ricarica quando ci si torna
 const SITO=!!document.querySelector('link[rel=manifest]'),IO=Math.random()+'',CHI=KEY+'-chi';let ricarico=false,nuovaV=false;
 const mia=()=>{if(!SITO)return true;try{const c=localStorage.getItem(CHI);return!c||c==IO}catch{return true}};
@@ -1162,7 +1162,6 @@ function chiudiR(i){S.mer.r[i]={q:S.gioco+ATTESA_R*postiR(S)};salva(true);aggior
 function richieste(k){festaR=0;if(k)scelta.bacheca=schedaN(k);const firma=()=>JSON.stringify(S.mer.r.map(r=>r?.p?r.p.map(p=>[p.z,p.c,p.n,r.v]):0));
  apri('Bacheca',x0=>{let x=x0;if(haAlbum(S)){const [xr,xo,xa,xq]=schede(x0,'bacheca',[['richieste','Richieste',BACHECA,()=>S.mer.r.filter(completa).length],['obiettivi','Obiettivi',STELLA,()=>nuoviIn(1)],['album','Album',ALBUM,()=>nuoviIn(2)],['rari','Rarità',figuraP('o',0,4),()=>nuoviIn(3)]]);obiettivi(xo);album(xa);collezione(xq);x=xr}else{scelta.bacheca=0;$('foglio').className='sola'}$('foglio').classList.add('bach');
   const f0=firma();righeF.push(()=>{if(!festaR&&!scelta.bacheca&&firma()!=f0){festaR=1;setTimeout(()=>{if(inBacheca())richieste()},0)}});
-  vaiFiera(x);
   S.mer.r.slice(0,postiR(S)).forEach((r,i)=>{if(!r?.p){const e=el('div','rattesa'),d=el('div'),s=el('span'),av=el('span','avanza'),bi=el('i');av.append(bi);d.append(el('b','','Foglio libero'),s,av);e.append(icona(iconaPot('tempo')),d);righeF.push(()=>{const m=Math.max(1,(r?.q||0)-S.gioco);testo(s,`La prossima richiesta arriva tra ${dur(m)} di gioco.`);bi.style.width=Math.max(0,1-m/(ATTESA_R*postiR(S)))*100+'%'});x.append(e);return}
    const A=ABITANTI[r.v],box=el('div','richiesta'),t=el('div','rtesta'),d=el('div'),frase=el('small','',A.d),l=el('div','rprod');d.append(el('b','',A.n),frase);t.append(icona(volto(r.v)),d);
    for(const p of r.p){const w=el('div'),s=el('strong'),av=el('span','avanza'),bi=el('i');av.append(bi);w.append(icona(figuraP(p.z,p.c)),el('span','nomep',nomeP(p.z,p.c)),av,s);l.append(w);righeF.push(()=>{testo(s,p.f>=p.n?'Fatto!':p.f+'/'+p.n);classe(w,p.f>=p.n?'ok':'');bi.style.width=p.f/p.n*100+'%'})}
@@ -1679,13 +1678,12 @@ function passoFiera(){const f=S.fie,b=$('bfiera'),q=sabato(oraF()),aperta=oraF()
   if(aperta&&!f.w&&q.w>f.u){if(!f.visto&&(!libero()||ev))return;f.w=q.w;f.t=garaDi(S,q.w);f.r=ritmoF(S,f.t);f.p=0;f.b=5;
    if(!f.visto){f.visto=true;suono(392,523,659,784);novita({titolo:'C\'è la fiera!',foto:[[COPPA(1),3],[TENDA,5],[COPPA(0),3]],cosa:GARE[f.t].n,info:`${GARE[f.t].d}. Hai tempo fino a domenica sera per battere gli altri abitanti e vincere coppe e diamanti.`,tasto:'Guarda la gara',fai:fiera})}else messaggio(`È tornata la fiera: ${GARE[f.t].n}!`,fiera);salva(true)}
   if(f.w)f.b=Math.max(f.b,postoF(f.w,f.r,f.p,parteF(f.w)))}
- const vedi=!S.guida&&haFiera(S)&&(!!f.w||!!f.pre),k=[vedi,$('brich').hidden,$('bdono').hidden,$('bdeco').hidden,f.pre?1:0,f.vi==f.w,innerWidth<351]+'';if(b.dataset.k==k)return;b.dataset.k=k;b.hidden=!vedi;
- classe(b,f.pre?'pronta':f.vi!=f.w?'nuovo':'');testo(b.lastElementChild,f.pre?'!':'');b.ariaLabel='Fiera del paese'+(f.pre?': c\'è un premio da ritirare':'')}
+ const vedi=!S.guida&&haFiera(S),nuova=f.w?f.vi!=f.w:!f.ap,po=f.w&&!nuova?postoF(f.w,f.r,f.p,parteF(f.w)):0,k=[vedi,f.pre?1:0,nuova,po]+'';if(b.dataset.k==k)return;b.dataset.k=k;b.hidden=!vedi;
+ classe(b,f.pre?'pronta':nuova?'nuovo':'');testo(b.lastElementChild,f.pre?'!':po?po+'°':'');b.ariaLabel='Fiera del paese, la gara della settimana'+(f.pre?': c\'è un premio da ritirare':po?`: sei al ${po}° posto`:'')}
 $('bfiera').append(icona(TENDA),el('span'));$('bfiera').onclick=()=>{suono(440,554);fiera()};
-function vaiFiera(x){if(!haFiera(S))return;const f=S.fie,q=sabato(oraF()),b=el('button','vaidec vaifie'+(f.pre||f.w?'':' giu')+(f.pre||f.w&&f.vi!=f.w?' nuovo':'')),t=el('span'),s=el('small');t.append(el('b','','Fiera del paese'),s);righeF.push(()=>testo(s,f.pre?'C\'è un premio da ritirare!':f.w?`${GARE[f.t].n}: ${postoF(f.w,f.r,f.p,parteF(f.w))}° posto`:oraF()<q.da?`Apre tra ${mancaF(q.da-oraF())}`:'Apre sabato prossimo'));b.append(icona(TENDA),t,el('i','','Apri'));b.onclick=()=>{suono(440,554);fiera()};x.append(b)}
 const FACCIA=(()=>{const m=man(1),o=new Px(18,14);for(let y=0;y<14;y++)for(let x=0;x<18;x++)o.set(x,y,m.get(x+5,y+1));return o})();
 const ICONE_G={orto:()=>crop(2,2),pesca:()=>pesce(1),tutto:()=>house(12),uova:()=>UOVO(0),mani:()=>iconaPot('zappa')};
-function fiera(){const f=S.fie;if(f.w){f.vi=f.w;salva()}const fi=f.pre,g=fi||(f.w?f:null);apri('Fiera del paese',x=>{$('foglio').className='fiera';
+function fiera(){const f=S.fie;if(f.w)f.vi=f.w;f.ap=1;salva();const fi=f.pre,g=fi||(f.w?f:null);apri('Fiera del paese',x=>{$('foglio').className='fiera';
  const hero=el('div','fhero'),c=el('canvas'),fas=el('div','ffascia'),n=el('b'),d=el('small'),ch=el('span','ftempo');c.width=140;c.height=64;const G=c.getContext('2d');G.drawImage(img('fiera',pratoF),0,0);c.setAttribute('aria-hidden','true');hero.append(c);fas.append(n,d);hero.append(fas);x.append(hero);
  let q=sabato(oraF());if(!g&&oraF()>=q.da)q=sabato(q.a+864e5); // la gara di questa settimana è già finita
  if(fi){testo(n,fi.posto==1?'Hai vinto la fiera!':`${fi.posto}° posto alla fiera!`);testo(d,GARE[fi.t].n);if(fi.posto<4){const k=icona(COPPA(fi.posto-1));k.className='fcoppa';hero.append(k)}}
@@ -1767,7 +1765,7 @@ function assenza(sec){
  if(!$('ritorno').open)$('ritorno').showModal()}
 function riprendi(){donoT=8;if(S.name){if($('inizio').open)$('inizio').close();if(S.t)assenza((Date.now()-S.t)/1000)}else if(!$('inizio').open)apriInizio();ultimo=Date.now();Object.assign(om,CASA,{coda:[],fa:null});for(const k in bestie)bestie[k]={r:0,...bordo(k,0)};azzeraSt();azzeraPo();azzeraFr();conta.racc=0;conta.semi=S.up.semi?-ogni(S.up.semi)/2:0; // sfalsati: prima si raccoglie, poi si semina
  zolle();aggiorna();salva()}
-function passo(){if(!pronto||!S.name||document.hidden)return;const n=Date.now(),d=(n-ultimo)/1000;ultimo=n;if(d>20){assenza(d);salva();donoT=8}S.gioco+=Math.min(d,1);if(S.pres.g!=oggi())S.pres={g:oggi(),n:S.pres.n+1};S.doppio=Math.max(0,S.doppio-Math.min(d,1));sorpresa(Math.min(d,1));
+function passo(){if(!pronto||!S.name||document.hidden)return;const n=Date.now(),d=Math.max(0,n-ultimo)/1000;ultimo=n;if(d>20){assenza(d);salva();donoT=8}S.gioco+=Math.min(d,1);if(S.pres.g!=oggi())S.pres={g:oggi(),n:S.pres.n+1};S.doppio=Math.max(0,S.doppio-Math.min(d,1));sorpresa(Math.min(d,1));
  turno('racc',n,d);turno('semi',n,d);if(haStagno(S)){turnoSt('lontra',n,d);turnoSt('rana',n,d);if(!S.st.visto&&!document.querySelector('dialog[open]'))scopri()}
  if(haPollaio(S)){passoPo(n,d);if(!S.po.visto&&!document.querySelector('dialog[open]'))scopriPo()}
  if(haFrutteto(S)){passoFr(n,d);if(!S.fr.visto&&!document.querySelector('dialog[open]'))scopriFr()}
