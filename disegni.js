@@ -417,6 +417,8 @@ function sfondoFrutteto(f,n){const o=new Px(144,ALTO_ST);o.put(sfondo(f,ALTO_ST+
 
 // ---------- guida iniziale: la freccia che indica dove toccare
 const FRECCIA=new Px(15,17).map(['....yyyyo....','....yYyyo....','....yYyyo....','....yYyyo....','....yYyyo....','....yYyyo....','yyyyyYyyoyyyo','.yYyyyyyyyyo.','..yYyyyyyyo..','...yYyyyyo...','....yYyyo....','.....yyo.....','......o......'],{y:'#ffd23f',Y:'#fff3b8',o:'#e0922a'},1,1).outline();
+// la mano che mostra di toccare
+const MANINA=new Px(15,18).map(['...ww........','..wwww.......','..wwws.......','..wwws.......','..wwws.......','..wwwswws....','..wwwswwswws.','w.wwwswwswwss','wwwwwwwwwwwws','wwwwwwwwwwwws','.wwwwwwwwwwws','.wwwwwwwwwwss','..wwwwwwwwws.','...wwwwwwsss.','...rrrrrrrr..','...rrrrrrRR..'],{w:'#ffd9b0',s:'#dc9c70',r:'#e8392c',R:'#a82c22'},1,1).outline();
 // ---------- animali speciali: uno per zona, si sbloccano con i diamanti
 Object.assign(PELO,{
  riccio:{b:'#b39a86',B:'#7b6354',h:'#e2d0bd',f:'#f4dcb4',F:'#dcbb8c',n:'#2a1510',e:'#1d1210',g:'#ffffff',q:'#ee9f82',v:'#5a8fd0',V:'#3a66a0',w:'#a9dcf2'},
