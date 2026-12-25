@@ -454,7 +454,7 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 #foglio.lab.schede{height:min(90%,700px)}.lab .linguette{grid-template-columns:repeat(2,minmax(0,1fr))}.lab .linguette [aria-selected=true]{background:#d9efe9}.lab .carte:not([hidden]){display:block}
 #foglio.lab #fcorpo{background:#d9efe9;padding:0 8px 12px}.lab .pagina small{background:#a9d8cb;color:#17443b}.lab .riga b{display:block}.lab .ora{display:block;font-size:14.5px;line-height:1.2}
 .lab .compra{min-height:56px;width:100%}
-.premioi{display:flex;align-items:center;justify-content:center;gap:5px;font:400 24px/1 "Jersey 10",sans-serif!important}.premioi canvas{width:24px;height:20px}
+
 @media(max-width:350px){.lab .testa h2,.lab #ftit{font-size:25px}.lab .ora{font-size:13px}.lab .compra .prezzo{font-size:20px}}
 /* scheda Potenzia del laboratorio */
 .lab .avanza{height:8px;background:#cfe3dc;position:relative}.lab .avanza i{background:#4aa53a}
@@ -574,3 +574,9 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 .mgradi li.si{background:#fffdf3;border-color:#7fae52;color:var(--ink);font-weight:700}.mgradi li.si i{background:#3c7a35;color:#fff}.mgradi li.si small{color:#2f6b2c}.mgradi li.poi{background:#fff3c0;border-color:#d9a02e;color:var(--ink)}.mgradi li.poi i{background:#ffd23f}.mgradi li.poi small{color:#7a4f00}
 .mgig{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.mgig div{display:grid;justify-items:center;align-content:end;gap:3px;padding:6px 2px 4px;background:#e3e4cd;border:2px solid #c3c4a4}.mgig div.si{background:#fffdf3;border-color:#7fae52}.mgig canvas{height:32px;width:auto;max-width:90%;object-fit:contain;image-rendering:pixelated}.mgig b{font:400 20px/1 "Jersey 10",sans-serif}
 #alberi button:not(#arnia) .tempo{transform:translateY(46%)}
+
+/* laboratorio: si paga in diamanti */
+.lab .borsa:not(.bgem){display:none}.lab .bgem{display:flex;color:#8fe3ff;padding:5px 9px;margin-right:8px;background:var(--scuro)}
+.lab .dcosto::before{background-image:var(--gemma);width:16px;height:14px}.lab .lcarta .dcosto::before{width:22px;height:19px}
+.lab .lcarta .compra.vaii:not(:disabled){background:#2673a8}
+.altrid{display:block;margin:10px auto 6px;min-height:44px;padding:0 18px;background:#2673a8;color:#fff;font-weight:800;font-size:15px}

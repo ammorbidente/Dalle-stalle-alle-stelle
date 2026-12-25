@@ -279,8 +279,8 @@ const durataFr=(s,c,r=Math.random())=>(FRUTTA[c].min+(FRUTTA[c].max-FRUTTA[c].mi
 // frutti al secondo a gioco chiuso: servono scoiattolo e orsetto. Il miele capita solo mentre si gioca
 const ritmoOffFr=s=>haFrutteto(s)&&s.fr.up.scoia&&s.fr.up.orso?quotaS(s)*(1+doppiaF(s))*Math.min(s.fr.alberi.length/(durataFr(s,s.fr.sel,.5)+1),1/passoAiuto(s,Math.min(s.fr.up.scoia,s.fr.up.orso))):0;
 // ---------- incroci: si sbloccano una volta sola e poi si piantano come gli altri ortaggi
-// a, b: i due ortaggi da cui nasce; min/max: secondi di crescita; m: quanto rende rispetto al miglior ortaggio; costo in monete, cm in minuti
-const INCROCI=[{n:'Peperone',art:'il peperone',a:0,b:1,min:7,max:9,m:1.4,costo:3e3,cm:2},{n:'Ravanello',art:'il ravanello',a:0,b:2,min:20,max:30,m:1.4,costo:1e4,cm:3},{n:'Peperoncino',art:'il peperoncino',a:1,b:3,min:65,max:95,m:1.22,piu:1.1,costo:3e4,cm:5},{n:'Broccolo',art:'il broccolo',a:2,b:4,min:180,max:260,m:1.7,costo:5e5,cm:8},{n:'Anguria',art:"l'anguria",a:3,b:5,min:400,max:560,m:1.9,costo:3e7,cm:12},{n:'Ananas',art:"l'ananas",a:4,b:5,min:620,max:880,m:2.1,costo:6e7,cm:16}];
+// a, b: i due ortaggi da cui nasce; min/max: secondi di crescita; m: quanto rende rispetto al miglior ortaggio; gem: diamanti per sbloccarlo
+const INCROCI=[{n:'Peperone',art:'il peperone',a:0,b:1,min:7,max:9,m:1.4,gem:3},{n:'Ravanello',art:'il ravanello',a:0,b:2,min:20,max:30,m:1.4,gem:5},{n:'Peperoncino',art:'il peperoncino',a:1,b:3,min:65,max:95,m:1.22,piu:1.1,gem:8},{n:'Broccolo',art:'il broccolo',a:2,b:4,min:180,max:260,m:1.7,gem:12},{n:'Anguria',art:"l'anguria",a:3,b:5,min:400,max:560,m:1.9,gem:16},{n:'Ananas',art:"l'ananas",a:4,b:5,min:620,max:880,m:2.1,gem:20}];
 // serve il laboratorio, dall'albero d'oro. v: laboratorio già visitato; ok: sbloccati (per sempre); n: quanti raccolti; sel: quello che si sta piantando, o null
 const haIncroci=s=>ram(s,'l')>0,nuovoIncroci=()=>({ok:[0,0,0,0,0,0],n:[0,0,0,0,0,0],sel:null,v:0,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0]});
 const apertoI=(s,k)=>haIncroci(s)&&s.unl>INCROCI[k].b,pronteI=(s,k)=>!!s.inc.ok[k]&&apertoI(s,k),sceltoI=s=>s.inc.sel!=null&&pronteI(s,s.inc.sel)?s.inc.sel:null;
@@ -292,9 +292,8 @@ const GESTO=1.5,FATICA=.3,PESO_I=[.7,.3,.1,.04,.02,.014],PREMIO_I=1.06;
 const sogliaI=(k,i)=>Math.max(i+1,Math.round(TRAGUARDI[i]*PESO_I[k])),maestriaI=(s,k)=>TRAGUARDI.filter((x,i)=>s.inc.cnt[k]>=sogliaI(k,i)).length;
 const valoreI=(s,k)=>{const K=INCROCI[k],t=durataI(s,k,.5)+GESTO;let q=0;for(let c=0;c<Math.max(s.unl,K.b+1);c++){const d=durata(s,c,.5)+GESTO,p=prezzo(s,c);q=Math.max(q,p/d*Math.min(1,(d/t)**FATICA)*t*K.m,c==K.a||c==K.b?p*(K.piu||1.25):0)}
  return Math.max(5,Math.round(q*(1+PIU_I*s.inc.lv[k])*PREMIO_I**maestriaI(s,k)))};
-// lv: potenziamenti, ricominciano a ogni podere come quelli degli ortaggi
-const PIU_I=.05,MAX_I=10,costoLivI=(s,k)=>Math.max(tondoM(INCROCI[k].costo*.1*1.4**s.inc.lv[k]),tondoM(resaR(s)*60*INCROCI[k].cm*.3*1.4**s.inc.lv[k]));
-const costoI=(s,k)=>Math.max(INCROCI[k].costo,tondoM(resaR(s)*60*INCROCI[k].cm));
+// lv: potenziamenti in diamanti, restano per sempre. Costano come quelli permanenti degli ortaggi (PERM.prod)
+const PIU_I=.05,MAX_I=10,costoLivI=(s,k)=>PERM.prod.costo(s.inc.lv[k]),costoI=(s,k)=>INCROCI[k].gem;
 const ritmoOffI=(s,k)=>s.up.racc&&s.up.semi?quotaS(s)*(1+doppioO(s))*Math.min(s.plots.length/(durataI(s,k,.5)+1),1/passoAiuto(s,Math.min(s.up.racc,s.up.semi))):0;
 // ---------- album e obiettivi: contano tutta la storia della fattoria, anche dopo i prestigi. Ogni stella vale +1% su tutte le vendite
 const haAlbum=s=>s.unl>3||s.runs>0,STELLE_ALBUM=[100,2000,20000],STELLE_PAGINA=3;
