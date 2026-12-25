@@ -134,10 +134,27 @@ function tile(dry,seme){const o=new Px(32,20),a=dry?['#b08a58','#96713f','#c39d6
  // zolla seminata: due monticelli di terra umida sotto le piante
  if(seme)for(const m of [8,24]){o.rect(m-6,13,12,3,a[1]).rect(m-5,12,10,1,a[1]).rect(m-4,16,8,1,a[1]);for(let i=0;i<5;i++)o.set(m-5+rnd(i,m)*10,12+rnd(m,i)*4,i%2?a[3]:a[2])}
  [[0,0],[31,0],[0,19],[31,19]].forEach(([x,y])=>o.a[y*32+x]=null);return o}
-// quattro zolle unite per l'ortaggio gigante: stessa terra, un monticello solo al centro
-function aiuola(dry){const W=66,H=43,o=new Px(W,H),a=dry?['#b08a58','#96713f','#c39d6b','#735230']:['#7d4a28','#61351b','#955c34','#43220f'];o.rect(0,0,W,H-2,a[0]).rect(0,H-2,W,2,a[3]);for(let y=4;y<H-3;y+=5)o.rect(2,y,W-4,2,a[1]);o.rect(1,0,W-2,1,a[2]);for(let i=0;i<44;i++)o.set(1+rnd(i,3)*64,1+rnd(i,8)*38,a[2]);
- for(let j=0;j<27;j++){const w=Math.round(31*Math.sqrt(Math.max(0,1-((j-16)/17)**2)));o.rect(33-w,13+j,w*2,1,j<3?a[2]:j<18?a[0]:a[1])}for(let i=0;i<34;i++){const x=8+rnd(i,5)*48,y=18+rnd(i,9)*19;o.rect(x|0,y|0,i%3?2:3,1,i%2?a[2]:a[3])}
+// quattro zolle unite per l'ortaggio gigante: un'aiuola sola, stessa terra delle altre, con un monticello rotondo al centro
+function aiuola(dry){const W=66,H=43,o=new Px(W,H),a=dry?['#b08a58','#96713f','#c39d6b','#735230']:['#7d4a28','#61351b','#955c34','#43220f'];o.rect(0,0,W,H-2,a[0]).rect(0,H-2,W,2,a[3]).rect(1,0,W-2,1,a[2]);for(const y of [4,9,14,19,24,29,34])o.rect(2,y,W-4,2,a[1]);
+ const cx=33,cy=29,ell=(rx,ry,y0,c)=>{for(let y=-ry;y<=ry;y++){const w=Math.round(rx*Math.sqrt(1-(y/(ry+.5))**2));o.rect(cx-w,y0+y,w*2,1,c)}};
+ ell(30,11,cy+1,a[3]);ell(30,11,cy,a[2]);ell(30,11,cy+1,a[0]);ell(22,6,cy+4,a[1]); // bordo in ombra, cresta illuminata, terra, conca sotto la pianta
+ for(const [x,y] of [[8,28],[13,23],[52,23],[56,29],[10,33],[54,34],[20,20],[45,20]])o.rect(x,y,3,2,a[3]).rect(x,y,2,1,a[2]);
+ for(const [x,y] of [[3,2],[62,3],[4,39],[61,38],[59,12],[6,12]])o.rect(x,y,2,1,a[2]);
  [[0,0],[W-1,0],[0,H-1],[W-1,H-1]].forEach(([x,y])=>o.a[y*W+x]=null);return o}
+// l'ortaggio gigante: stessa pianta, ridisegnata coi pixel del gioco. Si raddoppia due volte smussando gli scalini, poi luce da sinistra, ombra in basso a destra e contorno sottile
+const liscia=m=>{const o=new Px(m.w*2,m.h*2),G=(x,y)=>m.get(x,y);for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const p=G(x,y),A=G(x,y-1),R=G(x+1,y),L=G(x-1,y),B=G(x,y+1),s=(X,Y,c)=>{if(c)o.set(x*2+X,y*2+Y,c)};s(0,0,L==A&&L!=B&&A!=R?A:p);s(1,0,A==R&&A!=L&&R!=B?R:p);s(0,1,L==B&&L!=A&&B!=R?L:p);s(1,1,B==R&&B!=L&&R!=A?R:p)}return o};
+const sfuma=(c,q)=>{const t=q>0?[255,246,200]:[52,18,40],k=Math.abs(q);return'#'+rgbR(c).map((v,i)=>Math.round(v+(t[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+function gigante(k,g){const c=crop(k,g),nudo=new Px(c.w-2,c.h-2);c.a.forEach((v,i)=>{if(v&&v!=(g>1?INK:'#33200f'))nudo.set(i%c.w-1,(i/c.w|0)-1,v)});
+ // i puntini (semi, chicchi, riflessi) si rimettono dopo, uno per uno, sennò smussando diventano strisce; le foglie che si toccano solo di spigolo si uniscono
+ const V=[[0,-1],[-1,0],[1,0],[0,1]],punti=[],base=new Px(nudo.w,nudo.h);let polpa=null;nudo.a.forEach((v,i)=>{const x=i%nudo.w,y=i/nudo.w|0,n=V.map(([a,b])=>nudo.get(x+a,y+b));if(!v)return;if(k==10&&g>1&&rgbR(v).reduce((a,b)=>a+b)<130){base.set(x,y,polpa=n[0]);return}if((g<2||[3,4,9,11].includes(k))&&n.every(q=>q&&q!=v)){punti.push([x,y,v]);v=n.sort((a,b)=>n.filter(q=>q==b).length-n.filter(q=>q==a).length)[0]}base.set(x,y,v);
+  if(!n.some(q=>q))for(const [a,b] of [[1,1],[-1,1],[1,-1],[-1,-1]])if(nudo.get(x+a,y+b)){base.set(x+a,y,v);break}});
+ const m=liscia(liscia(base));for(const [x,y,v] of punti)m.rect(x*4,y*4+1,4,2,v).rect(x*4+1,y*4,2,4,v);
+ if(k==2&&g>1){const X=m.w/2,Y=m.h*.46;m.a.forEach((v,i)=>{if(!v)return;const x=(i%m.w+.5-X)/X,y=((i/m.w|0)+.5-Y)/(m.h-Y),t=Math.atan2(y,x),q=Math.hypot(x,y)+.045*Math.sin(t*5+.6),l=Math.abs(Math.sin(t*3.5+.4))*q; // il cavolo: tre giri di foglie con le nervature
+  m.a[i]=q>.8?'#3f8f3a':q>.755?'#2f6b2c':q>.47?(l<.055?'#b9e87a':'#74c04a'):q>.42?'#4f9a34':q>.17?(l<.03?'#d6f5a0':'#9ad85f'):q>.12?'#74c04a':'#c9f08a'})}
+ if(polpa)for(let y=0;y<m.h;y+=7)for(let x=(y/7&1)*4+1;x<m.w;x+=9)if([[-1,-1],[3,-1],[-1,3],[3,3]].every(([a,b])=>m.get(x+a,y+b)==polpa))m.rect(x,y,2,3,'#2b1a10'); // i semini dell'anguria
+ const H=Math.min(40,m.h),W=Math.min(56,Math.round(m.w*Math.min(1,H/m.h*1.25))),o=new Px(W+2,H+2);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=m.get((x+.5)*m.w/W|0,(y+.5)*m.h/H|0);if(!v)continue;const u=(x/W-.5)*.75+(y/H-.5),gr=(x*7+y*13+(x*y%5))%11==0?.07:0,q=(u<-.3?.16:u<-.12?.07:u>.38?-.24:u>.2?-.12:0)+gr;o.set(x+1,y+1,q?sfuma(v,q):v)}
+ return o.outline(g>1?INK:'#33200f')}
 const rock=new Px(14,10).map(['...wwww...','.wwwwwaa..','wwwaaaaab.','waaaaaabbb','aaaaabbbbb','.bbbbbbbb.'],{w:'#c9c9be',a:'#9d9d95',b:'#73736e'},1,1).outline();
 const stump=new Px(12,12).map(['.yyyyyyyy.','yywwwwwwyy','yywyyyywyy','.yyyyyyyy.','baaaaabbbb','baabaabbab','baabaabbbb','.aabaabbb.'],{y:'#d3a066',w:'#a8743f',a:'#8c5a30',b:'#66401f'},1,1).outline();
 const weed=new Px(9,8).map(['g...g..','.g.g..g','.g.g.g.','..ggg..','..gg...'],{g:'#5f7a2a'},1,1);
