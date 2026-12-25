@@ -134,6 +134,10 @@ function tile(dry,seme){const o=new Px(32,20),a=dry?['#b08a58','#96713f','#c39d6
  // zolla seminata: due monticelli di terra umida sotto le piante
  if(seme)for(const m of [8,24]){o.rect(m-6,13,12,3,a[1]).rect(m-5,12,10,1,a[1]).rect(m-4,16,8,1,a[1]);for(let i=0;i<5;i++)o.set(m-5+rnd(i,m)*10,12+rnd(m,i)*4,i%2?a[3]:a[2])}
  [[0,0],[31,0],[0,19],[31,19]].forEach(([x,y])=>o.a[y*32+x]=null);return o}
+// quattro zolle unite per l'ortaggio gigante: stessa terra, un monticello solo al centro
+function aiuola(dry){const W=66,H=43,o=new Px(W,H),a=dry?['#b08a58','#96713f','#c39d6b','#735230']:['#7d4a28','#61351b','#955c34','#43220f'];o.rect(0,0,W,H-2,a[0]).rect(0,H-2,W,2,a[3]);for(let y=4;y<H-3;y+=5)o.rect(2,y,W-4,2,a[1]);o.rect(1,0,W-2,1,a[2]);for(let i=0;i<44;i++)o.set(1+rnd(i,3)*64,1+rnd(i,8)*38,a[2]);
+ for(let j=0;j<27;j++){const w=Math.round(31*Math.sqrt(Math.max(0,1-((j-16)/17)**2)));o.rect(33-w,13+j,w*2,1,j<3?a[2]:j<18?a[0]:a[1])}for(let i=0;i<34;i++){const x=8+rnd(i,5)*48,y=18+rnd(i,9)*19;o.rect(x|0,y|0,i%3?2:3,1,i%2?a[2]:a[3])}
+ [[0,0],[W-1,0],[0,H-1],[W-1,H-1]].forEach(([x,y])=>o.a[y*W+x]=null);return o}
 const rock=new Px(14,10).map(['...wwww...','.wwwwwaa..','wwwaaaaab.','waaaaaabbb','aaaaabbbbb','.bbbbbbbb.'],{w:'#c9c9be',a:'#9d9d95',b:'#73736e'},1,1).outline();
 const stump=new Px(12,12).map(['.yyyyyyyy.','yywwwwwwyy','yywyyyywyy','.yyyyyyyy.','baaaaabbbb','baabaabbab','baabaabbbb','.aabaabbb.'],{y:'#d3a066',w:'#a8743f',a:'#8c5a30',b:'#66401f'},1,1).outline();
 const weed=new Px(9,8).map(['g...g..','.g.g..g','.g.g.g.','..ggg..','..gg...'],{g:'#5f7a2a'},1,1);
