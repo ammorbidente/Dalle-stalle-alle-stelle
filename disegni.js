@@ -12,7 +12,7 @@ class Px{constructor(w,h){this.w=w;this.h=h;this.a=Array(w*h).fill(null)}
 }
 // ---------- prodotti rari: stesso disegno, colori della rarità e un alone intorno al contorno
 const RAMPE=[null,['#1f3f8f','#2f6fd0','#4f9cf0','#8cc8ff','#eaf7ff'],['#4a1f86','#7a36c4','#a65cf0','#d09aff','#f8eaff'],['#b0560a','#f09a14','#ffc92e','#ffe66e','#fffce0'],null],ALONI=[null,'#8cc8ff','#d09aff','#ffd23f','#ff8ae2'];
-const FOGLIE=new Set(['#2b6630','#3f8f3a','#74c04a','#b9e87a','#8a5a2c']);
+const FOGLIE=new Set(['#6cc25a','#3a8a44','#256034','#2b6630','#3f8f3a','#74c04a','#b9e87a','#8a5a2c']);
 const rgbR=c=>{if(c=='#fff')c='#ffffff';return[1,3,5].map(i=>parseInt(c.slice(i,i+2),16))},esa=v=>'#'+v.map(x=>Math.round(Math.max(0,Math.min(255,x))).toString(16).padStart(2,'0')).join('');
 const arcobaleno=(t,l)=>{const h=((t%1)+1)%1*6,f=k=>{const q=(k+h)%6;return q<1?q:q<3?1:q<4?4-q:0};return esa([f(2),f(0),f(4)].map(v=>{const w=70+185*v;return l<.5?w*(.55+.9*l):w+(255-w)*(l-.5)*1.5}))};
 function tingi(o,r,foglie){const L=c=>{const [a,b,e]=rgbR(c);return a*.3+b*.59+e*.11},va=c=>c&&c!=INK&&c!='#1d1210'&&!(foglie&&(r<3||r<4&&foglie>1)&&FOGLIE.has(c));let m=255,M=0;for(const c of o.a)if(va(c)){const l=L(c);m=Math.min(m,l);M=Math.max(M,l)}
@@ -363,7 +363,7 @@ const VOLTI=[
  {p:{h:'#2b2233',H:'#4a3c58',s:'#b87a52',S:'#935a38',e:'#1d1210',q:'#d0705a',m:'#a02f3a',c:'#e8628a',C:'#b83e66',y:'#ffd23f'},r:mez(['...hhhh','..hhHHh','.hhHhhh','.hhhhss','.hhssss','hhsssss','hhsesss','hhsessS','hysqsSS','hh.ssmm','.h.ssss','...ssss','..cccss','.cccccC'])}];
 const ABITANTI=[{n:'Nonna Pina',d:'Ho i nipoti a pranzo!'},{n:'Gino il fornaio',d:'Mi servono per il forno di domani.'},{n:'Bea',d:'La mamma mi ha dato la lista!'},{n:'Zio Berto',d:'Stasera si cucina per tutti.'},{n:'Rosa della locanda',d:'La locanda è piena di ospiti!'}];
 const volto=i=>new Px(15,16).map(VOLTI[i].r,VOLTI[i].p,1,1).outline();
-const figuraP=(z,c,r=0)=>z=='o'?crop(c,2,r):z=='s'?pesce(c,false,0,r):z=='f'?frutta(c,r):UOVO(c,r),nomeP=(z,c)=>z=='o'?COLTURE[c].n:z=='s'?PESCI[c].n:z=='f'?FRUTTA[c].tante:GALLINE[c].uovo;
+const figuraP=(z,c,r=0)=>z=='o'?crop(c,2,r):z=='i'?crop(6+c,2,r):z=='s'?pesce(c,false,0,r):z=='f'?frutta(c,r):UOVO(c,r),nomeP=(z,c)=>z=='o'?COLTURE[c].n:z=='i'?INCROCI[c].n:z=='s'?PESCI[c].n:z=='f'?FRUTTA[c].tante:GALLINE[c].uovo;
 
 // ---------- obiettivi e album
 const STELLA=new Px(13,13).map(['.....y.....','.....y.....','....yYy....','....yYy....','yyyyYYYyyyy','.yyYYYYYoo.','..yyYYyoo..','...yYyyo...','..yyyyyoo..','..yyo.yoo..','.yo.....oo.'],{y:'#ffd23f',Y:'#fff3b8',o:'#e0a022'},1,1).outline();

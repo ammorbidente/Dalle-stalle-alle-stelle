@@ -460,3 +460,4 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 .aperta #tenda{gap:0;padding:2px 0 0}.aperta #tenda>button:not(#bchiudi){height:min(11.2vw,48px)}.aperta #tenda>button canvas{max-height:min(10.4vw,44px);object-fit:contain}.aperta #bchiudi{height:min(9.6vw,42px)}.aperta #tenda>button>span{top:0}.aperta #tenda>button.nuovo::after{top:1px}
 .lab #t-potenzia .nascosta canvas{filter:brightness(0) opacity(.4)}
 #bfiera:not(.pronta) span{background:#ffd23f;color:#2e1c1a}
+#scena .su.cinque{z-index:6}
