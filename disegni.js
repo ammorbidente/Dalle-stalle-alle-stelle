@@ -404,6 +404,8 @@ const figuraP=(z,c,r=0)=>z=='o'?crop(c,2,r):z=='i'?crop(6+c,2,r):z=='s'?pesce(c,
 
 // ---------- obiettivi e album
 const STELLA=new Px(13,13).map(['.....y.....','.....y.....','....yYy....','....yYy....','yyyyYYYyyyy','.yyYYYYYoo.','..yyYYyoo..','...yYyyo...','..yyyyyoo..','..yyo.yoo..','.yo.....oo.'],{y:'#ffd23f',Y:'#fff3b8',o:'#e0a022'},1,1).outline();
+const BANDIERA=new Px(14,17).map(['yy..........','kkrrr...rrr.','kkrrrrrrrrrr','kkrrrwrrrrr.','kkrwwwwwrr..','kkrrwwwrrr..','kkrrwrwrrrr.','kkRRRrrrrrrr','kkRRR.RRRRR.','kk...........','kk..........','kk..........','kk..........','kk..........','kk..........'],{y:'#ffd23f',k:'#9a6436',r:'#e8453a',R:'#b52f28',w:'#fff3b8'},1,1).outline();
+const DIARIO=new Px(15,16).map(['.bbbbbbbbbbb','kbBBBBBBBBBb','.bBffffffBBb','kbBfkkkkfBBb','.bBffffffBBb','kbBBBBBBBBBb','.bBBByBBBBBb','kbBByyyBBBBb','.bBBByBBBBBb','kbBBBBBBBBBb','.bbbbbbbbbbb','.wwwwwwwwwww','.bbbbbbbbbrb','..........r.'],{b:'#3f5f9e',B:'#5f86cc',f:'#fff6da',k:'#c8b48a',y:'#ffd23f',w:'#fff6da',r:'#e8453a'},1,1).outline();
 const ALBUM=new Px(15,14).map(['rrrrrr.RRRRRR','rwwwwwrwwwwwR','rwggwwrwbbwwR','rwggwwrwbbwwR','rwwwwwrwwwwwR','rwkkkwrwkkkwR','rwwwwwrwwwwwR','rwoowwrwyywwR','rwoowwrwyywwR','rwwwwwrwwwwwR','rrrrrrrRRRRRR','.....rrR.....'],{r:'#c93a22',R:'#9c2c22',w:'#fff6da',g:'#5fa544',b:'#4a8fe0',k:'#cbb88f',o:'#ff8c2e',y:'#ffd23f'},1,1).outline();
 
 // ---------- premio giornaliero

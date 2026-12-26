@@ -145,7 +145,28 @@ const ogniM=(s,z)=>grado(s,z)>3?180:240,quanteC=s=>Math.min(grado(s,'p')>1?30:20
 const resaEv=(s,z,n,t)=>Math.max(n/7,25*Math.min(RITMO_MANO[z],n/(t+GESTO)))*(grado(s,z)>1?1.5:1);
 const valoreC=(s,c)=>Math.max(1,Math.round(resaEv(s,'p',s.po.nidi.length,durataU(s,c))*prezzoU(s,c)*mediaOro(s)/quanteC(s))),valoreF=(s,c)=>Math.max(1,Math.round(resaEv(s,'f',s.fr.alberi.length,durataFr(s,c))*prezzoFr(s,c)/quantiF(s)));
 const pezziG=(s,c)=>Math.round(Math.max(4,(25*Math.min(RITMO_MANO.o,s.plots.length/((c>5?durataI(s,c-6,.5):durata(s,c))+GESTO)))*resaG(s)));
-const nuovo=(name='')=>({v:1,cassa:0,eco:10,eq:1,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0,rad:0,cas:0,mano:0},gold:0,spi:{a:0,m:0,o:0,h:0,i:0},inc:nuovoIncroci(),ram:nuovoRam(),runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),fr:nuovoFrutteto(),mer:{visto:false,fatte:0,r:[]},mom:null,pau:{},alb:nuovoAlbum(),met:nuovoMeteo(),pod:{k:null,p:[],n:{}},mest:nuoviMest(),arr:{o:1,s:1,p:1,f:1},dec:nuoveDec(),col:nuovoColosso(),car:nuovoCarro(),fie:nuovaFiera(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
+// ---------- sfide: una per podere, facoltativa. Chi non ci riesce non perde niente
+// n: nome, d: cosa fare, c: come, v: il conto (si parte dal valore di quando la si accetta), z: zona
+const sommaS=L=>L.reduce((a,b)=>a+b,0),minutiS=q=>q<3600?`${Math.round(q/60)} minuti`:`${Math.floor(q/3600)}h ${Math.round(q%3600/60)}m`;
+const SFIDE={
+ rac:{n:'Grande raccolto',d:q=>`Raccogli ${q.toLocaleString('it')} prodotti`,c:'Valgono tutti: ortaggi, pesci, uova e frutta. Contano anche quelli degli aiutanti.',v:s=>Math.floor(sommaS(s.cnt)+sommaS(s.inc.cnt)+sommaS(s.st.cnt)+sommaS(s.po.cnt)+sommaS(s.fr.cnt))},
+ ric:{n:'Buon vicinato',d:q=>`Consegna ${q} richieste`,c:'Le trovi nella bacheca: ne arriva una nuova ogni tre minuti circa.',v:s=>s.mer.fatte},
+ sor:{n:'Occhio svelto',d:q=>`Prendi ${q} sorprese con i diamanti`,c:'Compaiono ogni 5-10 minuti, in tutte le zone: toccale prima che spariscano.',v:s=>s.alb.sorp},
+ rar:{n:'Cercatore di rarità',d:q=>`Raccogli ${q} prodotti rari`,c:'Si riconoscono dal bordo colorato. Vanno bene di ogni tipo, anche quelli che hai già.',v:s=>sommaS(LETTERE_R.map(k=>sommaS(s.alb.r[k].flat())))},
+ gig:{z:'o',n:'Mani forti',d:q=>`Raccogli ${q} ortaggi giganti`,c:"Crescono mentre lavori nell'orto, ogni pochi minuti.",v:s=>sommaS(s.mest.n)},
+ ban:{z:'s',n:'Rete piena',d:q=>`Prendi tutti i pesci di ${q} banchi`,c:'I banchi passano mentre peschi, ogni pochi minuti.',v:s=>s.mest.b.t},
+ cov:{z:'p',n:'Cestino pieno',d:q=>`Prendi tutte le uova di ${q} covate`,c:'Le covate arrivano mentre lavori nel pollaio, ogni pochi minuti.',v:s=>s.mest.bp.t},
+ alb:{z:'f',n:'Scossa finale',d:q=>`Svuota ${q} alberi carichi`,c:'Gli alberi si caricano mentre lavori nel frutteto, ogni pochi minuti.',v:s=>s.mest.bf.t},
+ casa:{n:'Casa in fretta',d:q=>`Completa la casa in meno di ${minutiS(q)}`,r:q=>`Casa in meno di ${minutiS(q)}`,c:"È il tempo dell'ultimo podere: prova a batterlo. Conta solo il tempo di gioco."}};
+const DIFF_S=['Facile','Media','Difficile'],GEMME_S=[2,3,5];
+// tre proposte per il podere k: una facile, una della sua zona, una difficile. nuovoP: si sta partendo (solo allora ha senso la casa a tempo)
+const proponiS=(s,k,nuovoP)=>{const n=s.runs+(nuovoP?1:0),z=CARATTERI[k]?.z,u=s.ini.c||s.dia.findLast(e=>e.c)?.c||0,p=n%2;
+ return[p?['ric',5]:['rac',2000],z?{o:['gig',5],s:['ban',4],p:['cov',3],f:['alb',3]}[z]:k=='bosco'?['rar',200]:p?['sor',4]:['rar',100],nuovoP&&u?['casa',Math.max(600,Math.floor(u/60)*60)]:p?['rac',8000]:['ric',12]].map(([k,q],i)=>({k,q,d:GEMME_S[i],i}))};
+// b: conto alla partenza, t: tempo di gioco alla partenza, u: ultimo progresso raccontato, e: 0 in corso, 1 riuscita, 2 premio ritirato, 3 tempo finito
+const iniziaS=(s,o)=>({k:o.k,q:o.q,d:o.d,b:SFIDE[o.k].v?.(s)||0,t:s.gioco,u:0,e:0}),fattoS=(s,o=s.sfi)=>o.k=='casa'?s.house:Math.max(0,Math.min(o.q,SFIDE[o.k].v(s)-o.b)),restaS=(s,o=s.sfi)=>Math.max(0,o.q-(s.gioco-o.t));
+// ---------- diario: r: quanti prestigi prima, k: podere, c: tempo per finire la casa, t: tempo in tutto (0 se non si sa), l: monete, s: semi, f: sfida vinta
+const MAX_DIA=40,vociD=s=>({r:s.runs,k:s.pod.k,c:s.ini.c,t:s.ini.g==null?0:s.gioco-s.ini.g,l:s.life,s:0,f:s.sfi&&(s.sfi.e==1||s.sfi.e==2)?s.sfi.k:0});
+const nuovo=(name='')=>({ini:{g:0,c:0},sfi:null,dia:[],rec:{c:0,l:0,v:0,visto:false},v:1,cassa:0,eco:10,eq:1,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0,rad:0,cas:0,mano:0},gold:0,spi:{a:0,m:0,o:0,h:0,i:0},inc:nuovoIncroci(),ram:nuovoRam(),runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),fr:nuovoFrutteto(),mer:{visto:false,fatte:0,r:[]},mom:null,pau:{},alb:nuovoAlbum(),met:nuovoMeteo(),pod:{k:null,p:[],n:{}},mest:nuoviMest(),arr:{o:1,s:1,p:1,f:1},dec:nuoveDec(),col:nuovoColosso(),car:nuovoCarro(),fie:nuovaFiera(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
 // i primi acquisti restano facili; dopo la soglia ogni passo costa un po' di più del precedente
 const salita=(l,da,k)=>k**Math.max(0,l-da);
 const costoZolla=n=>Math.round(5*2**(n-1)*salita(n,6,1.06));
