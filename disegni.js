@@ -726,3 +726,64 @@ const FISSI_M={},img2=(k,f)=>FISSI_M[k]??=f();
 function filoM(ok){const o=new Px(110,15),G=['#54717a','#6f8d96'];for(let i=0;i<6;i++){const e=new Px(110,15);ok[i]?elica(e,1,7,108,4,18,0,undefined,undefined,1):elica(e,1,7,108,4,18,0,G,['#3f5b64','#54717a'],1);for(let y=0;y<15;y++)for(let x=1+i*18;x<1+(i+1)*18;x++)if(e.get(x,y))o.set(x,y,!ok[i]&&e.get(x,y)[1]=='f'?'#64808a':e.get(x,y))}return o.outline('#12262c')}
 // la cellula dietro ogni mutazione
 const cellula=(a,b,d)=>{const o=new Px(40,40);o.disc(20,20,18,b);o.disc(20,20,16,a);for(const [x,y,w] of [[9,14,3],[29,9,2],[31,27,3],[11,30,2],[19,5,2],[25,33,2]])o.rect(x,y,w,w,d);return o};
+
+// ========== OSSERVATORIO: i sei pezzi, le costellazioni e la collina che si abbellisce ==========
+const FIG_C=[
+ [[[10,14],[26,14],[18,34],[10,14]],[[18,14],[11,5]],[[18,14],[18,2]],[[18,14],[26,5]]],
+ [[[3,18],[13,10],[24,18],[13,26],[3,18]],[[24,18],[33,9],[33,27],[24,18]],[[11,16]]],
+ [[[2,13],[8,7],[13,14],[19,19],[31,9],[29,24],[18,30],[9,24],[8,14],[2,13]],[[18,30],[18,36]]],
+ [[[18,11],[27,9],[32,18],[26,30],[18,28],[10,30],[4,18],[9,9],[18,11]],[[18,11],[20,4],[28,2]]],
+ [[[8,3],[27,13],[8,23],[27,33]],[[27,3],[8,13],[27,23],[8,33]],[[8,3],[27,3]],[[8,33],[27,33]]],
+ [[[18,1],[22,13],[35,13],[25,21],[29,34],[18,26],[7,34],[11,21],[1,13],[14,13],[18,1]]]];
+// st: 0 spenta, 1 accesa, 2 la prossima, 3 accesa ma di giorno; q: quanta parte è già disegnata
+function costella(o,k,x,y,st,s=1,q=1){const G=FIG_C[k].map(g=>g.map(([a,b])=>[Math.round(x+a*s),Math.round(y+b*s)])),tot=G.reduce((t,g)=>t+g.length-1,0),fin=q*tot;let n=0;const punti=[];
+ for(const g of G){if(g.length==1){if(q>=1)punti.push([g[0],1]);continue}g.forEach((p,i)=>{if(n+i<=fin+.01&&(q>0||!st))punti.push([p,i])});for(let i=1;i<g.length;i++,n++){const v=Math.min(1,fin-n);if(!st||v<=0)continue;const [a,b]=[g[i-1],g[i]],m=Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));for(let j=0;j<=m*v;j++)if(st!=2||j%3<2)o.set(Math.round(a[0]+(b[0]-a[0])*j/m),Math.round(a[1]+(b[1]-a[1])*j/m),st==2?'#46548f':st==3?'#ffffff':'#8f9fe0')}}
+ for(const [[a,b],i] of punti){if(!st){o.set(a,b,'#7583bd');continue}if(st==2){o.set(a,b,'#c3cdf5');continue}o.set(a,b,'#ffffff');for(const [u,w] of [[1,0],[-1,0],[0,1],[0,-1]])o.set(a+u,b+w,st==3?'#fff3b8':'#ffe27a');if(i%2==0&&s>.7&&st==1)for(const [u,w] of [[2,0],[-2,0],[0,2],[0,-2]])o.set(a+u,b+w,'#c9a03a')}return o}
+const iconaC=(k,st=1)=>costella(new Px(40,40),k,2,2,st),miniC=(k,st)=>costella(new Px(26,26),k,1,1,st,.66);
+// l'osservatorio con n pezzi, 64x70
+function osserva(n){const o=new Px(64,70),R=(x,y,w,h,c)=>o.rect(x,y,w,h,c);
+ if(n>0){R(8,61,48,8,'#9aa3b0');R(8,61,48,2,'#c9ced6');R(8,67,48,2,'#6b7482');for(let y=0;y<2;y++)for(let x=12+y*5;x<56;x+=10)R(x,63+y*2,1,2,'#6b7482');for(let y=62;y<69;y++){o.set(8,y,null);o.set(55,y,null)}}
+ if(n>1){R(15,31,34,30,'#f1e2bd');for(let y=35;y<61;y+=5)R(15,y,34,1,'#d6bf8c');R(43,31,6,30,'#dcc592');R(15,31,2,30,'#fff3d2');R(27,46,10,15,'#2f8a56');R(27,46,10,1,'#47a96f');R(31,47,1,14,'#1f6b40');R(35,53,1,2,'#ffd23f');R(26,45,12,1,'#7a4526');for(const x of [19,41]){R(x,49,5,6,'#7a4526');R(x+1,50,3,4,'#7cc6e6');o.set(x+1,50,'#e6f7ff')}}
+ if(n>2){R(9,36,46,3,'#a8703c');R(9,36,46,1,'#d39a58');R(9,29,46,1,'#d39a58');for(let x=9;x<56;x+=5)R(x,30,1,6,'#8a5a30');for(let i=0;i<3;i++){R(12+i,39+i,1,1,'#7a4526');R(51-i,39+i,1,1,'#7a4526')}for(let i=0;i<8;i++){R(49+i,39+i*3,3,1,'#d39a58');R(49+i,40+i*3,1,2,'#8a5a30')}}
+ if(n>3){for(let y=0;y<19;y++){const w=Math.round(18*Math.sqrt(1-((18-y)/19)**2));for(let x=-w;x<=w;x++)o.set(32+x,12+y,y%5==4?'#a5301f':x<-w*.45?'#e2614a':x>w*.5?'#a5301f':'#c8452f')}R(13,30,38,2,n>5?'#d9931e':'#7a4526');R(13,30,38,1,n>5?'#ffd23f':'#a8703c');for(let y=12;y<30;y++)for(let x=31;x<38;x++)if(o.get(x,y))o.set(x,y,x==31||x==37?n>5?'#ffd23f':'#7a2417':'#2a3468')}
+ if(n>4){const px=(t,w,c)=>{for(let i=-w;i<=w;i++){const X=Math.round(33+t*.72+i*.7),Y=Math.round(25-t*.72+i*.7);o.set(X,Y,c);o.set(X+1,Y,c)}};for(let t=0;t<30;t+=.5)px(t,t>20?4:t>9?3:2,t>18&&t<20?'#ffd23f':'#8a94a6');for(let t=0;t<29;t+=.5){const w=t>20?3:t>9?2:1;o.set(Math.round(33+t*.72-w*.7),Math.round(25-t*.72-w*.7),'#dfe6ef')}}
+ if(n>0)o.outline();
+ if(n>5){for(let i=-5;i<=5;i++)for(let j=0;j<3;j++)o.set(Math.round(53+i*.7+j),Math.round(3+i*.7-j*.6),['#ffe27a','#8fe3ff','#ffffff'][j]);for(const [x,y] of [[62,0],[63,8],[52,0]]){o.set(x,y,'#fff');o.set(x-1,y,'#ffe27a');o.set(x,y+1,'#ffe27a')}}
+ return o}
+// solo il pezzo n: per farlo scendere dall'alto, o in trasparenza finché non c'è
+const pezzoO=(n,ombra)=>{const a=osserva(n),b=osserva(n-1),o=new Px(64,70);for(let y=0;y<70;y++)for(let x=0;x<64;x++){const c=a.get(x,y);if(!c||c==b.get(x,y)||ombra&&b.get(x,y))continue;if(!ombra)o.set(x,y,c);else if(c==INK||(x+y)%2==0)o.set(x,y,c==INK?'#eef3ff':'#a9c4ee')}return o};
+const cieloN=(W,H,seme=1)=>{const o=new Px(W,H),C=['#101a48','#17235a','#202f6d','#2c3f82','#3b5296'];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=y/H*C.length,i=Math.min(C.length-1,v|0),f=v-i;o.set(x,y,C[f>.75&&(x+y)%2&&C[i+1]?i+1:i])}for(let i=0;i<W*H/260;i++)o.set(rnd(i,seme)*W|0,rnd(i,seme+4)*H*.8|0,rnd(i,9)>.8?'#dfe6ff':'#5f70b0');return o};
+const pratoN=(o,W,H,f,A,B,C)=>{for(let x=0;x<W;x++){const y0=Math.round(f(x));for(let y=y0;y<H;y++){const r=rnd(x,y);o.set(x,y,y==y0||r>.965?B:r<.05?C:A)}}};
+// la scena della finestra
+const POSTI_CM=[[6,8],[50,4],[96,5],[142,8],[8,54],[140,54]];
+function scenaO(n){const W=184,H=122,o=cieloN(W,H);POSTI_CM.forEach(([x,y],k)=>costella(o,k,x,y,k<n?1:k==n?2:0));pratoN(o,W,H,x=>H-6+3*Math.sin(x/16),'#1d4336','#2c6149','#1d4336');pratoN(o,W,H,x=>H-19*Math.exp(-(((x-92)/42)**2))-3,'#2f6a4c','#5da06a','#24523f');
+ if(n<6){const g=pezzoO(n+1,1);g.a=g.a.map(c=>c&&(c=='#eef3ff'?'#8fa4e8':'#5468b0'));o.put(g,60,H-84)}o.put(osserva(n),60,H-84);return o}
+// ---------- la collina: ogni costellazione aggiunge qualcosa al giardino. 144 x ALTO_ST, il cielo resta trasparente
+const OSS_X=40,OSS_Y=80,collinaO=x=>146+14*(1-Math.exp(-(((x-72)/44)**2)));
+function laghettoO(){const o=new Px(34,14),ell=(cx,cy,a,b,c)=>{for(let y=-b;y<=b;y++)for(let x=-a;x<=a;x++)if(x*x/(a*a)+y*y/(b*b)<=1.05)o.set(cx+x,cy+y,c)};ell(17,7,16,6,'#b6c0c8');ell(17,8,16,5,'#8a949e');ell(17,7,14,4,'#3f9fd0');ell(17,6,11,2,'#7ccbea');o.rect(9,5,5,1,'#d9f3fd').rect(20,8,4,1,'#d9f3fd').rect(24,5,4,2,'#4f9f48').rect(25,5,1,1,'#ff9fc4');return o}
+function orticelloO(){const o=new Px(30,13);o.rect(1,5,28,7,'#8f6a3c').rect(0,6,30,5,'#8f6a3c').rect(1,6,28,5,'#a87c48');for(let x=3;x<27;x+=6)o.map(['g.G','.g.','OoO','.O.'],{g:'#3f8f3a',G:'#2f7a34',O:'#f0822a',o:'#ffb060'},x,3+(x/6|0)%2);return o}
+function meletto(){const o=new Px(26,34),C=CHIOMA[STG],m=k=>C[k]||k;o.rect(12,20,3,12,'#8a5630').rect(12,20,1,12,'#b98248');o.disc(13,12,10,m('#3f8f3a'));o.disc(12,11,8,m('#5fb044'));o.disc(10,8,4,m('#8ad85a'));if(STG!='inverno')for(const [x,y] of [[7,14],[13,7],[18,12],[12,17]])o.rect(x,y,3,3,'#e2263a').rect(x,y,1,1,'#ff9aa6');o.outline();return innevata(o,3)}
+function lampioneO(){const o=new Px(9,20);o.rect(4,7,1,12,'#4a5568').rect(3,18,3,1,'#4a5568').rect(3,2,3,5,'#fff0b0').rect(2,1,5,1,'#4a5568').rect(3,7,3,1,'#4a5568');return o.outline()}
+const sentO=y=>[72+Math.sin((y-150)/17)*3*Math.min(1,(y-150)/12),5+(y-150)*.12];
+// lampioncini a coppie, uno per lato del sentiero: [x al centro, y del piede]
+const LAMPIONI=[172,197].flatMap(y=>{const [c,w]=sentO(y);return[[Math.round(c-w-6),y],[Math.round(c+w+6),y]]});
+function steccato(o,x0,x1){for(let x=x0;x<x1;x+=6){const y=Math.round(collinaO(x))-3;o.rect(x,y,2,7,'#fffdf6').rect(x+1,y+1,1,6,'#d5d9d0');if(x+6<x1){const z=Math.round(collinaO(x+6))-3;for(let i=2;i<6;i++){const q=Math.round(y+(z-y)*i/6);o.rect(x+i,q+2,1,1,'#fffdf6').rect(x+i,q+5,1,1,'#e6e8df')}}}}
+function sfondoO(f,n){const W=144,H=ALTO_ST+90,o=new Px(W,H),gr=[0,1,2].map(i=>tinta(['#a9a050','#86bd48','#6cc244'][i])),A=gr[f],B=tinta(['#b9b161','#9ccd5c','#8ad85a'][f]),C=tinta(['#989044','#74aa3d','#59ad39'][f]),h1=tinta(['#8fa08a','#8cc98c','#79cf8a'][f]),inverno=STG=='inverno';
+ const h2=tinta(['#8296a0','#86bfc4','#7cc4c0'][f]),h3=mix(h2,'#ffffff',.3);for(let x=0;x<W;x++){const a=Math.round(92-Math.abs(((x+30)%76)-38)*.42-rnd(x>>2,3)*1.5),b=Math.round(108+7*Math.sin(x/15+2));for(let y=a;y<H;y++)o.set(x,y,y<b?y<a+2+rnd(x,1)*3&&a<84?h3:h2:mix(h1,h2,.45))}
+ for(let x=0;x<W;x++)for(let y=128-Math.sin(x/21)*9|0;y<H;y++)o.set(x,y,h1);
+ pratoN(o,W,H,collinaO,A,B,C);
+ // il sentiero: terra, poi ghiaia, poi lastre, e alla fine lastre con le stelle
+ for(let y=150;y<H;y++){const [cx,w]=sentO(y);for(let x=Math.round(cx-w);x<=cx+w;x++){const r=rnd(x,y),b=Math.abs(x-cx)>w-1.2;o.set(x,y,n<1?r<.55?tinta('#b99b62'):A:n<3?b?tinta('#b99b62'):r<.12?'#c9b28a':r>.9?'#f2e2bd':'#e2cf9f':b||y%7==0||(x+(y/7|0)*5)%9==0?'#8a94a0':'#c3cad2')}if(n>5&&y%14==4)for(const [a,b] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])o.set(Math.round(cx)+a,y+b,'#ffd23f')}
+ if(n<1){ // rovine: pietre in cerchio, rovi, un ceppo e un cartello storto
+  for(const [x,y,w] of [[46,146,9],[60,150,7],[78,150,8],[90,146,9],[67,143,6]]){o.rect(x,y,w,5,'#9aa3b0').rect(x,y,w,1,'#c9ced6').rect(x,y+4,w,1,'#6b7482').rect(x+w,y+1,1,4,INK).rect(x-1,y+1,1,4,INK).rect(x,y+5,w,1,INK)}
+  o.rect(108,178,14,8,'#8a6a42').rect(108,176,14,3,'#c9a56c').rect(112,177,5,1,'#8a6a42');const c=new Px(22,24);c.rect(9,8,3,15,'#8c5a30').map(['bbbbbbbbbbbbbbbb..','bBBBBBBBBBBBBBBBb.','bBkkBkBkkBkBkkBBbb','bBBBBBBBBBBBBBBBb.','.bbbbbbbbbbbbbbb..'],{b:'#a8743f',B:'#d3a066',k:'#7a4a28'},1,3);o.put(c.outline(),18,162)}
+ const rovo=(x,y)=>{for(let i=0;i<14;i++){const a=rnd(i,x)*16|0,b=rnd(i,y)*8|0;o.rect(x+a,y+b,3,2,tinta(i%3?'#4a7a3a':'#345c2c'));if(i%5==0&&!inverno)o.set(x+a+1,y+b,'#a0406a')}};
+ if(n<1)rovo(24,192);if(n<2){rovo(112,186);rovo(118,164)}if(n<3)rovo(4,166);
+ if(n>2){steccato(o,1,38);steccato(o,109,146)}
+ if(n>3)for(const x of [2,116])o.put(meletto(),x,129);
+ if(n>0)o.put(orticelloO(),8,166);if(n>1)o.put(laghettoO(),102,164);
+ if(n>4)for(const [x,y] of LAMPIONI)o.put(lampioneO(),x-4,y-19);
+ if(!inverno)for(let i=0;i<4+n*5;i++){const x=rnd(i,41)*W|0,y=170+rnd(i,42)*38|0,c=n>5?['#ffd23f','#ffffff','#8fe3ff'][i%3]:['#ff9fc4','#ffffff','#ffd23f'][i%3],g=o.get(x,y);if(g!=A)continue;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]])if([A,B,C].includes(o.get(x+a,y+b)))o.set(x+a,y+b,c);o.set(x,y,c=='#ffd23f'?'#ffffff':'#ffd23f')}
+ return o}
+// lucine appese alla ringhiera del terrazzo
+const LUCINE=Array.from({length:10},(_,i)=>[OSS_X+10+i*5,OSS_Y+37+(i%2)]);
