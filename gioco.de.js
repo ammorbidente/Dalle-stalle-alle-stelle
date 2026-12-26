@@ -2064,15 +2064,22 @@ let righeF=[];
 const vibra=q=>{if(S.vib!==false&&!document.hidden)try{navigator.vibrate?.(q)}catch{}};
 function comprato(b){vibra(serie?6:[10,30,16]);if(calmo||!b.isConnected)return;const f=b.closest('dialog');if(!f||f.querySelectorAll('.scin').length>30)return;const r=b.getBoundingClientRect(),z=f.getBoundingClientRect(),oro=!b.classList.contains('gemma');
  for(let i=0;i<(serie?3:8);i++){const e=el('i','scin'),a=caso(-2.7,-.45),d=caso(22,46);e.style.cssText=`left:${r.left-z.left-f.clientLeft+r.width*caso(.15,.85)}px;top:${r.top-z.top-f.clientTop+8}px;background:${(oro?['#ffd23f','#fff3b0','#7ed957']:['#7fd4f0','#ffffff','#4aa3d2'])[i%3]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px`;f.append(e);setTimeout(()=>e.remove(),480)}}
-let serie=0,tieni=0,premuto=null,scesoT=0,daSaltare=null;
+let serie=0,tieni=0,premuto=null,scesoT=0,daSaltare=null,quasi=null;
+// chi appoggia il dito appena fuori dal prezzo (entro 16 punti, nella stessa riga) preme comunque quel prezzo
+const vicinoA=e=>{const b=e.target.closest?.('.riga')?.querySelector('.compra.ripeti:not(:disabled)');if(!b)return null;const r=b.getBoundingClientRect(),d=Math.max(r.left-e.clientX,e.clientX-r.right,r.top-e.clientY,e.clientY-r.bottom);return d<=16?b:null};
 const lasciaT=()=>{clearTimeout(tieni);tieni=0;if(serie)daSaltare=premuto;serie=0;const b=premuto;premuto=null;if(b)setTimeout(()=>{if(b!=premuto)delete b.dataset.giu},Math.max(0,90-(performance.now()-scesoT)))};
-suDoc('pointerdown',e=>{daSaltare=null;if(e.button||!e.isPrimary)return;const b=e.target.closest?.('button');if(!b||!b.closest('dialog,footer,header,#menu')||b.closest('#lotta'))return;lasciaT();daSaltare=null;
+suDoc('pointerdown',e=>{daSaltare=quasi=null;if(e.button||!e.isPrimary)return;const b=e.target.closest?.('button')||(quasi=vicinoA(e));if(!b||!b.closest('dialog,footer,header,#menu')||b.closest('#lotta'))return;lasciaT();daSaltare=null;
  if(b.disabled){if(b.classList.contains('max')||!b.closest('dialog'))return;delete b.dataset.no;void b.offsetWidth;b.dataset.no='';return}
  premuto=b;scesoT=performance.now();b.dataset.giu='';
  if(b.classList.contains('ripeti')&&!S.guida){const giro=()=>{if(premuto!=b||!b.isConnected||b.disabled||document.hidden){if(premuto==b)lasciaT();return}serie++;b.click();tieni=setTimeout(giro,Math.max(65,170-serie*9))};tieni=setTimeout(giro,420)}},true);
 for(const t of ['pointerup','pointercancel','blur'])addEventListener(t,lasciaT,true);
+// mentre si compra di fila il dito può scivolare un po': la finestra non scorre e gli acquisti continuano
+suDoc('touchmove',e=>{if(serie&&premuto&&e.cancelable)e.preventDefault()},{passive:false});
+// tenere premuto non evidenzia mai le scritte, tranne dove serve copiarle
+suDoc('selectstart',e=>{const n=e.target,q=n.nodeType==1?n:n.parentElement;if(!q?.closest('input,textarea,.cfoto'))e.preventDefault()});
 // dopo una serie, il tocco finale non compra un livello in più
-suDoc('click',e=>{if(e.isTrusted&&daSaltare&&daSaltare.contains(e.target)){daSaltare=null;e.stopPropagation();e.preventDefault()}},true);
+suDoc('click',e=>{if(e.isTrusted&&quasi){const b=quasi;quasi=null;if(daSaltare!=b&&b.isConnected&&!b.disabled)b.click();daSaltare=null;return}
+ if(e.isTrusted&&daSaltare&&daSaltare.contains(e.target)){daSaltare=null;e.stopPropagation();e.preventDefault()}},true);
 // i tasti che non hanno un loro suono fanno un clic leggero
 suDoc('click',e=>{if(!e.isTrusted||!e.detail||serie)return;const b=e.target.closest?.('button');if(!b||!b.closest('dialog,footer,header,#menu')||b.closest('#lotta'))return;const m=performance.now()-suonato>60;if(m){vibra(8);piano=.45;suono(b.id=='chiudi'?330:392);piano=1}else if(b.getAttribute('role')=='tab')vibra(8)});
 function apri(t,f){$('foglio').className='';$('foglio').dataset.t=t;$('ftit').textContent=t;$('fcorpo').textContent='';righeF=[];f($('fcorpo'));rinfresca();if(!$('foglio').open){$('foglio').toggleAttribute('data-su',!S.guida&&!calmo);$('foglio').showModal()}$('fcorpo').scrollTop=0}
