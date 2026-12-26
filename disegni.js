@@ -110,7 +110,8 @@ const sagoma=(m,c)=>{const o=new Px(m.w,m.h);m.a.forEach((v,i)=>{if(v)o.a[i]=c})
 function crop(k,g,r=0){if(r)return alone(tingi(crop(k,g),r,k==3?2:k!=2),r);const C=CROPS[k],m=g==3?C[3]||C[2]:g?C[g]:SPROUT,o=new Px(m[0].length+2,m.length+2);return o.map(m,C[4]&&g>1?g==3?acerba(C[4]):C[4]:g==3&&!C[3]?ACERBO:cp,1,1).outline(g>1?INK:'#33200f')}
 
 // barra del tempo, uguale in tutte le zone: verde, dorata quando manca poco. modo: '' cresce, 'pronto', 'pieno', 'lento'
-function barraTempo(g,x,y,w,q,modo=''){const [a,b,c]=modo=='pieno'?['#ff9d8c','#e8564a','#b53a30']:modo=='pronto'?['#fff6c2','#ffd23f','#d99a1f']:modo=='lento'?['#ffc98a','#e8943a','#b56a20']:q>.8?['#ffe88a','#ffc02e','#d98f1a']:['#c4f08a','#7cc84a','#4f9a34'],n=Math.round((w-2)*Math.max(0,Math.min(1,q)));
+let scatto=0; // 1 o 2 mentre si fotografa la scena per la cartolina
+function barraTempo(g,x,y,w,q,modo=''){if(scatto)return;const [a,b,c]=modo=='pieno'?['#ff9d8c','#e8564a','#b53a30']:modo=='pronto'?['#fff6c2','#ffd23f','#d99a1f']:modo=='lento'?['#ffc98a','#e8943a','#b56a20']:q>.8?['#ffe88a','#ffc02e','#d98f1a']:['#c4f08a','#7cc84a','#4f9a34'],n=Math.round((w-2)*Math.max(0,Math.min(1,q)));
  g.fillStyle=INK;g.fillRect(x+1,y,w-2,7);g.fillRect(x,y+1,w,5);g.fillStyle='#5a3a22';g.fillRect(x+1,y+1,w-2,5);g.fillStyle='#46290f';g.fillRect(x+1,y+1,w-2,1);
  if(n>0){g.fillStyle=b;g.fillRect(x+1,y+1,n,5);g.fillStyle=a;g.fillRect(x+1,y+1,n,1);g.fillStyle=c;g.fillRect(x+1,y+5,n,1);if(n<w-2){g.fillStyle=a;g.fillRect(x+n,y+1,1,5)}}}
 

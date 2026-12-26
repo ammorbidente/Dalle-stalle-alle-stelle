@@ -394,7 +394,7 @@ const segno=n=>img('sg'+n,()=>{const r=SEGNI[n],o=new Px(r[0].length+2,r.length+
 const lancia1=p=>{if(calmo&&!p.sempre)return;if(fx.length>170)fx.shift();fx.push({vx:0,vy:0,g:0,d:.7,s:1,t:Date.now(),...p})};
 const caso=(a,b)=>a+Math.random()*(b-a);
 const schizzo=(x,y,col,n=8,f=1)=>{for(let i=0;i<n;i++)lancia1({x,y,vx:caso(-34,34)*f,vy:caso(-62,-22)*f,g:150,d:caso(.4,.75),c:col[i%col.length],s:i%3?1:2})};
-function particelle(g,T){for(let j=fx.length-1;j>=0;j--){const p=fx[j],q=(T-p.t)/1000;if(q>p.d){fx.splice(j,1);continue}if(q<0)continue;
+function particelle(g,T){if(scatto>1)return;for(let j=fx.length-1;j>=0;j--){const p=fx[j],q=(T-p.t)/1000;if(q>p.d){fx.splice(j,1);continue}if(q<0)continue;
   if(p.mir){const [w,h]=p.mir,X=Math.round(p.x-w/2),Y=Math.round(p.y-h);g.globalAlpha=Math.min(.85,(p.d-q)*3);g.fillStyle=p.c;for(const [a,s] of [[X,1],[X+w,-1]])for(const [d,u] of [[Y,1],[Y+h,-1]]){g.fillRect(Math.min(a,a+s*4),Math.min(d,d+u),4,1);g.fillRect(Math.min(a,a+s),Math.min(d,d+u*4),1,4)}continue}
   const x=p.x+p.vx*q+(p.onda?Math.sin(q*6+p.t)*p.onda:0),y=p.y+p.vy*q+p.g*q*q/2;g.globalAlpha=Math.min(1,(p.d-q)/p.d*2.5);
   if(p.anello){const r=2+q/p.d*p.anello;g.fillStyle=p.c;for(let a=0;a<28;a++)g.fillRect(Math.round(x+Math.cos(a/14*Math.PI)*r),Math.round(y+Math.sin(a/14*Math.PI)*r*.45),1,1)}
@@ -540,7 +540,7 @@ function passano(g,T){
  if(d>144+90||d<0){volo=null;prossimo=T+7000+Math.random()*13000;return}
  u.gruppo.slice(0,volo.n).forEach(([gx,gy],j)=>{const q=d+gx-u.w,f=[0,1,2,1][Math.floor((T+j*70)/u.passo)%4],m=img(`uc${volo.i}${f}${volo.sin}`,()=>uccello(volo.i,f,volo.sin));
   const X=Math.round(volo.sin?144-q-m.width:q),Y=Math.round(volo.y+gy+Math.sin(T/u.freq+j)*u.onda);g.drawImage(m,X,Y)})}
-function disegna(){if(zona=='stagno')return disegnaStagno();if(zona=='pollaio')return disegnaPollaio();if(zona=='frutteto')return disegnaFrutteto();if(zona=='osservatorio')return disegnaOs();const T=Date.now(),t=calmo?0:Math.floor(T/600),H=alt(),f=fase(),k=Math.max(2,Math.ceil(scala()*(devicePixelRatio||1)));
+function disegna(){if(zona=='stagno')return disegnaStagno();if(zona=='pollaio')return disegnaPollaio();if(zona=='frutteto')return disegnaFrutteto();if(zona=='osservatorio')return disegnaOs();const T=Date.now(),t=calmo?0:Math.floor(T/600),H=alt(),f=fase(),k=scatto?7:Math.max(2,Math.ceil(scala()*(devicePixelRatio||1)));
  if(cv.width!=144*k||cv.height!=H*k){cv.width=144*k;cv.height=H*k}
  const g=cv.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,144,H);const L=luce(f);g.imageSmoothingEnabled=false;
  g.drawImage(img(`bg${f}`,()=>sfondo(f,122+6*23+4)),0,-TAGLIO);
@@ -886,7 +886,7 @@ $('bnome').onclick=()=>apri(S.name,x=>{$('foglio').className='prest opz';
  const leva=(px,t,s,acceso,cambia)=>{const b=riga(px,t,s,()=>{cambia();mostra();salva()},'oleva'),k=el('i');b.append(k);b.setAttribute('role','switch');const mostra=()=>{b.setAttribute('aria-checked',acceso());k.textContent=acceso()?'Sì':'No'};mostra()};
  x.append(el('h3','pagina','Suoni'));leva(NOTA_I,'Musica','Il flauto in sottofondo',()=>!!S.musica,()=>{S.musica=!S.musica;musica()});leva(CASSA_I,'Effetti sonori','Raccolti, animali e acquisti',()=>!S.mute,()=>{S.mute=!S.mute;suono(660)});if(navigator.vibrate)leva(VIBRA_I,'Vibrazione','Leggera, quando tocchi i tasti',()=>S.vib!==false,()=>{S.vib=S.vib===false;vibra([10,30,16])});
  if(prova){bot(x,'Esci dalla prova',()=>{$('foglio').close();esciProva()});return}
- if(haVis(S)||S.runs){x.append(el('h3','pagina','La tua fattoria'));if(haVis(S))riga(cuoreV(),'Amici',`${somma(S.vis.c)} cuori su 25`,()=>{suono(440,554);amiciV()},'vai');if(S.runs)riga(DIARIO,'Diario dei poderi',`Podere ${S.runs+1}`,()=>{suono(440,554);diario()},'vai')}
+ {x.append(el('h3','pagina','La tua fattoria'));if(haVis(S))riga(cuoreV(),'Amici',`${somma(S.vis.c)} cuori su 25`,()=>{suono(440,554);amiciV()},'vai');if(S.runs)riga(DIARIO,'Diario dei poderi',`Podere ${S.runs+1}`,()=>{suono(440,554);diario()},'vai');riga(ICONA_C(),'Cartolina','Una foto da mandare agli amici',()=>{suono(440,554);cartolina()},'vai')}
  x.append(el('h3','pagina','La tua partita'));if(SITO&&!comeApp())riga(FACCIA,'Installa il gioco','Con la sua icona, anche senza internet',installa,'vai');riga(DISCO_I,'Codice di salvataggio','Per continuare su un altro telefono',codice,'vai');riga(BARRE_I,'Statistiche','Tutti i tuoi numeri',statistiche,'vai');riga(LIBRO_I,'Aiuto','Come funziona ogni cosa',aiutoGioco,'vai');
  bot(x,'Cancella la partita',b=>{if(Date.now()-conferma>4000){conferma=Date.now();b.textContent='Sicuro? Tocca ancora: perdi tutto';setTimeout(()=>b.textContent='Cancella la partita',4000);return}conferma=0;S=nuovo();try{localStorage.removeItem(KEY)}catch{}if(doc)doc.delete().catch(()=>{});$('foglio').close();riprendi()},'ocanc')});
 // ---------- pop-up di riparazioni e ampliamenti: i pezzi nuovi volano al loro posto, ogni volta in modo diverso
@@ -1159,7 +1159,7 @@ function vitaRiva(g,T,n){
  if(n>5&&!calmo)for(let i=0;i<6;i++){const q=(T/1700+i/6)%1;g.fillStyle=`rgba(235,248,255,${.5*(1-q)})`;g.fillRect(Math.round(36+i*4+Math.sin(i*9)*3),Math.round(95-q*9),3,2)}} // vapore della cascata
 function luciStagno(g,T,n,a,notte){
  if(n>5&&notte<.15)['#ff6b5e','#ffb04a','#ffe85a','#7fd66a','#5fb8f0','#9a80e0'].forEach((c,i)=>{g.globalAlpha=.42*(1-notte/.15);g.fillStyle=c;const R=30-i;for(let k=8;k<=112;k++){const A=Math.PI+k/120*Math.PI;g.fillRect(Math.round(62+Math.cos(A)*R),Math.round(96+Math.sin(A)*R),1,1)}g.globalAlpha=1});} // arcobaleno
-function disegnaStagno(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Math.ceil(scala()*(devicePixelRatio||1))),st=S.st;
+function disegnaStagno(){const T=Date.now(),f=fase(),H=ALTO_ST,k=scatto?7:Math.max(2,Math.ceil(scala()*(devicePixelRatio||1))),st=S.st;
  if(cv.width!=144*k||cv.height!=H*k){cv.width=144*k;cv.height=H*k}
  const g=cv.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,144,H);const L=luce(f);g.imageSmoothingEnabled=false;
  const n=st.canne.length;g.drawImage(img('bgst'+f+n,()=>sfondoStagno(f,n)),0,0);
@@ -1261,7 +1261,7 @@ function bestiolaPo(k,g,T){if(!S.po.up[k])return;const b=bestiePo[k],dt=Math.min
  const allegro=gioia(b,T),zz=dorme(b,T,!libero||posa!='fermo'||allegro);if(posa=='fermo'){if(allegro)posa='lavoro';else if(T%3900<150||zz)posa='chiude'}su+=allegro;
  if(posa=='chiude'&&zz&&!calmo&&T-(b.zeta||0)>1100){b.zeta=T;lancia1({x:b.x+6,y:b.y-14,vx:5,vy:-9,d:1.4,onda:1.5,o:segno('zeta')})}
  const o=img('po'+k+posa,()=>animalePo(k,posa)),x=Math.round(b.x),y=Math.round(b.y)-su;g.save();g.globalAlpha=velato(b,T);if(b.sin&&(posa=='a'||posa=='b')){g.translate(x*2,0);g.scale(-1,1)}g.drawImage(o,x-(o.width>>1),y-o.height);g.restore()}
-function disegnaPollaio(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Math.ceil(scala()*(devicePixelRatio||1))),po=S.po,n=po.nidi.length;
+function disegnaPollaio(){const T=Date.now(),f=fase(),H=ALTO_ST,k=scatto?7:Math.max(2,Math.ceil(scala()*(devicePixelRatio||1))),po=S.po,n=po.nidi.length;
  if(cv.width!=144*k||cv.height!=H*k){cv.width=144*k;cv.height=H*k}
  const g=cv.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,144,H);const L=luce(f);g.imageSmoothingEnabled=false;
  g.drawImage(img('bgpo'+f+n,()=>sfondoPollaio(f,n)),0,0);decora(g,'pollaio',T);scuoti(g,T,f);visitatore(g,T,'pollaio');
@@ -1359,7 +1359,7 @@ function bestiolaFr(k,g,T){if(!S.fr.up[k])return;const b=bestieFr[k],dt=Math.min
 function sciame(g,T,L){const fr=S.fr,vola=fr.volo>0,A=fr.alberi,q=vola?6+A.length*2:L.notte>.4||STG=='inverno'?0:Math.min(5,1+A.length);
  for(let i=0;i<q;i++){const per=vola?1500+i*70:5200+i*640,t=calmo?.5+i*7.3:T/per+i*7.3,giro=Math.floor(t),u=t-giro,[ax,ay]=ALBERI[(giro*3+i)%A.length],s=u<.2?u/.2:u>.8?(1-u)/.2:1,e=s*s*(3-2*s),X=ARNIA[0]+(ax-ARNIA[0])*e+(calmo?0:Math.sin(T/330+i*2)*9*e),Y=ARNIA[1]-11+(ay-25-ARNIA[1]+11)*e+(calmo?0:Math.sin(T/210+i)*4),sin=(u<.5)==(ax<ARNIA[0]);
   if(u>.02&&u<.98)g.drawImage(img('ape'+(Math.floor(T/70+i)%2)+sin,()=>ape(Math.floor(T/70+i)%2,sin)),Math.round(X)-4,Math.round(Y)-3)}}
-function disegnaFrutteto(){const T=Date.now(),f=fase(),H=ALTO_ST,k=Math.max(2,Math.ceil(scala()*(devicePixelRatio||1))),fr=S.fr,n=fr.alberi.length;
+function disegnaFrutteto(){const T=Date.now(),f=fase(),H=ALTO_ST,k=scatto?7:Math.max(2,Math.ceil(scala()*(devicePixelRatio||1))),fr=S.fr,n=fr.alberi.length;
  if(cv.width!=144*k||cv.height!=H*k){cv.width=144*k;cv.height=H*k}
  const g=cv.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,144,H);const L=luce(f);g.imageSmoothingEnabled=false;
  g.drawImage(img('bgfr'+f+n,()=>sfondoFrutteto(f,n)),0,0);decora(g,'frutteto',T);scuoti(g,T,f);
@@ -1841,7 +1841,7 @@ const astronomo={x:74,salto:0},galO={x:32,y:172,vx:0,pross:0,sin:false},POSTI_C=
 const teleI=()=>img0('teleI',()=>{const o=new Px(24,24);for(let t=0;t<17;t+=.5){const w=t>12?3:t>5?2:1;for(let i=-w;i<=w;i++){const x=Math.round(4+t*.8+i*.6),y=Math.round(15-t*.62+i*.8),q=t>9.5&&t<11.5;o.set(x,y,q?'#ffd23f':i<0?'#e2614a':'#c8452f');o.set(x+1,y,q?'#ffd23f':i<0?'#e2614a':'#c8452f')}}for(let i=0;i<8;i++){o.rect(11-(i>>1),14+i,2,1,'#b98248');o.rect(12+(i>>1),14+i,2,1,'#8a5a30')}for(const [a,b] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])o.set(4+a,4+b,a||b?'#ffe27a':'#ffffff');return o.outline()});
 const FISSI_O={},img0=(k,f)=>FISSI_O[k]??=f();
 const aiutoOs=()=>{const n=S.oss.n;if(opera)return `Si accende ${PEZZI_O[n-1].art}!`;if(n>5)return 'Il cielo è completo: tocca una costellazione!';if(prontoO(S))return `${PEZZI_O[n].n}: tutto pronto, puoi costruire!`;const v=vociO(S).filter(o=>o.v<o.q).sort((a,b)=>b.v/b.q-a.v/a.q)[0];return `${PEZZI_O[n].n}: ${v.n.toLowerCase()} ${num(v.v)} su ${num(v.q)}`};
-function disegnaOs(){const T=Date.now(),f=fase(),H=Math.max(ALTO_ST,Math.min(ALTO_ST+90,Math.ceil($('campo').clientHeight/scala()))),k=Math.max(2,Math.ceil(scala()*(devicePixelRatio||1))),n=S.oss.n;if(cv.width!=144*k||cv.height!=H*k){cv.width=144*k;cv.height=H*k}
+function disegnaOs(){const T=Date.now(),f=fase(),H=Math.max(ALTO_ST,Math.min(ALTO_ST+90,Math.ceil($('campo').clientHeight/scala()))),k=scatto?7:Math.max(2,Math.ceil(scala()*(devicePixelRatio||1))),n=S.oss.n;if(cv.width!=144*k||cv.height!=H*k){cv.width=144*k;cv.height=H*k}
  const g=cv.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,144,H);const L=luce(f);g.imageSmoothingEnabled=false;const t=opera?(T-opera.t)/1000:9,cade=opera&&t<CADE_O,no=cade?n-1:n,buio=Math.max(0,(L.notte-.3)/.7);
  g.drawImage(img(`bgos${f}${no}`,()=>sfondoO(f,no)),0,0);
  aquiloneV(g,T);if(n<6&&!opera){g.globalAlpha=prontoO(S)?calmo?.9:.65+.3*Math.sin(T/260):.5;g.drawImage(img('peo'+(n+1),()=>pezzoO(n+1,1)),OSS_X,OSS_Y);g.globalAlpha=1}
@@ -1920,7 +1920,7 @@ function sorpresa(d){if(!libero()||S.guida||col||ban||covata||carico)return; // 
 function appare(tipo){const st=zona=='stagno';tipo??=Math.random()<.5?'pacco':st?'ostrica':'talpa';
  ev={tipo,eta:0,nato:Date.now(),x:tipo=='pacco'?caso(34,110):tipo=='talpa'?caso(20,78):caso(108,126),suolo:tipo=='pacco'?(st?106:112):tipo=='talpa'?(zona=='pollaio'?190+PRATO:115):188+(zona=='orto'?0:PRATO)};if(zona=='pollaio')ev.x=tipo=='pacco'?caso(78,100):caso(12,24);if(zona=='frutteto'){ev.x=tipo=='pacco'?caso(92,100):caso(10,20);ev.suolo=tipo=='pacco'?150:190+PRATO}if(zona=='osservatorio'){ev.x=tipo=='pacco'?caso(56,62):caso(118,130);ev.suolo=190+PRATO}
  $('evento').ariaLabel={talpa:'Una talpa con un diamante: tocca',pacco:'Un pacco con dei diamanti: tocca',ostrica:'Un\'ostrica con un diamante: tocca'}[tipo];$('evento').hidden=false;suono(1047,1319);messaggio({talpa:'Una talpa ha trovato un diamante! Toccala.',pacco:'Arriva un pacco dal cielo! Toccalo.',ostrica:'Un\'ostrica luccica sulla riva! Toccala.'}[tipo])}
-function disegnaSorpresa(g,T){if(!ev)return;const o=img('so'+ev.tipo,SORPRESE[ev.tipo]),t=(T-ev.nato)/1000,sparisce=ev.eta>DURATA_EVENTO-4&&!calmo&&Math.floor(T/160)%2;let x=ev.x,y=ev.suolo,gira=0;
+function disegnaSorpresa(g,T){if(!ev||scatto)return;const o=img('so'+ev.tipo,SORPRESE[ev.tipo]),t=(T-ev.nato)/1000,sparisce=ev.eta>DURATA_EVENTO-4&&!calmo&&Math.floor(T/160)%2;let x=ev.x,y=ev.suolo,gira=0;
  if(ev.tipo=='pacco'){const q=calmo?1:Math.min(1,ev.eta/10);y=8+(ev.suolo-8)*q;if(q<1){x+=Math.sin(t*1.3)*7;gira=Math.sin(t*1.3+.6)*.12}}
  const su=ev.tipo=='pacco'||calmo?1:Math.min(1,t*4),h=Math.round(o.height*su);
  if(!sparisce){g.save();g.translate(Math.round(x),Math.round(y));if(gira)g.rotate(gira);g.drawImage(o,0,0,o.width,h,-(o.width>>1),-h,o.width,h);
@@ -2025,7 +2025,7 @@ function parteV(dillo){const V=S.vis,i=V.q;if(i<0)return;V.u=i;V.q=-1;V.resta=0;
 function vaiVis(){const V=S.vis;if(V.q<0){amiciV();return}const z=ZONA_V[V.q];if(zona!=z)cambia(z);visita()}
 $('bvis').onclick=()=>{suono(523,659);visita()};
 function visitatore(g,T,z){if(!quiV(z))return;const i=S.vis.q,[x,y]=postoV(i),q=calmo?1:Math.min(1,(T-natoV)/600),b=calmo?0:Math.floor(T/650)%2,o=img('abi'+i+b,()=>abitante(i,b)),su=calmo?0:Math.round(Math.sin(q*Math.PI)*5);
- g.fillStyle='rgba(43,28,16,.22)';g.fillRect(x+4,y-1,17,2);g.globalAlpha=q;g.drawImage(o,x,y-o.height-su);if(vuoleV(z)){const k=prontaV(S,i)?0:1;g.drawImage(img('fuV'+k,()=>fumettoV(k)),x+(i==3?-15:5),y-o.height-(i==3?2:14)+(calmo?0:Math.round(Math.sin(T/320))))}g.globalAlpha=1}
+ g.fillStyle='rgba(43,28,16,.22)';g.fillRect(x+4,y-1,17,2);g.globalAlpha=q;g.drawImage(o,x,y-o.height-su);if(vuoleV(z)&&!scatto){const k=prontaV(S,i)?0:1;g.drawImage(img('fuV'+k,()=>fumettoV(k)),x+(i==3?-15:5),y-o.height-(i==3?2:14)+(calmo?0:Math.round(Math.sin(T/320))))}g.globalAlpha=1}
 // ---------- la finestra della visita
 const cuoriV=n=>{const e=el('div','vcuori');for(let i=0;i<CUORI_V;i++)e.append(icona(cuoreV(i<n)));e.setAttribute('role','img');e.ariaLabel=`${n} cuori su ${CUORI_V}`;return e};
 const testaV=(x,i,n)=>{const s=icona(scenaV(i,fase())),t=el('div','vchi');s.className='vscena';t.append(el('b','',ABITANTI[i].n),cuoriV(n));x.append(s,t)};
@@ -2062,6 +2062,35 @@ function amacaV(g,T){if(!ricV(3))return;const p=!S.fr.alberi[1];g.drawImage(img(
 function sciarpaV(g,x,y,posa,T){if(!ricV(0)||posa=='giu')return;g.drawImage(img('riV0',SCIARPA_V),x+11,y+8);brillaV(0,x+12,y+6,T)}
 function aquiloneV(g,T){if(!ricV(2))return;const x=28+(calmo?0:Math.sin(T/1700)*4),y=90+(calmo?0:Math.sin(T/1100)*3),X=Math.round(x),Y=Math.round(y);g.fillStyle='rgba(43,28,16,.55)';for(let i=0;i<=44;i++){const q=i/44;g.fillRect(Math.round(X+(38-X)*q+Math.sin(q*Math.PI)*5),Math.round(Y+17+(150-Y-17)*q),1,1)}
  for(let i=1;i<4;i++){g.fillStyle=['','#ff9fc4','#ffd23f','#8fe3ff'][i];g.fillRect(Math.round(X-1-i*2+(calmo?0:Math.sin(T/300+i)*1.5)),Y+16+i*4,3,2)}g.drawImage(img('riV2',AQUILONE_V),X-8,Y-1);brillaV(2,X,Y+8,T)}
+
+// ========== CARTOLINA: una fotografia della fattoria da tenere o da mandare. Si crea sul telefono, non passa da nessun server ==========
+const COLORI_C={carta:{n:'Panna',f:'#fff8e8',b:'#e2cfa3',t:'#5b3a1e',v:'#b52c16',s:'#9a7b4e'},legno:{n:'Legno',f:'#6b4224',b:'#8f5e35',t:'#fff3d2',v:'#ffd23f',s:'#d9b98a'},notte:{n:'Notte',f:'#17235a',b:'#33458f',t:'#fff6e0',v:'#ffd23f',s:'#9fb0ea'}};
+const LUOGHI_C={orto:["L'orto",0],stagno:['Lo stagno',36],pollaio:['Il pollaio',32],frutteto:['Il frutteto',42],osservatorio:["L'osservatorio",16]}; // da che altezza della scena parte la foto
+const zoneC=()=>Object.keys(LUOGHI_C).filter(z=>z=='orto'||{stagno:haStagno,pollaio:haPollaio,frutteto:haFrutteto,osservatorio:haOss}[z](S)&&S[{stagno:'st',pollaio:'po',frutteto:'fr',osservatorio:'oss'}[z]].visto);
+// la scena si disegna una volta in più, senza tempi, fumetti e sorprese; un attimo dopo la tela torna quella di prima
+function scatta(z){const qui=zona,c=el('canvas');zona=z;scatto=qui==z?1:2;try{disegna();c.width=144*7;c.height=135*7;c.getContext('2d').drawImage(cv,0,LUOGHI_C[z][1]*7,144*7,135*7,0,0,144*7,135*7)}finally{zona=qui;scatto=0;disegna()}return c}
+function componi(foto,cor){const U=7,c=el('canvas');c.width=160*U;c.height=200*U;const g=c.getContext('2d'),C=COLORI_C[cor],q=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x*U,y*U,w*U,h*U)},F=s=>g.font=s+'px "Jersey 10",sans-serif';g.imageSmoothingEnabled=false;q(0,0,160,200,C.f);q(7,8,146,137,C.b);g.drawImage(foto,8*U,9*U);
+ const V=[[house(12),S.runs],[STELLA,S.oss.n],[cuoreV(),somma(S.vis.c)]].filter(v=>v[1]>0),t=`La fattoria di ${S.name}`,y=V.length?160:166;g.textBaseline='middle';g.textAlign='center';let s=118;F(s);while(g.measureText(t).width>142*U)F(s-=4);g.fillStyle=C.t;g.fillText(t,80*U,y*U);
+ F(66);g.fillStyle=C.v;const L=V.map(([o,n])=>{const z=11/Math.max(o.w,o.h);return{o,n:num(n),z,w:o.w*z+3+g.measureText(num(n)).width/U}});let x=80-(L.reduce((a,v)=>a+v.w,0)+13*(L.length-1))/2;g.textAlign='left';for(const v of L){const i=v.o.img();g.drawImage(i,x*U,(175-i.height*v.z/2)*U,i.width*v.z*U,i.height*v.z*U);g.fillText(v.n,(x+v.o.w*v.z+3)*U,175.6*U);x+=v.w+13}
+ g.textAlign='center';F(50);g.fillStyle=C.s;g.fillText('Dalle stalle alle stelle',80*U,(V.length?190:182)*U);return c}
+const ICONA_C=()=>new Px(15,14).map(['wwwwwwwwwwwww','wbbbbbbbbbyyw','wbbbbbbbbbyyw','wbbrrrbbbbbbw','wbrrrrrbbbggw','wgwwkwwgggggw','wgwwkwwgggggw','wgggggggggggw','wwwwwwwwwwwww','wwkkkkkkkkkww','wwwwwwwwwwwww'],{w:'#fffdf6',b:'#7cc4f0',y:'#ffd23f',g:'#6cc244',r:'#d9452f',k:'#8a5a30'},1,1).outline();
+let urlC=null;
+function cartolina(){let blob=null,giro=0;const Z=zoneC();if(!Z.includes(scelta.luogo))scelta.luogo=Z.includes(zona)?zona:'orto';scelta.cor??='carta';let foto=scatta(scelta.luogo);
+ apri('Cartolina',x=>{$('foglio').className='carto';const im=el('img','cfoto'),lu=el('div','criga'),co=el('div','criga'),ta=el('div','ctasti'),no=el('p','cnota');im.width=1120;im.height=1400;x.append(im);
+  const fai=()=>{const q=++giro;const c=componi(foto,scelta.cor);im.alt=`Cartolina: La fattoria di ${S.name}, ${LUOGHI_C[scelta.luogo][0].toLowerCase()}`;blob=null;c.toBlob(b=>{if(q!=giro||!b)return;blob=b;if(urlC)URL.revokeObjectURL(urlC);im.src=urlC=URL.createObjectURL(b)},'image/png')};
+  const gruppo=(w,nome,L,k,crea,dopo)=>{const d=el('div');d.setAttribute('role','group');d.ariaLabel=nome;w.append(el('b','',nome),d);for(const v of L){const b=el('button');crea(b,v);b.onclick=()=>{if(scelta[k]==v)return;scelta[k]=v;suono(440);dopo?.();fai();rinfresca()};righeF.push(()=>{const si=scelta[k]==v;classe(b,si?'si':'');b.setAttribute('aria-pressed',si)});d.append(b)}x.append(w)};
+  if(Z.length>1)gruppo(lu,'Luogo',Z,'luogo',(b,z)=>{b.append(icona(FIGURE_Z[z]()));b.ariaLabel=LUOGHI_C[z][0]},()=>{foto=scatta(scelta.luogo)});
+  gruppo(co,'Cornice',Object.keys(COLORI_C),'cor',(b,c)=>{b.style.background=COLORI_C[c].f;b.ariaLabel=COLORI_C[c].n});co.classList.add('colori');
+  const detto=(b,t)=>{const p=b.dataset.t??=b.textContent;b.textContent=t;clearTimeout(b.tm);b.tm=setTimeout(()=>b.textContent=p,2200)},file=()=>new File([blob],'la-mia-fattoria.png',{type:'image/png'});
+  const salvaB=el('button','neutro','Salva'),manda=el('button','compra','Manda agli amici');ta.append(salvaB);x.append(ta,no);let scarica=null;
+  const mostra=()=>{const m=manda.isConnected;salvaB.hidden=!scarica;salvaB.className=m?'neutro':'compra';classe(ta,'ctasti'+(m?' doppi':''));ta.hidden=!scarica&&!m;no.hidden=!!scarica||m;testo(no,"Tieni premuta l'immagine per salvarla o mandarla.")};
+  if(window.claude?.use)claude.use('downloads').then(d=>{if(d){scarica=b=>d.save({filename:'la-mia-fattoria.png',data:b});if(salvaB.isConnected)mostra()}}).catch(()=>{});
+  else scarica=async b=>{const a=el('a');a.href=URL.createObjectURL(b);a.download='la-mia-fattoria.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3e4)};
+  if(!window.claude?.use)try{if(navigator.canShare?.({files:[new File([new Blob(['x'],{type:'image/png'})],'a.png',{type:'image/png'})]}))ta.append(manda)}catch{}
+  mostra();
+  salvaB.onclick=async()=>{if(!blob||!scarica)return;try{await scarica(blob);suono(659,880);detto(salvaB,'Salvata!')}catch{detto(salvaB,'Non salvata')}};
+  manda.onclick=async()=>{if(!blob)return;try{await navigator.share({files:[file()]});suono(659,880)}catch(e){if(e?.name!='AbortError')detto(manda,'Qui non si può: salvala')}};
+  fai();document.fonts?.load('66px "Jersey 10"').then(()=>{if(im.isConnected)fai()}).catch(()=>{})})}
 
 // ========== DECORAZIONI: si aprono dal vaso di fiori sul campo e dalle finestre Casa, Stagno e Pollaio ==========
 const tettiD=['blu','verde','viola'],chiaviD=z=>[...POSTI_D[z].flatMap(p=>Object.keys(p[2])),...(z=='orto'?tettiD:[])];
@@ -2246,5 +2275,5 @@ function avvia(h){if(SITO)try{localStorage.setItem(CHI,IO)}catch{}try{const d=JS
  if(valido(h?.S)&&h.S.t>=S.t)carica(h.S);const t0=S.t;pronto=true;riprendi();setInterval(passo,100);setInterval(()=>salva(),5000);giro();if(window.claude?.use)cloud(t0)}
 window.claude?.hot?.snapshot(()=>({S:prova?JSON.parse(prova):{...S,t:document.hidden?ultimo:Date.now()}}));
 window.claude?.hot?.ready?window.claude.hot.ready(avvia):avvia(window.claude?.hot?.data);
-window.__gioco={visita,amici:amiciV,passoVis,parteV,ricordoV,vaiVis,postoV,osservatorio,costruisciO,finaleO,mutazioni,usaM,sbloccaM,sfida,sceltaS,diario,passoS,riparti,nasceCov,schiudi,prendiCov,fineCov,get covata(){return covata},nasceCar,scuotiCar,fineCar,get carico(){return carico},moltV,potere,cantaGallo,fiorisce,lancia,get pastura(){return pastura},nasceB,prendiB,fineB,get ban(){return ban},nasceG,postiG,mestiere,prendiFrutta,prendiMiele,bestieFr,fruttaiolo,mv,passoMet,meteo,set fermoMet(v){fermoMet=v},trovaR,raccogli,tira,raccogliUova,cartello,premioG,passoDono,donoPronto,set donoT(v){donoT=v},bestieG,passoTarta,get dito(){return dito},tappa,get spinta(){return spinta},set fermoS(v){fermoS=v},creaCodice,leggiCodice,set ospite(v){ospite=v;promemoria=.5},get ospite(){return ospite},mus,suonaBattuta,nuovaParte,preparaMusica,LIVELLO_MUSICA,bestiePo,fattore,get prova(){return prova},set tenda(v){tenda=v;fissa=!!v;passoTenda()},appare,get ev(){return ev},fx,acquaIn,pescatore,get astro(){return astro},get nubi(){return nubi},get farfalle(){return farfalle},bestieSt,VERSI,toccaScena,get volo(){return volo},get nov(){return nov},cambia,get zona(){return zona},get lav(){return lav},disegna,chiamaSera:dt=>chiamaSera(Date.now()-dt),om,bestie,chiama:(i,dt=0)=>{chiama(Date.now()-dt,i)},get volo(){return volo},get S(){return S},carica(d){carica(d);riprendi()}}; // per le prove
+window.__gioco={cartolina,scatta,visita,amici:amiciV,passoVis,parteV,ricordoV,vaiVis,postoV,osservatorio,costruisciO,finaleO,mutazioni,usaM,sbloccaM,sfida,sceltaS,diario,passoS,riparti,nasceCov,schiudi,prendiCov,fineCov,get covata(){return covata},nasceCar,scuotiCar,fineCar,get carico(){return carico},moltV,potere,cantaGallo,fiorisce,lancia,get pastura(){return pastura},nasceB,prendiB,fineB,get ban(){return ban},nasceG,postiG,mestiere,prendiFrutta,prendiMiele,bestieFr,fruttaiolo,mv,passoMet,meteo,set fermoMet(v){fermoMet=v},trovaR,raccogli,tira,raccogliUova,cartello,premioG,passoDono,donoPronto,set donoT(v){donoT=v},bestieG,passoTarta,get dito(){return dito},tappa,get spinta(){return spinta},set fermoS(v){fermoS=v},creaCodice,leggiCodice,set ospite(v){ospite=v;promemoria=.5},get ospite(){return ospite},mus,suonaBattuta,nuovaParte,preparaMusica,LIVELLO_MUSICA,bestiePo,fattore,get prova(){return prova},set tenda(v){tenda=v;fissa=!!v;passoTenda()},appare,get ev(){return ev},fx,acquaIn,pescatore,get astro(){return astro},get nubi(){return nubi},get farfalle(){return farfalle},bestieSt,VERSI,toccaScena,get volo(){return volo},get nov(){return nov},cambia,get zona(){return zona},get lav(){return lav},disegna,chiamaSera:dt=>chiamaSera(Date.now()-dt),om,bestie,chiama:(i,dt=0)=>{chiama(Date.now()-dt,i)},get volo(){return volo},get S(){return S},carica(d){carica(d);riprendi()}}; // per le prove
 }
