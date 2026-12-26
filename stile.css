@@ -795,3 +795,8 @@ html[lang=de] .speciale.nuovo::after{content:"Gesperrt"}html[lang=de] .dg .fresc
 html[lang=pt] .speciale.nuovo::after{content:"Bloqueado"}html[lang=pt] .dg .fresca::before{content:"Novo"}
 @media(max-width:350px){:is(html[lang=es],html[lang=pt]) #cieli button .tmp{font-size:11px!important;letter-spacing:-.6px}:is(html[lang=es],html[lang=pt],html[lang=fr]) .segnalibri button{font-size:13.5px}html[lang=fr] #bmig,html[lang=de] #bmig,html[lang=pt] #bmig{font-size:19px}html[lang=es] .linguette button{letter-spacing:-.3px}}
 #fcorpo .righe2{box-sizing:content-box;min-height:2.7em;min-height:2lh} /* sempre due righe: la finestra non si sposta cambiando lingua */
+/* i nomi lunghi delle zone nel tasto in basso: spagnolo, francese e portoghese */
+:is(html[lang=es],html[lang=fr],html[lang=pt]) #azioni{grid-template-columns:1.25fr 1.05fr .97fr 1.13fr}
+html[lang=pt] #azioni #bcasa[data-z=pollaio]{font-size:min(4.35vw,19px)}
+html[lang=es] #azioni #bcasa[data-z=stagno],html[lang=fr] #azioni #bcasa[data-z=pollaio]{font-size:min(4.8vw,21px)}
+html[lang=es] #azioni #bcasa[data-z=pollaio]{font-size:min(5.4vw,23px)}
