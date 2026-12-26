@@ -787,3 +787,30 @@ function sfondoO(f,n){const W=144,H=ALTO_ST+90,o=new Px(W,H),gr=[0,1,2].map(i=>t
  return o}
 // lucine appese alla ringhiera del terrazzo
 const LUCINE=Array.from({length:10},(_,i)=>[OSS_X+10+i*5,OSS_Y+37+(i%2)]);
+
+// ========== VISITATORI: gli abitanti a figura intera, i cuori e i ricordi ==========
+const CORPI_V=[['#8f6fc4','#6b4d9c','#5b4a86','#3b2a5a'],['#ffffff','#d5d9e2','#4a5a78','#2f3a50'],['#ffd23f','#e0a022','#3fb0a0','#2a7d72'],['#c8402f','#9c2c22','#4a5568','#2f3744'],['#e8628a','#b83e66','#7a2f55','#55203c']];
+function abitante(i,bob=0){const bimba=i==2,[c,C,g,G]=CORPI_V[i],p=VOLTI[i].p,o=new Px(25,bimba?27:32),X=6,b=bimba?5:8,Y=1,y=Y+14;
+ const l=bimba?4:6;if(i==0||i==2||i==4)o.rect(X-1,y+b,15,l-1,g).rect(X+10,y+b,4,l-1,G).rect(X+2,y+b+l-1,3,2,p.s).rect(X+8,y+b+l-1,3,2,p.S).rect(X+1,y+b+l+1,4,1,'#5a341c').rect(X+8,y+b+l+1,4,1,'#5a341c');
+ else o.rect(X+1,y+b,5,l,g).rect(X+7,y+b,5,l,G).rect(X,y+b+l,6,2,'#5a341c').rect(X+7,y+b+l,6,2,'#5a341c');
+ const v=y+bob;o.rect(X,v,13,b,c).rect(X+10,v,3,b,C).rect(X-2,v,2,b-1,C).rect(X+13,v,2,b-1,C).rect(X-2,v+b-1,2,2,p.s).rect(X+13,v+b-1,2,2,p.S);
+ if(i==1)o.rect(X+3,v+1,7,b+1,'#f3ead6').rect(X+3,v+1,7,1,'#c9bfa4');if(i==0)o.rect(X+2,y+b,8,3,'#efe6fa');if(i==3)o.rect(X+4,v,1,b-bob,'#3b2a22').rect(X+8,v,1,b-bob,'#3b2a22');if(i==4)o.rect(X+3,y+b,6,4,'#fff6da');
+ return o.map(VOLTI[i].r,VOLTI[i].p,X,Y+bob).outline()}
+const cuoreV=(si=1)=>new Px(9,8).map(['.rr...rr.','rRrr.rrrr','rRrrrrrrr','rrrrrrrrd','.rrrrrrd.','..rrrrd..','...rrd...','....d....'],si?{r:'#e8453a',R:'#ffb0a0',d:'#a82c22'}:{r:'#d9ceb4',R:'#e8dfc8',d:'#c4b795'});
+const fumettoV=k=>{const o=new Px(17,16);o.rect(1,2,15,9,'#fffdf6').rect(2,1,13,11,'#fffdf6').rect(6,12,4,2,'#fffdf6').outline();return k?o.put(cuoreV(),4,3):o.rect(7,3,3,5,'#e8392c').rect(7,9,3,2,'#e8392c')};
+const PANE_V=()=>new Px(13,9).map(['...aaaaa...','..aAAaAAa..','.aAAaAAaAa.','.aAaAAaAAa.','kbbbbbbbbbk','.kBbBbBbBk.','..kkkkkkk..'],{a:'#c97b35',A:'#f0bd72',b:'#a8743f',B:'#d3a066',k:'#7a4a28'},1,1).outline();
+const AQUILONE_V=()=>{const o=new Px(17,19);for(let y=0;y<8;y++)for(let x=-y;x<=y;x++)o.set(8+x,1+y,x<0?'#ffd23f':'#e8453a');for(let y=0;y<8;y++)for(let x=-(7-y);x<=7-y;x++)o.set(8+x,9+y,x<0?'#3fb0a0':'#4a8fe0');return o.outline()};
+const LANTERNA_V=()=>new Px(15,17).map(['.....kkk.....','.....k.k.....','....rrrrr....','...rrrrrrr...','...koyyyok...','...kyYYYyk...','...kyYwYyk...','...kyYYYyk...','...koyyyok...','...rrrrrrr...','.bbbbbbbbbbb.','bBbBbBbBbBbBb','.bbbbbbbbbbb.','..mm.....mm..'],{k:'#5a341c',r:'#c8402f',o:'#f09a2c',y:'#ffc14a',Y:'#ffe58a',w:'#fffbe0',b:'#a8743f',B:'#d3a066',m:'#7a4a28'},1,1).outline();
+// l'amaca va da un tronco all'altro; se il secondo albero non c'è ancora, la regge un palo
+const AMACA_V=palo=>{const w=palo?34:42,o=new Px(w,24);if(palo)o.rect(w-4,3,3,20,'#8a5a30');for(let x=1;x<w-(palo?4:1);x++){const q=(x-1)/(w-3),y=3+Math.round(9*Math.sin(q*Math.PI)),r=q<.14||q>.86;o.rect(x,y,1,r?1:5,r?'#d9b98a':x%6<3?'#c8402f':'#fff6da');if(!r)o.set(x,y+4,x%6<3?'#9c2c22':'#d9cba4')}return o.outline()};
+const SCIARPA_V=()=>new Px(8,10).map(['vVvvvvv.','vvvvvVvv','.....vV.','.....vv.','.....Vv.','.....w.w'],{v:'#8f6fc4',V:'#c9b2ee',w:'#c9b2ee'});
+const RICORDO_V=[()=>{const o=gallina(0);return o.put(SCIARPA_V(),11,8)},PANE_V,()=>{const o=new Px(17,30);o.put(AQUILONE_V(),0,0);for(let i=0;i<10;i++)o.set(8-Math.round(Math.sin(i/2)*2),19+i,INK);return o.rect(5,22,3,2,'#ff9fc4').rect(8,26,3,2,'#ffd23f')},()=>AMACA_V(0),LANTERNA_V];
+// la vignetta della visita, nel posto dove passa ogni abitante
+function scenaV(i,f=2){const W=150,H=66,o=new Px(W,H),c=['#7cc4f0','#a5daf6','#d2effa'];for(let y=0;y<H;y++)o.rect(0,y,W,1,c[Math.min(2,y/17|0)]);
+ for(let x=0;x<W;x++){const y0=36-Math.round(5*Math.sin(x/19+1));o.rect(x,y0,1,H-y0,'#a4d98a');for(let y=44;y<H;y++){const r=rnd(x,y);o.set(x,y,r<.05?'#59ad39':r>.96?'#8ad85a':'#6cc244')}for(let y=56;y<63;y++)o.set(x,y,rnd(x,y+3)<.08?'#d2b16a':'#ecd08c')}
+ if(i==1){const h=house(9);o.put(h,-22,55-h.h);const t=tree(true);o.put(t,W-34,52-t.h)}
+ else if(i==3)for(const [x,k] of [[-6,4],[112,0]]){const t=alberoF(k,2);o.put(t,x,55-t.h)}
+ else if(i==2){const s=osserva(6);o.put(s,-8,56-s.h);const t=tree(true);o.put(t,W-32,52-t.h)}
+ else if(i==4){for(let y=40;y<54;y++){const m=y<42||y>51?4:0;o.rect(m,y,W-m*2,1,y<42?'#2f78a8':y%4?'#4aa3d2':'#5fb4de')}for(let j=0;j<9;j++)o.rect(8+j*47%132,43+j*3%8,7,1,'#a9dcf2');const t=tree(true);o.put(t,W-32,40-t.h+3);const p=pesce(1);o.put(p,14,42)}
+ else{o.rect(0,20,46,33,'#c8402f').rect(0,20,46,2,'#dd5a46').rect(44,20,2,33,'#fff6e6').rect(14,32,16,21,'#6b4224').rect(13,31,18,1,'#fff6e6').rect(13,31,1,22,'#fff6e6').rect(30,31,1,22,'#fff6e6');for(let y=0;y<13;y++)o.rect(0,7+y,38+y,1,y%4==3?'#3a5269':'#4f6d8c');const n=NIDO,g=gallina(0);o.put(g,112,53-g.h-6).put(n,107,55-n.h)}
+ const m=man(f);o.put(m,86,61-m.h);const v=abitante(i);return o.put(v,54,62-v.h).put(cuoreV(),80,24)}
