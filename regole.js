@@ -28,7 +28,8 @@ const CON_ALBERO=[[1,1.1,1.2,1.5,2.2,3,4.5,6,8,9,10],[1,1.1,1.2,1.5,2.2,6,12,18,
 // i bonus dei poderi si sommano: dal terzo in poi la casa costa un po' di più, sempre molto meno di quanto rendono (eco 10, dal prossimo podere)
 const CASA_P=.3,casaP=s=>1+CASA_P*Math.max(0,Object.values(s.pod?.n||{}).reduce((a,b)=>a+b,0)-2);
 const rincaro=(runs,h,eco=9)=>{const x=Math.max(0,runs-2),[k,p,m=1,a,t]=RINCARO[eco];return(t?t[Math.min(runs,10)]**(Math.max(0,h-3)/8):1)*(a!=null?CON_ALBERO[a][Math.min(runs,10)]:1)*(runs?m:1)*(1+runs)**3*(1+k*x)**p*(1+x)**(1.3*(11-h)/11)},tondo=v=>{const k=10**Math.max(0,Math.floor(Math.log10(v))-2);return Math.round(v/k)*k}; // tre cifre
-const costoCasa=s=>(s.eco?tondo(RIPARAZIONI[s.house][2]*rincaro(s.runs,s.house,s.eco)*(s.eco>9?casaP(s):1)):RIPARAZIONI[s.house][2]*(1+s.runs)**3*(1+.45*Math.max(0,s.runs-3)));
+const SCONTO_1={6:.75,7:.65}; // nel primo podere la settima e l'ottava riparazione costano meno: lì gli acquisti si allontanavano troppo
+const costoCasa=s=>(s.eco?tondo(RIPARAZIONI[s.house][2]*(s.runs?1:SCONTO_1[s.house]||1)*rincaro(s.runs,s.house,s.eco)*(s.eco>9?casaP(s):1)):RIPARAZIONI[s.house][2]*(1+s.runs)**3*(1+.45*Math.max(0,s.runs-3)));
 // le zone si aiutano: ogni ampliamento di stagno, pollaio e frutteto fa valere di più tutto quello che si vende, in ogni zona. Così allargarne una conviene sempre e nessuna resta indietro
 // eq: un podere cominciato prima di questo equilibrio (eq 0) tiene i suoi valori fino al prestigio, così niente perde valore a metà partita
 const FAMA={canna:0.2,nido:0.25,albero:0.3},FAMA_V={canna:.3,nido:.8,nidoPesci:.25,albero:.3};
@@ -37,7 +38,8 @@ const fama=(s,z)=>{const c=s.st.canne.length-1,n=s.po.nidi.length-1,a=s.fr.alber
 const RESA={s:0.23,p:0.077,f:0.028},resaZ=(s,z)=>s.eq?RESA[z]:1;
 const oraAiuto=l=>(l?`1 ogni ${tempoAiuto(l)}`:'non attivo')+(l<10?` (poi ${tempoAiuto(l+1)})`:'');
 // guadagno a gioco chiuso: ore massime per livello (0 = non attivo) e quota del ritmo degli aiutanti, sempre ben sotto a chi gioca
-const ORE=[0,.25,.5,1,1.5,2];
+const ORE=[.5,.75,1,1.25,1.5,2]; // la prima mezz'ora è per tutti, appena ci sono gli aiutanti
+
 const oraT=h=>{const m=Math.round(h*60);return m?[m>=60?(m/60|0)+' h':'',m%60?m%60+' min':''].filter(Boolean).join(' ').replace(/ /g,'\u00a0'):'non attivo'};
 const oreOff=l=>ORE[l],quotaOff=l=>(250+55*l)/1000,quotaT=q=>(Math.round(q*1e3)/10+'').replace('.',',')+'%'; // da 25% a 80% in 10 livelli
 // potenziamenti permanenti, pagati in diamanti: si sommano a quelli comprati con le monete e restano dopo il prestigio
@@ -426,7 +428,7 @@ const STELLE_MAX=OBIETTIVI.length*3+LETTERE.length*(6*3+STELLE_PAGINA);
 // ---------- prodotto del momento: a turno uno dei prodotti sbloccati si vende a più. Vale solo mentre si gioca
 const MOMENTO=600,PIU_MOMENTO=1.5; // secondi di gioco, moltiplicatore delle partite salvate prima che fosse su misura
 const moltM=(s,z,c)=>s.mom&&s.mom.z==z&&s.mom.c==c?s.mom.m||PIU_MOMENTO:1;
-const haMomento=s=>s.unl>(s.runs?1:2); // dopo il primo prestigio bastano due ortaggi fra cui scegliere
+const haMomento=s=>s.unl>(s.runs?1:3); // dopo il primo prestigio bastano due ortaggi fra cui scegliere
 // il moltiplicatore è su misura: rende sempre circa il 50% in più del prodotto migliore della zona, al ritmo di chi gioca (aiutanti più qualche tocco)
 const VANTAGGIO=1.5,MAX_MOMENTO=4,AIUTI={o:s=>Math.min(s.up.racc,s.up.semi),s:s=>Math.min(s.st.up.lontra,s.st.up.rana)};
 function resaM(s,z,c){const Z=ZONE[z],l=AIUTI[z]?.(s)||0;return Math.min(Z.posti(s)/(Z.dur(s,c)+1.5),l?1/passoAiuto(s,l)+.4:1)*Z.val(s,c)}
@@ -436,7 +438,7 @@ function scegliMomento(s,rnd=Math.random){const l=[],sel={o:s.sel,s:s.st.sel,p:s
  for(const z in ZONE)for(let c=0;c<ZONE[z].unl(s);c++)if(c!=sel[z]&&ZONE[z].dur(s,c)<=MOMENTO/2&&!(p&&p.z==z&&p.c==c))l.push({z,c,m:moltiplicaM(s,z,c)});
  if(!l.length)return null;const b=l.filter(x=>x.m<=MAX_MOMENTO),q=b.length?b:[l.sort((a,b)=>a.m-b.m)[0]],x=q[Math.floor(rnd()*q.length)];return{...x,f:s.gioco+MOMENTO}}
 // ---------- richieste del mercato: gli abitanti chiedono prodotti e pagano un premio in più. Nessuna scadenza
-const haRichieste=s=>s.runs>0||s.unl>1&&s.house>1,postiR=s=>1+haStagno(s)+haPollaio(s);
+const haRichieste=s=>s.runs>0||s.mer.visto||s.unl>1&&s.house>2,postiR=s=>1+haStagno(s)+haPollaio(s);
 const ATTESA_R=180,PREMIO_R=45,GEMMA_R=.12; // secondi di gioco prima della prossima (per posto), secondi di guadagno per prodotto, probabilità di un diamante
 // zone: o orto, s stagno, p pollaio, f frutteto
 const ZONE={o:{lista:COLTURE,unl:s=>s.unl,posti:s=>s.plots.length,dur:durata,val:prezzo},s:{lista:PESCI,unl:s=>haStagno(s)?s.st.unl:0,posti:s=>s.st.canne.length,dur:durataP,val:prezzoP},p:{lista:GALLINE,unl:s=>haPollaio(s)?s.po.unl:0,posti:s=>s.po.nidi.length,dur:durataU,val:prezzoU},f:{lista:FRUTTA,unl:s=>haFrutteto(s)?s.fr.unl:0,posti:s=>s.fr.alberi.length,dur:durataFr,val:prezzoFr}};
@@ -497,7 +499,7 @@ function postoD(s,z,k){const n=livZ(s,z);let v;
  if(z=='pollaio')v=n<5?{casetta:[75,93],pozzo:[72,93],fieno:[70,93]}[k]:{casetta:[89,92],pozzo:[90,92],fieno:[90,92]}[k];
  if(z=='frutteto')v=n<5?{casetta:[76,92],pozzo:[73,92],fieno:[72,92]}[k]:n<6?{casetta:[113,92],pozzo:[110,92],fieno:[110,92]}[k]:{casetta:[87,81],pozzo:[84,81],fieno:[82,81]}[k];
  if(v)return v;for(const [,,L] of POSTI_D[z])if(L[k])return L[k]}
-const CASA_DEC=8,haDec=s=>s.house>=CASA_DEC||s.runs>0,nuoveDec=()=>({visto:false,mie:[],viste:[],posti:{},tetto:'rosso'}),bellezza=s=>s.dec?s.dec.mie.length:0,TOT_DEC=Object.keys(DECORAZIONI).length;
+const CASA_DEC=7,haDec=s=>s.house>=CASA_DEC||s.runs>0,nuoveDec=()=>({visto:false,mie:[],viste:[],posti:{},tetto:'rosso'}),bellezza=s=>s.dec?s.dec.mie.length:0,TOT_DEC=Object.keys(DECORAZIONI).length;
 // ---------- fiera del paese: ogni sabato e domenica una gara contro quattro abitanti. Contano solo i raccolti fatti a gioco aperto
 // un raccolto dà punti in proporzione al tempo che ci mette: si può vincere con qualsiasi prodotto
 const CASA_FIERA=6,haFiera=s=>s.house>=CASA_FIERA||s.runs>0,PUNTI_F={o:[1,2,8,25,70,190],s:[2,5,12,30,75,190],p:[3,10,25,60,95,200],f:[3,10,25,60,95,210]},PREMI_F=[8,5,3,1,1];
