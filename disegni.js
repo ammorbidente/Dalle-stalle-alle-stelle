@@ -105,21 +105,7 @@ const INCR=[
  [{y:'#ffc93a',Y:'#d98f1a',z:'#ffe88a',G:'#6cc25a',g:'#3a8a44',k:'#256034'},['.....G..g.....','..G..gG.G..G..','...G.GgGg.G...','..g.GgGgGg.g..','...gGgGkgGg...','....gGkGkg....','....zyYyyY....','...zyYyyYyY...','...yYyyYyyY...','..zYyyYyyYyY..','..yyyYyyYyyY..','..yyYyyYyyYY..','...YyyYyyYY...','....YYyYYY....']]];
 INCR.forEach(([C,m],i)=>CROPS.push(['',CROPS[[0,0,1,2,3,4][i]][1],m,null,C]));
 const acerba=C=>Object.fromEntries(Object.entries(C).map(([k,v])=>{const [a,b,c]=rgb(v),l=(a*2+b*3+c)/6;return[k,b>a+20&&b>c+20?v:mix('#4f7a34','#d6ee94',l/255)]}));
-// l'icona del laboratorio: un'ampolla con dentro un germoglio
-const figI=()=>new Px(20,24).map([
-'....GG....GG....','...GllG..GllG...','...gGGGggGGGg...','....ggGkkGgg....','.......kk.......','.....wwkkww.....','.....eckkce.....','......ckkc......','......ckkc......','.....wckkce.....','.....wckkce.....','....wcckkcce....','...wccckkccce...','...wtttttttte...','..wtnttttntte...'.padEnd(16,'.'),'..wttttnttttte..','.wtntttttttntte.','.wtttttntttttte.','..eeeeeeeeeeee..'],{G:'#74c04a',l:'#b6ec7c',g:'#3f8f3a',k:'#2b6630',w:'#ffffff',c:'#d8f2fb',e:'#8fc4da',t:'#49c9b0',n:'#b5f5df'},2,2).outline();
-// il banco del laboratorio: i due ortaggi, l'ampolla e, sotto la campana, l'incrocio scelto
 const sagoma=(m,c)=>{const o=new Px(m.w,m.h);m.a.forEach((v,i)=>{if(v)o.a[i]=c});return o},doppia=m=>{const o=new Px(m.w*2,m.h*2);m.a.forEach((v,i)=>{if(v)o.rect(i%m.w*2,(i/m.w|0)*2,2,2,v)});return o};
-function bancoL(k,ok,unl){const K=INCROCI[k],o=new Px(160,66),R=(x,y,w,h,q)=>o.rect(x,y,w,h,q);R(0,0,160,56,'#8a5a34');for(let y=0;y<56;y+=8){R(0,y,160,1,'#774c2a');for(let x=(y%16)*2+4;x<160;x+=38)R(x,y,1,8,'#774c2a')}
- R(4,20,56,2,'#c98d52');R(4,22,56,1,'#4a2d17');[['#ff6f91',8],['#ffd23f',19],['#7cc6f0',30],['#7ee05a',41]].forEach(([q,x],i)=>{const a=i%2?9:7;R(x+2,20-a-3,3,3,'#e8f6fb');R(x,20-a,7,a,'#e8f6fb');R(x+1,20-a+3,5,a-4,q);R(x+1,20-a+1,1,2,'#fff')});R(51,14,7,6,'#c9653a');R(50,13,9,2,'#e0845a');R(52,8,2,5,'#3f8f3a');R(55,6,2,7,'#74c04a');
- R(67,3,34,24,'#4a2d17');R(69,5,30,20,'#8fd6f5');R(69,19,30,6,'#79cf8a');R(83,5,2,20,'#4a2d17');R(72,8,7,2,'#fff');R(88,11,8,2,'#fff');
- R(0,54,160,12,'#c98d52');R(0,54,160,1,'#eab778');R(0,63,160,3,'#7a4a28');for(let x=11;x<160;x+=34)R(x,58,13,1,'#b57a44');
- const su=(m,x,y)=>o.put(m,x-(m.w>>1),y-m.h);for(const [c,x] of [[K.a,20],[K.b,51]]){R(x-9,55,18,2,'#7a4a28');const m=crop(c,2);su(c<unl?m:sagoma(m,'#5d3a20'),x,56)}
- R(33,45,6,2,'#fff6da');R(35,43,2,6,'#fff6da');su(figI(),83,57);R(98,45,5,2,'#fff6da');R(102,43,2,6,'#fff6da');R(104,44,1,4,'#fff6da');R(105,45,1,2,'#fff6da');
- // campana di vetro
- const x=109,w=46;R(x+3,9,w-6,1,'#fff');R(x+1,10,w-2,1,'#fff');R(x,11,w,43,'#fff');R(x+4,10,w-8,1,ok?'#d6f3ec':'#a9d5cd');R(x+2,11,w-4,1,ok?'#d6f3ec':'#a9d5cd');R(x+1,12,w-2,42,ok?'#d6f3ec':'#a9d5cd');R(130,6,4,3,'#e8f6fb');R(131,4,2,2,'#fff');
- const v=doppia(crop(6+k,2));su(ok?v:sagoma(v,'#4d8a80'),132,54);R(x+4,15,2,14,'#fff');R(x+4,31,2,4,'#fff');R(x-2,53,w+4,4,'#4a2d17');R(x-1,53,w+2,2,'#ffd23f');
- if(!ok)o.map(['.www.','w...w','....w','...w.','..w..','.....','..w..'].flatMap(r=>{const q=[...r].map(c=>c+c).join('');return[q,q]}),{w:'#fff'},127,28);return o}
 // g: 0 germoglio, 1 giovane, 3 quasi matura, 2 matura
 function crop(k,g,r=0){if(r)return alone(tingi(crop(k,g),r,k==3?2:k!=2),r);const C=CROPS[k],m=g==3?C[3]||C[2]:g?C[g]:SPROUT,o=new Px(m[0].length+2,m.length+2);return o.map(m,C[4]&&g>1?g==3?acerba(C[4]):C[4]:g==3&&!C[3]?ACERBO:cp,1,1).outline(g>1?INK:'#33200f')}
 
@@ -352,8 +338,8 @@ const pulcino=(oro=0,passo=0)=>{const o=new Px(12,11).map(['...yyy....','..yyyyy
 function gallina(i,posa=''){const o=new Px(22,19),p={h:PIUMA_CHIARA[i],...PIUME[i],r:'#e8453a',R:'#a92a2a',o:'#ffb52e',O:'#d98414',k:'#1d1210',g:'#ffffff',y:'#fff0a8',q:i==3?'#7a4a5a':'#f0a08a'};
  const testa=i==4?['.hwwSh..','hSwwwwS.','.wwwwww.','.wwgkwoo','.wwkkwoO','.qwwwwr.','..wwwrR.','..wwww..']:i==5?['.y.y.y..','.yyyyy..','..wwww..','.wwgkwoo','.wwkkwoO','.qwwwwr.','..wwwrR.','..wwww..']:['..r.rr..','.rRrrR..','..wwww..','.wwgkwoo','.wwkkwoO','.qwwwwr.','..wwwrR.','..wwww..'];
  const corpo=['Ss...............','sSs..............','hwsS.......ww....','hwwsS....wwwww...','.hwwwwwwwwwwww...','.hwwssssssswwww..','.hwwsSwSwSwswww..','..wwwsSwSwSswww..','..swwwsssssswws..','...swwwwwwwwws...','....ssswwwsss....'];
- o.map(corpo,p,1,7);const giu=posa=='giu';o.map(posa=='chiude'?testa.map(r=>r.replace('gk','ww').replace('kk','ss')):testa,p,giu?12:11,giu?5:1);if(i==4)for(const [x,y] of [[4,11],[11,11],[14,14],[6,15]])o.set(x,y,p.S);if(i==5)for(const [x,y] of [[7,12],[13,11]])o.set(x,y,'#fffbe0');return o.outline()}
-const UOVO=(i,r=0)=>{if(r)return alone(tingi(UOVO(i),r),r);const [a,b,c]=uovoCol[i],o=new Px(9,10).map(['..aaa..','.awwaa.','.awaaab','aawaaab','aaaaabb','aaaabbc','.abbbc.','..ccc..'],{a,b,c,w:i==3?'#c98a68':'#ffffff'},1,1);if(i==4)for(const [x,y] of [[3,2],[6,4],[3,6],[5,7]])o.set(x,y,'#8a6236');return o.outline()};
+ o.map(corpo,p,1,7);const giu=posa=='giu';o.map(posa=='chiude'?testa.map(r=>r.replace('gk','ww').replace('kk','ss')):testa,p,giu?12:11,giu?5:1);if(i==4)for(const [x,y] of [[4,11],[11,11],[14,14],[6,15]])o.set(x,y,p.S);if(i==5)for(const [x,y] of [[7,12],[13,11]])o.set(x,y,'#fffbe0');if(i>5)mantello(o,i);return o.outline()}
+const UOVO=(i,r=0)=>{if(r)return alone(tingi(UOVO(i),r),r);const [a,b,c]=uovoCol[i],o=new Px(9,10).map(['..aaa..','.awwaa.','.awaaab','aawaaab','aaaaabb','aaaabbc','.abbbc.','..ccc..'],{a,b,c,w:i==3?'#c98a68':'#ffffff'},1,1);if(i==4)for(const [x,y] of [[3,2],[6,4],[3,6],[5,7]])o.set(x,y,'#8a6236');if(i>5)mantello(o,i,1);return o.outline()};
 const NIDI=[[72,154],[25,154],[119,154],[72,121],[25,121],[119,121]],TROGOLO=[104,177+PRATO];
 const NIDO=new Px(32,15);NIDO.rect(3,4,26,10,'#a8703a').rect(3,4,26,1,'#d39a58').rect(3,13,26,1,'#7a4a28').rect(3,4,2,10,'#8a5a30').rect(27,4,2,10,'#8a5a30');for(let x=2;x<30;x++){const v=rnd(x,4),u=rnd(x,9);NIDO.rect(x,1+(v>.4)+(v>.75),1,3+(u>.6),v>.7?'#fff0a8':v>.35?'#f2cf5b':'#d9ab3a')}for(const x of [1,30])NIDO.rect(x,3,1,2,'#f2cf5b');for(const x of [6,11,19,24])NIDO.set(x,6,'#d9ab3a');NIDO.outline();
 function pollaio(o,n,f){ // l'edificio, dal rudere alla torretta
@@ -400,7 +386,7 @@ const VOLTI=[
  {p:{h:'#2b2233',H:'#4a3c58',s:'#b87a52',S:'#935a38',e:'#1d1210',q:'#d0705a',m:'#a02f3a',c:'#e8628a',C:'#b83e66',y:'#ffd23f'},r:mez(['...hhhh','..hhHHh','.hhHhhh','.hhhhss','.hhssss','hhsssss','hhsesss','hhsessS','hysqsSS','hh.ssmm','.h.ssss','...ssss','..cccss','.cccccC'])}];
 const ABITANTI=[{n:'Nonna Pina',d:'Ho i nipoti a pranzo!'},{n:'Gino il fornaio',d:'Mi servono per il forno di domani.'},{n:'Bea',d:'La mamma mi ha dato la lista!'},{n:'Zio Berto',d:'Stasera si cucina per tutti.'},{n:'Rosa della locanda',d:'La locanda è piena di ospiti!'}];
 const volto=i=>new Px(15,16).map(VOLTI[i].r,VOLTI[i].p,1,1).outline();
-const figuraP=(z,c,r=0)=>z=='o'?crop(c,2,r):z=='i'?crop(6+c,2,r):z=='s'?pesce(c,false,0,r):z=='f'?frutta(c,r):UOVO(c,r),nomeP=(z,c)=>z=='o'?COLTURE[c].n:z=='i'?INCROCI[c].n:z=='s'?PESCI[c].n:z=='f'?FRUTTA[c].tante:GALLINE[c].uovo;
+const figuraP=(z,c,r=0)=>ZONA_M[z]?figuraP(ZONA_M[z],6+c,r):z=='o'?crop(c,2,r):z=='s'?pesce(c,false,0,r):z=='f'?frutta(c,r):UOVO(c,r),nomeP=(z,c)=>{if(ZONA_M[z]){z=ZONA_M[z];c+=6}const p=prodM(z,c);return z=='f'?p.tante:z=='p'?p.uovo:p.n};
 
 // ---------- obiettivi e album
 const STELLA=new Px(13,13).map(['.....y.....','.....y.....','....yYy....','....yYy....','yyyyYYYyyyy','.yyYYYYYoo.','..yyYYyoo..','...yYyyo...','..yyyyyoo..','..yyo.yoo..','.yo.....oo.'],{y:'#ffd23f',Y:'#fff3b8',o:'#e0a022'},1,1).outline();
@@ -422,6 +408,37 @@ const FRUTTAP=[
  {p:{r:'#e8382c',R:'#a81f1f',w:'#ffb3a0',s:'#6e4526',g:'#74c04a',G:'#3f8f3a',y:'#f2b04a'},r:['.....s.ggg.','.....sggG..','..rrrsrrr..','.rrrrsrrrr.','rrwwrrrrrrr','rwwrrrrrrrR','rrwrrrrrrRR','rrrrrrrrrRR','rryrrrrrRRR','.ryyrrrRRR.','..rrRrRRR..'],f:'#ffc6da'},
  {p:{r:'#d62a5c',R:'#94143c',w:'#ff9ab8',y:'#ffd23f',Y:'#d99a2b',g:'#74c04a'},r:['...y.y.y...','...yyyyy...','....YYY....','..rrrrrrr..','.rrwwrrrrr.','rrwwrrrrrrR','rrwrrrrrrrR','rrrrrrrrrRR','rrrrrrrrrRR','.rrrrrrRRR.','..rRRRRRR..'],f:'#ff8a5a'}];
 const frutta=(i,r=0)=>{const q=FRUTTAP[i],o=new Px(13,13).map(q.r,q.p,1,1);return r?alone(tingi(o,r,1).outline(),r):o.outline()};
+// ---------- mutazioni di stagno, pollaio e frutteto: dal posto 6 in poi, come quelle dell'orto
+PESCE.push(
+ {p:{k:'#ff5a2e',K:'#c9301a',h:'#ff9a5a',l:'#ffd08a',L:'#f0a050',f:'#ff8a4a',F:'#d9431f',w:'#ffffff',e:INK},r:['..........fFf.......','fff.....fFfFfK......','.fFff..KkkkkkkkK....','..fFffKkhkhkhkkkkk..','...fFfkkkhkhkhkwekk.','...fFfkhkhkhkkkkkkk.','..fFffkkhkhkhkkkkL..','.fFff..lkkhkkklll...','fff.....lllllll.....','.........fF.f.......']},
+ {p:{k:'#a9b23c',K:'#6f7a26',s:'#3f4a1c',h:'#d6db74',l:'#f7f0c4',L:'#d2c88a',f:'#ef5a3a',F:'#b5361f',g:'#7f8a2c',w:'#ffd23f',e:INK},r:['......s.s.s.s.........','......sKsKsKs.........','ff...KKsKKsKKsKK......','fFf.KkkskkskkskkkKk...','.fFkhkhshkshkshkkgwek.','.fFkkkkskkskkskkkgkkkk','fFf.lllslLsllslllgllk.','ff....lllllllllllll...','........Ff....fF......','........f......f......']},
+ {p:{k:'#f6f1ea',K:'#cfc6bc',o:'#ff7a2a',O:'#d2501a',b:'#38333f',l:'#ffffff',L:'#ddd5cc',f:'#ffe3cf',F:'#e0b296',g:'#d8cdc2',P:'#ffb27a',e:INK},r:['..........fF...........','f......KooooOKKK.......','fF...KKkoooookkKoO.....','fFf.kkbbkooookkkoooO...','.fFkkkbbbkookkkkoooeo..','.fFkkkkbkkkkkkkbgkokkP.','fFf.kkoookkkkkbbgkkkk..','fF...LlooolllllllllP...','f......LLLfFLLLfF......','..........F............']},
+ {p:{k:'#ff8f7a',K:'#4f7f92',s:'#24444f',h:'#ffc0a8',l:'#ffe9de',L:'#f0bfae',f:'#6f9fb0',F:'#3f6a7a',g:'#d9604e',w:'#ffffff',e:INK},r:['...........fFf............','f.......KKKKFKKKK.........','fF...KKKKsKKsKKsKKKKK.....','fFfKKKsKKKsKKsKKsKKKKKK...','.FFkkkkkkkkkkkkkkkgkwekk..','.FFhkhkhkhkhkhkhkhgkkkkkkk','fFfkkhkkhkkhkkhkkkgkkkk...','fF..lllllllllllllllllkkkk.','f.....LLLfFLLLLfFLLL......','..........F......F........']},
+ {p:{k:'#2fb8a6',K:'#157a78',h:'#8af0d8',l:'#d2fbe8',L:'#7fd2be',f:'#1f8f8c',F:'#0f5c5f',w:'#fff27a',e:INK},r:['....................KKKK..','...KKKKK..........KKkkkkK.','..KkkkkkKK......KKkkhkwekk','.Kkhkhkkkk KK..KKkkhkkkkkkk'.replace(' ','K').slice(0,26),'.Kkkl.lkhkkKKKKkhkkll.lll.','KkkL...lkkhkhkhkkkll......','Kkl.....llkkkkkkll........','Kk........lLLLLl..........','.K........................']},
+ {p:{k:'#7f93e6',K:'#4a58b0',h:'#b8c6ff',l:'#eef1ff',L:'#c3cbf2',f:'#5f6fcf',F:'#36418c',y:'#ffe88a',w:'#ffffff',e:INK},r:['....F.........','....fF........','....ffF.......','..KKKffKKK....','.KkkkkkkkkKK..','fKkyhkkkkkkkK.','fFkkkkkhkkwekk','fFkhkkkkkkkkkK','fFkkkkyklklkk.','fKlklklklllL..','.LllllllllL...','..LLLffLLL....','....ffF.......','....fF........','....F.........']});
+PIUME.push({w:'#fffdf6',s:'#c9713a',S:'#8a4522'},{w:'#c9a2f2',s:'#a077d6',S:'#7450ab'},{w:'#ff9a4a',s:'#ff5f6a',S:'#b03a86'},{w:'#34408f',s:'#232c6e',S:'#161c4c'},{w:'#ffc23a',s:'#e08f1a',S:'#3a2414'},{w:'#fffdf6',s:'#e0dacb',S:'#c4bba6'});
+PIUMA_CHIARA.push('#ffffff','#e6d0ff','#ffd06a','#6474cf','#ffe48a','#ffffff');
+uovoCol.push(['#fff6e6','#e6d2b4','#c0a27c'],['#dcc2fa','#b897e4','#8b69bd'],['#ffc25a','#ff8a5f','#c94f80'],['#4452ac','#2f3a86','#1e265e'],['#ffd45a','#e8a42c','#b07212'],['#ff8f8f','#ffd76a','#7fd08a']);
+// macchie, stelle, strisce e arcobaleno: x e y contano dal bordo del disegno, il contorno non si tocca
+const COPERTE=new Set();const mantello=(o,i,uovo)=>{const W=PIUME[i],U=uovoCol[i],mio=c=>uovo?c&&c!=INK&&c!='#ffffff':[W.w,W.s,W.S,PIUMA_CHIARA[i]].includes(c);
+ for(let y=0;y<o.h;y++)for(let x=0;x<o.w;x++){const c=o.get(x,y);if(!mio(c))continue;const scu=uovo?c==U[1]||c==U[2]:c==W.s||c==W.S;
+  if(i==6&&(uovo?[[3,2],[2,3],[5,4],[6,4],[6,5],[3,6],[2,6],[5,8]]:[[4,9],[5,9],[5,10],[4,10],[8,13],[9,13],[9,14],[8,14],[13,9],[14,9],[13,10],[16,12],[16,13],[15,13],[14,4],[15,4],[14,5]]).some(q=>q[0]==x&&q[1]==y))o.set(x,y,uovo?'#a5562a':'#a5562a');
+  if(i==9&&(uovo?[[3,3],[6,5],[3,7]]:[[4,10],[8,12],[12,10],[10,15],[15,13],[13,4]]).some(q=>q[0]==x&&q[1]==y))o.set(x,y,'#ffe66e');
+  if(i==10&&(uovo?y==3||y==6:y>7?(x+(y>12))%4==1&&y<16:y==3&&x>13))o.set(x,y,'#4a2d17');
+  if(i==11){const t=uovo?(y-1)/9:(x-1)/21;o.set(x,y,arcobaleno(t*.85,uovo?(c==U[2]?.34:.62):scu?.46:.72))}}
+ if(i==8&&!uovo)for(let y=8;y<o.h;y++)for(let x=0;x<o.w;x++)if(o.get(x,y)==W.w&&y>11)o.set(x,y,'#ff7a5a');return o};
+FRUTTAP.push(
+ {p:{r:'#ffab7a',R:'#e8705a',w:'#ffe2bf',p:'#ff8570',s:'#7a5230',g:'#74c04a',G:'#3f8f3a'},r:['....s.gggg.','....sggGG..','..rrrsrrr..','.rrrrprrpr.','rwwrrprrppr','rwrrrprrppR','rrrrrprrppR','rrrrprrrpRR','rrrrprrppRR','.rrrprrpRR.','..rrrppRR..'],f:'#ffb9cf'},
+ {p:{r:'#ffb02e',R:'#d9761a',w:'#ffe6a0',s:'#7a5230',g:'#74c04a',G:'#3f8f3a'},r:['....gg.....','...gGGs....','....G.ss...','..rrr..s...','.rwwrR..s..','rwrrRrrrrr.','rrrrRrwwrRr','rrrRRwrrrRr','.rrRRrrrrRR','..RR.rrrRR.','......RRR..'],f:'#fff0dc'},
+ {p:{r:'#ffd05a',R:'#e0962a',w:'#fff6dc',p:'#ff6f7c',P:'#d9455c',s:'#6b8a3a',g:'#74c04a',G:'#3f8f3a'},r:['...rrrrr...','.rrwwwwwrr.','.rwppwppwR.','rwpppwpppwR','rwpPpwpPpwR','rwwwwwwwwwR','rwpPpwpPpwR','rwpppwpppwR','.rwppwppwR.','.rRwwwwwRR.','...RRRRR...'],f:'#fffdf2'},
+ {p:{r:'#c8dc4a',R:'#8fa82c',w:'#f2f8b0',p:'#e8b84a',s:'#6e4526',g:'#74c04a',G:'#3f8f3a'},r:['.....s.gg..','.....sgG...','....rrr....','....rrR....','...rwrrR...','...rwrrR...','..rwrrrrR..','.rwrrrrrpR.','.rwrrrrppR.','.rrrrrppRR.','..rrrRRRR..'],f:'#ffffff'},
+ {p:{r:'#ffb42a',R:'#d98a1a',w:'#ffe89a',p:'#f0523a',P:'#c93a34',v:'#9ec23c',s:'#6e4526',g:'#74c04a',G:'#3f8f3a'},r:['.......s...','......vvv..','....vvvrrr.','...vvrrrrpp','..vrwwrrppp','.vrwwrrppPP','.rrwrrppPP.','rrrrrrpPPP.','rrrrrpPPP..','.RrrppPP...','..RRPPP....'],f:'#ffe0a0'},
+ {p:{r:'#f2358a',R:'#b81a68',w:'#ff9ac8',v:'#8fd14a',V:'#4f9a3a'},r:['..v..V..v..','..vV.vV.vV.','...vvrvvV..','.v.rrrrrRv.','.vVrwwrvRV.','..rrwrrvVR.','v.rvrrrrrRv','vVrvVrrrRvV','..rrrrvrRR.','...rrrvVR..','....RRRR...'],f:'#fff2b0'});
+// l'icona delle mutazioni: un'elica con in cima un germoglio
+function elica(o,x0,y0,h,amp,giro,fase,A=['#ff8a2a','#ffc07a'],B=['#2fb59b','#8fe8d2'],orizz=0){const P=(l,t,w,c)=>{for(let j=0;j<w;j++)orizz?o.set(x0+t,y0+l+j,c):o.set(x0+l+j,y0+t,c)};
+ for(let t=0;t<h;t++){const a=Math.sin(t/giro*Math.PI*2+fase)*amp;if(((t+Math.round(fase*giro/6.283))%4+4)%4==1&&Math.abs(a)>1.6)for(let v=Math.ceil(-Math.abs(a))+1;v<Math.abs(a);v++)P(v,t,1,v*a<0?'#fff3c0':'#ffffff')}
+ for(let t=0;t<h;t++){const q=t/giro*Math.PI*2+fase,a=Math.round(Math.sin(q)*amp),su=Math.cos(q)>0;for(const [v,C] of su?[[-a,B],[a,A]]:[[a,A],[-a,B]]){P(v-1,t,3,C[0]);P(v-1,t,1,C[1])}}return o}
+const figI=()=>{const o=new Px(17,24);elica(o,8,6,17,4,17,.55);o.map(['.GG..GG.','GllGGllG','.gGGGGg.','...kk...'],{G:'#74c04a',l:'#b6ec7c',g:'#3f8f3a',k:'#2b6630'},4,2);return o.outline()};
 // l'albero: st 0 in fiore, 1 frutti acerbi, 2 maturi; r: rarità dei frutti maturi
 const RAMETTI=[[9,13],[19,8],[28,14],[14,20],[24,22],[7,22],[32,21]];
 const FOGLIE_F={estate:['#3f8a34','#5fb044','#8ad85a'],primavera:['#559c3e','#7fcf55','#a4e574'],autunno:['#a8762e','#d29a3c','#efc460'],inverno:['#4f8a62','#6ea678','#94c49a']};
@@ -676,3 +693,36 @@ function inFiore(o){const L=FOGLIE_F[STG],C=['#e8749a','#ff9fc0','#ffc8dc'];for(
 const iconaNu=k=>{const due=(a,b,d,w)=>{const o=new Px(w,Math.max(a.h,b.h));o.put(a,0,o.h-a.h);o.put(b,d,o.h-b.h);return crop0(o)};
  return k=='rich'?pesceG():k=='amo'?duePesci():k=='nidi'?nidoP():k=='gem'?due(UOVO(0),UOVO(0),7,17):k=='gallo'?crop0(galloP(true)):k=='arnia'?arnia(1):k=='rif'?crop0(alberoF(4,2)):k=='fiore'?crop0(inFiore(alberoF(4,0))):iconaPot(k)};
 const crop0=o=>o,pesceG=()=>pesce(4),duePesci=()=>{const a=pesce(0),o=new Px(a.w+7,a.h*2+3);o.rect(a.w+3,0,1,o.h-7,'#7f8f99');o.put(a,0,0);o.put(a,5,a.h+2);return o},nidoP=()=>{const o=new Px(32,22);o.put(NIDO,0,7);for(const [x,y] of [[4,3],[12,3],[20,3],[8,0],[16,0]])o.put(UOVO(0),x-1,y);return o};
+
+// ---------- la macchina delle mutazioni: due capsule con i prodotti di partenza, le eliche che li uniscono e, al centro, quello che nasce
+const stanzaM=(z,ok)=>{const o=new Px(192,72),R=(x,y,w,h,q)=>o.rect(x,y,w,h,q);R(0,0,192,72,'#6d4527');for(let y=0;y<62;y+=8){R(0,y,192,1,'#5a371d');for(let x=(y%16)*2+4;x<192;x+=38)R(x,y,1,8,'#5a371d')}
+ R(0,62,192,10,'#a8703c');R(0,62,192,1,'#d39a58');R(0,69,192,3,'#5a371d');
+ // mensola con le provette e finestra
+ R(4,18,38,2,'#c98d52');R(4,20,38,1,'#4a2d17');[['#ff8a2a',7],['#2fb59b',16],['#ff6f91',25],['#ffd23f',33]].forEach(([q,x],i)=>{const a=i%2?9:7;R(x,18-a,5,a,'#e8f6fb');R(x+1,18-a+3,3,a-4,q);R(x+1,17-a,3,1,'#c9894c')});
+ R(151,3,34,19,'#4a2d17');R(153,5,30,15,'#8fd6f5');R(153,15,30,5,'#79cf8a');R(167,5,2,15,'#4a2d17');R(156,8,7,2,'#fff');R(172,10,8,2,'#fff');
+ // tubi delle eliche
+ for(const x of [38,128]){R(x,36,26,18,'#1d3038');R(x,37,26,16,'#12464f');R(x,38,26,1,'#2b6f78')}
+ const capsula=(x,y,w,centro)=>{const h=62-y,luce=!centro||ok;R(x-1,y+3,w+2,h-3,'#2b1c10');R(x+1,y-1,w-2,h+1,'#2b1c10');R(x+3,y-3,w-6,3,'#2b1c10');R(x+4,y-2,w-8,2,centro?'#ffd23f':'#c9894c');R(x+1,y,w-2,h-4,'#ffffff');R(x,y+2,w,h-6,'#ffffff');
+  const X=x+1,Y=y+1,W=w-2,H=h-6;if(z=='o'){R(X,Y,W,H,luce?'#d9f5ee':'#7fb3ad');R(X,Y+H-4,W,4,'#7a4a28');R(X,Y+H-4,W,1,'#a06a3c')}
+  else if(z=='s'){R(X,Y,W,H,luce?'#58b4e2':'#2f6f92');R(X,Y,W,3,luce?'#d9f3fd':'#9cc4d4');R(X,Y+H-4,W,4,luce?'#e0c283':'#a08a5e');for(const [a,b] of [[3,9],[W-5,7]]){R(X+a,Y+H-4-b,2,b,'#3f8f3a');R(X+a+1,Y+H-b-1,2,b-3,'#74c04a')}}
+  else if(z=='p'){R(X,Y,W,H,luce?'#f2cf8e':'#a98a5a');for(let i=Y+4;i<Y+H;i+=6)R(X,i,W,1,luce?'#dfb56c':'#937549')}
+  else{R(X,Y,W,H,luce?'#cdeefb':'#7ba6b0');R(X,Y+H-5,W,5,luce?'#8cc765':'#5f8a4c');R(X,Y+H-5,W,1,luce?'#b6e58a':'#79a862')}
+  R(x-2,62-4,w+4,5,'#2b1c10');R(x-1,62-4,w+2,3,centro?'#ffd23f':'#c9894c');R(x-1,62-2,w+2,1,centro?'#d9931e':'#8a5a30')};
+ capsula(4,27,34);capsula(154,27,34);capsula(64,7,64,1);return o};
+const vetroM=o=>{for(const [x,y,h] of [[7,31,12],[157,31,12],[67,12,18]]){o.rect(x,y,1,h,'#ffffff');o.rect(x,y+h+2,1,3,'#ffffff')}return o};
+const paglia=(o,x,w,y)=>{for(let i=0;i<w;i++){const v=rnd(x+i,4);o.rect(x+i,y+(v>.5?1:0),1,58-y-(v>.5?1:0),v>.6?'#fff0a8':v>.3?'#f2cf5b':'#d9ab3a')}};
+// q: la figura; note: i due di partenza sono già sbloccati; T: tempo per l'animazione
+function scenaM(z,figure,note,ok,T){const o=new Px(192,72);o.a=[...img2('stm'+z+(ok?1:0),()=>stanzaM(z,ok)).a];const f=T/420,su=(m,x,y)=>o.put(m,x-(m.w>>1),y-m.h);
+ for(const [x,v] of [[39,-1],[129,1]]){const e=new Px(24,16);elica(e,0,7,24,5,16,v*f,undefined,undefined,1);o.put(e,x,37)}
+ const posa=(m,x,cen)=>{const y=z=='s'?(cen?33:44)+(m.h>>1):z=='p'?56:z=='f'?56:57;su(m,x,y)},buio=z=='s'?'#174862':z=='p'?'#5d4526':'#2f625f';
+ figure.slice(0,2).forEach((m,i)=>posa(note[i]?m:sagoma(m,buio),i?171:21));
+ const M=doppia(figure[2]),d=ok?Math.round(Math.sin(T/520)):0;if(z=='s'){M.w>60?0:0;su(ok?M:sagoma(M,buio),96,32+(M.h>>1)+d)}else posa(ok?M:sagoma(M,buio),96,1);
+ if(z=='p'){paglia(o,5,32,53);paglia(o,155,32,53);paglia(o,65,62,52)}
+ if(!ok)o.map(['.www.','w...w','....w','...w.','..w..','.....','..w..'].flatMap(r=>{const q=[...r].map(c=>c+c).join('');return[q,q]}),{w:'#fff'},91,25);
+ else if(T)for(let i=0;i<5;i++){const q=(T/1700+i/5)%1;o.rect(69+(rnd(i,3)*52|0),54-q*42|0,q<.7?2:1,q<.7?2:1,z=='s'?'#e6f8ff':'#fff6b0')}
+ return vetroM(o)}
+const FISSI_M={},img2=(k,f)=>FISSI_M[k]??=f();
+// quante mutazioni della zona: un'elica di sei pezzi che si colora
+function filoM(ok){const o=new Px(110,15),G=['#54717a','#6f8d96'];for(let i=0;i<6;i++){const e=new Px(110,15);ok[i]?elica(e,1,7,108,4,18,0,undefined,undefined,1):elica(e,1,7,108,4,18,0,G,['#3f5b64','#54717a'],1);for(let y=0;y<15;y++)for(let x=1+i*18;x<1+(i+1)*18;x++)if(e.get(x,y))o.set(x,y,!ok[i]&&e.get(x,y)[1]=='f'?'#64808a':e.get(x,y))}return o.outline('#12262c')}
+// la cellula dietro ogni mutazione
+const cellula=(a,b,d)=>{const o=new Px(40,40);o.disc(20,20,18,b);o.disc(20,20,16,a);for(const [x,y,w] of [[9,14,3],[29,9,2],[31,27,3],[11,30,2],[19,5,2],[25,33,2]])o.rect(x,y,w,w,d);return o};
