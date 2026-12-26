@@ -382,8 +382,10 @@ const durM=(s,z,k)=>z=='o'?durataI(s,k):ZONE[z].dur(s,6+k),costoM=(z,k)=>MUT[z][
 const valoreM=(s,z,k)=>{if(z=='o')return valoreI(s,k);const K=MUT[z][k],Z=ZONE[z],t=Z.dur(s,6+k)+GESTO;let q=0;for(let c=0;c<Math.max(Z.unl(s),K.b+1);c++){const d=Z.dur(s,c)+GESTO,p=Z.val(s,c);q=Math.max(q,p/d*Math.min(1,(d/t)**FATICA)*t*K.m,c==K.a||c==K.b?p*1.25:0)}
  return Math.max(5,Math.round(q*(1+PIU_I*s.mut[z].lv[k])*PREMIO_I**maeM(s,z,k)*luceO(s,'m')))};
 const PREMIO_Z=10,completaM=(s,z)=>datiM(s,z).ok.every(q=>q),premioM=(s,z)=>completaM(s,z)&&!s.mut.pr[z];
-// alla fiera una mutazione vale i punti del prodotto normale più vicino per tempo
-const puntiM=(z,c)=>{if(c<6)return PUNTI_F[z][c];const t=MUT[z][c-6].t;let j=0;LISTE_M[z].forEach((p,i)=>{if((p.t||0)<=t)j=i});return PUNTI_F[z][j]};
+// alla fiera ogni mutazione vale più di qualsiasi prodotto normale. Quelle lente valgono di più, così al minuto si equivalgono
+const PUNTI_MUT={o:[200,240,600,1500,2700,4000],s:[200,350,750,1750,3200,4500],p:[200,380,900,1750,2750,4000],f:[200,440,1000,1800,2800,4200]},MANI_MUT=3;
+const puntiM=(z,c)=>c<6?PUNTI_F[z][c]:PUNTI_MUT[z][c-6];
+const mieM=(s,z)=>haIncroci(s)?MUT[z].map((m,k)=>k).filter(k=>datiM(s,z).ok[k]):[];
 // ---------- osservatorio: sei pezzi, ognuno accende una costellazione che dà il 10% per sempre. Si paga solo giocando: ogni pezzo chiede dei traguardi
 const PODERI_OSS=4,haOss=s=>s.runs>=PODERI_OSS,PIU_C=.1,nuovoOss=()=>({n:0,visto:false,f:0}); // n: pezzi costruiti; f: poderi fatti quando è stato completato
 const COSE_O={runs:['Poderi completati',s=>s.runs],o:['Ortaggi raccolti',s=>somma(s.alb.o)+somma(s.inc.n)],s:['Pesci pescati',s=>somma(s.alb.s)+somma(s.mut.s.n)],p:['Uova raccolte',s=>somma(s.alb.p)+somma(s.mut.p.n)],f:['Frutti raccolti',s=>somma(s.alb.f)+somma(s.mut.f.n)],
@@ -400,9 +402,9 @@ const stelleA=(s,z,c)=>STELLE_ALBUM.filter((x,i)=>s.alb[z][c]>=sogliaA(z,c,i)).l
 const paginaPiena=(s,z)=>s.alb[z].every((x,c)=>stelleA(s,z,c)>0);
 const somma=a=>a.reduce((x,y)=>x+y,0);
 const OBIETTIVI=[
- {n:'Mani nella terra',d:'Ortaggi raccolti',v:s=>somma(s.alb.o),q:[500,5e3,5e4]},
- {n:'Pazienza sulla riva',d:'Pesci pescati',v:s=>somma(s.alb.s),q:[200,2e3,2e4]},
- {n:'Cestino pieno',d:'Uova raccolte',v:s=>somma(s.alb.p),q:[200,2e3,2e4]},
+ {n:'Mani nella terra',d:'Ortaggi raccolti',v:s=>COSE_O.o[1](s),q:[500,5e3,5e4]},
+ {n:'Pazienza sulla riva',d:'Pesci pescati',v:s=>COSE_O.s[1](s),q:[200,2e3,2e4]},
+ {n:'Cestino pieno',d:'Uova raccolte',v:s=>COSE_O.p[1](s),q:[200,2e3,2e4]},
  {n:'Salvadanaio',d:'Monete guadagnate in tutto',v:s=>s.alb.mon+s.life,q:[1e6,1e10,1e13]},
  {n:'Buon vicinato',d:'Richieste consegnate',v:s=>s.mer.fatte,q:[10,60,250]},
  {n:'Si ricomincia',d:'Prestigi fatti',v:s=>s.runs,q:[1,5,15]},
@@ -415,12 +417,13 @@ const OBIETTIVI=[
  {n:'Amici animali',d:'Carezze agli aiutanti',v:s=>s.alb.cocc,q:[20,150,600]},
  {n:'Occhio attento',d:'Sorprese trovate',v:s=>s.alb.sorp,q:[5,40,200]},
  {n:'Una vita in campagna',d:'Giorni passati alla fattoria',v:s=>Math.floor(s.gioco/GIORNATA),q:[5,40,200]},
- {n:'Cassette piene',d:'Frutti raccolti',v:s=>somma(s.alb.f),q:[200,2e3,2e4]},
+ {n:'Cassette piene',d:'Frutti raccolti',v:s=>COSE_O.f[1](s),q:[200,2e3,2e4]},
  {n:'Rami carichi',d:'Livello del frutteto',v:s=>s.alb.alberi,q:[2,4,6]},
  {n:'Dolce lavoro',d:'Vasetti di miele presi',v:s=>s.alb.miele,q:[10,100,600]}]; // nuovi obiettivi sempre in fondo: novità e premi salvati usano la posizione
 const stelleO=(s,i)=>{const v=OBIETTIVI[i].v(s);return OBIETTIVI[i].q.filter(q=>v>=q).length};
 const totO=s=>somma(OBIETTIVI.map((o,i)=>stelleO(s,i))),totA=s=>somma(LETTERE.map(z=>somma(s.alb[z].map((x,c)=>stelleA(s,z,c)))+(paginaPiena(s,z)?STELLE_PAGINA:0)));
 // premi: un diamante per ogni stella di obiettivi e figurine, per ogni pagina completa e per ogni rarità trovata. alb.pre: quanti già ritirati, voce per voce
+const stelleT=s=>totO(s)+totA(s),paginaS=(s,z)=>somma(s.alb[z].map((x,c)=>stelleA(s,z,c)))+(paginaPiena(s,z)?STELLE_PAGINA:0);
 const guadagnati=(s,k)=>k[0]=='o'?stelleO(s,+k.slice(1)):k[0]=='a'?stelleA(s,k[1],+k[2]):k[0]=='g'?+paginaPiena(s,k[1]):k[0]=='r'?+(s.alb.r[k[1]][+k[2]][+k[3]-1]>0):0;
 const dovuti=(s,k)=>Math.max(0,guadagnati(s,k)-(s.alb.pre[k]||0)),ritira=(s,k)=>{const n=dovuti(s,k);if(n)s.alb.pre[k]=guadagnati(s,k);return n}; // segna come ritirati e dice quanti: li accredita chi chiama
 const CHIAVI_P=[...OBIETTIVI.map((o,i)=>'o'+i),...LETTERE.flatMap(z=>[...[0,1,2,3,4,5].flatMap(c=>['a'+z+c,...[1,2,3,4].map(q=>'r'+z+c+q)]),'g'+z]),...['i','t','u','v'].flatMap(z=>[0,1,2,3,4,5].flatMap(c=>[1,2,3,4].map(q=>'r'+z+c+q)))];
@@ -502,14 +505,18 @@ function postoD(s,z,k){const n=livZ(s,z);let v;
 const CASA_DEC=7,haDec=s=>s.house>=CASA_DEC||s.runs>0,nuoveDec=()=>({visto:false,mie:[],viste:[],posti:{},tetto:'rosso'}),bellezza=s=>s.dec?s.dec.mie.length:0,TOT_DEC=Object.keys(DECORAZIONI).length;
 // ---------- fiera del paese: ogni sabato e domenica una gara contro quattro abitanti. Contano solo i raccolti fatti a gioco aperto
 // un raccolto dà punti in proporzione al tempo che ci mette: si può vincere con qualsiasi prodotto
-const CASA_FIERA=6,haFiera=s=>s.house>=CASA_FIERA||s.runs>0,PUNTI_F={o:[1,2,8,25,70,190],s:[2,5,12,30,75,190],p:[3,10,25,60,95,200],f:[3,10,25,60,95,210]},PREMI_F=[8,5,3,1,1];
+const CASA_FIERA=6,haFiera=s=>s.house>=CASA_FIERA||s.runs>0,PUNTI_F={o:[1,2,5,14,38,110],s:[2,5,10,25,60,150],p:[3,9,20,50,75,150],f:[3,10,25,60,85,190]},PREMI_F=[8,5,3,1,1];
 const GARE={orto:{n:'Gara dell\'orto',d:'Vince chi raccoglie più ortaggi',z:['o'],c:'Orto'},pesca:{n:'Gara di pesca',d:'Vince chi pesca di più',z:['s'],c:'Pesca'},tutto:{n:'Gran premio del podere',d:'Contano i prodotti di tutte le zone',z:['o','s','p','f'],c:'Podere'},uova:{n:'Sagra delle uova',d:'Vince chi raccoglie più uova',z:['p'],c:'Uova'},mani:{n:'Gara delle mani svelte',d:'Contano solo i raccolti fatti da te, non dagli aiutanti',z:['o','s','p','f'],c:'Mani svelte'}};
 const nuovaFiera=()=>({visto:false,w:0,u:0,t:'',r:0,p:0,b:5,vi:0,pre:null,coppe:{},n:[0,0,0]}); // w: fiera in corso, u: ultima finita, r: ritmo di chi gioca, p: punti, b: posto migliore, pre: premio da ritirare
 // il fine settimana di adesso o il prossimo: numero, inizio e fine
 const sabato=t=>{const d=new Date(t),g=d.getDay(),k=g==0?-1:6-g,Y=d.getFullYear(),M=d.getMonth(),G=d.getDate()+k;return{w:Math.round((Date.UTC(Y,M,G)/864e5-2)/7),da:+new Date(Y,M,G),a:+new Date(Y,M,G+2)}};
 const garaDi=(s,w)=>{const t=Object.keys(GARE)[w%5];return t=='pesca'&&!haStagno(s)?'mani':t=='uova'&&!haPollaio(s)?'tutto':t};
 // punti al secondo di chi gioca con calma: gli avversari si regolano su questo. Il minimo evita gare regalate a chi ha appena cambiato podere
-const ritmoF=(s,t)=>t=='mani'?.8:GARE[t].z.reduce((q,z)=>{let m=0;for(let c=0;c<ZONE[z].unl(s);c++)m=Math.max(m,ritmoR(s,z,c)*PUNTI_F[z][c]);return q+Math.max(m*(z=='o'?1+doppioO(s):z=='f'?1+doppiaF(s):1),z=='o'?s.runs?3:1.5:t=='tutto'&&!m?0:.8)},0);
+// chi ha delle mutazioni trova avversari più forti. Se a inizio podere non può ancora coltivarle conta la prima che torna disponibile
+const ritmoF=(s,t)=>t=='mani'?.8*(GARE.mani.z.some(z=>mieM(s,z).some(k=>apertaM(s,z,k)))?2:1):GARE[t].z.reduce((q,z)=>{let m=0;for(let c=0;c<ZONE[z].unl(s);c++)m=Math.max(m,ritmoR(s,z,c)*PUNTI_F[z][c]);
+ if(ZONE[z].unl(s))mieM(s,z).forEach((k,i)=>{if(!i||apertaM(s,z,k))m=Math.max(m,Math.min(Math.max(ZONE[z].posti(s),z=='o'?8:2)/(durM(s,z,k)+1.5),.8)*PUNTI_MUT[z][k])});
+ return q+Math.max(m*(z=='o'?1+doppioO(s):z=='f'?1+doppiaF(s):1),z=='o'?s.runs?1.6:.9:t=='tutto'&&!m?0:.6)},0);
+const FIERA_V=2,adattaF=s=>{const f=s.fie;if(f.w&&f.k!=FIERA_V){const r=ritmoF(s,f.t);f.p*=f.t=='mani'?1:r/f.r;f.r=f.t=='mani'?f.r:r}f.k=FIERA_V}; // una gara già cominciata con i punti vecchi passa ai nuovi senza cambiare posto
 const semeF=(w,j)=>{const x=Math.sin(w*12.9898+j*78.233)*43758.5453;return x-Math.floor(x)},MINUTI_F=[9,20,34,50]; // minuti di gioco che servono per superare ognuno dei quattro
 // i quattro abitanti in gara, con i punti a una certa parte della fiera (da 0 a 1). Partono con un piccolo vantaggio, così c'è subito qualcuno da rincorrere
 function avversari(w,r,parte){const v=[0,1,2,3,4].filter(i=>i!=w%5).sort((a,b)=>semeF(w,a)-semeF(w,b));return v.map((v,j)=>({v,p:Math.round(r*60*MINUTI_F[j]*(.93+.14*semeF(w,j+9))*Math.min(1,.25+.75*parte*(.95+.2*semeF(w,j+20))))}))}
