@@ -639,3 +639,10 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 #fcorpo .mspiega{margin:7px 2px 0;font-size:13.5px;line-height:1.3}
 .conpiu{flex-wrap:wrap}.conpiu small:not(.etpod){display:none}
 @media(max-width:350px){.mbon>div{grid-template-columns:38px minmax(0,1fr);gap:6px}.mbon canvas{width:38px;height:40px}.mbon b{font-size:13px}.padesso{font-size:14px;padding:2px 5px 3px}}
+
+/* allevatore e frutticoltore */
+.mcarta.aia{border-color:#dba45c;background:#fdf1dc}.aia .mgrado{color:#7a3d10}.aia .mrighe small:not(.poi),.aia .mvai{background:#a85a1c}.vaidec.vaimest.aia{background:#fdf1dc;border-color:#dba45c;color:#7a3d10}.vaidec.vaimest.aia i{background:#a85a1c}.vaidec.vaimest.aia small{color:#7a3d10}
+#foglio.mestiere.aia #fcorpo{background:#fdf1dc}.aia .mhero{background:linear-gradient(#a9dcf5 62%,#86bd48 62%);border-color:#a85a1c}.aia .mhero>div,.aia .mban div{border-color:#dba45c}.mestiere.aia #fcorpo .mprox{color:#7a3d10}.mestiere.aia .pagina small{background:#dba45c;color:#2b1408}.aia .sentiero{border-color:#a85a1c}.aia .si .tappa{box-shadow:0 0 0 3px #a85a1c}.aia .si .tappa i{background:#a85a1c}.aia .si .tcosa small{color:#7a3d10}
+.mcarta.fio{border-color:#e39ab4;background:#fdecf2}.fio .mgrado{color:#8a2550}.fio .mrighe small:not(.poi),.fio .mvai{background:#b03a68}.vaidec.vaimest.fio{background:#fdecf2;border-color:#e39ab4;color:#8a2550}.vaidec.vaimest.fio i{background:#b03a68}.vaidec.vaimest.fio small{color:#8a2550}
+#foglio.mestiere.fio #fcorpo{background:#fdecf2}.fio .mhero{background:linear-gradient(#bfe6f7 62%,#8ccb55 62%);border-color:#b03a68}.fio .mhero>div,.fio .mban div{border-color:#e39ab4}.mestiere.fio #fcorpo .mprox{color:#8a2550}.mestiere.fio .pagina small{background:#e39ab4;color:#2b1408}.fio .sentiero{border-color:#b03a68}.fio .si .tappa{box-shadow:0 0 0 3px #b03a68}.fio .si .tappa i{background:#b03a68}.fio .si .tcosa small{color:#8a2550}
+@media(max-width:350px){.mtesta b{font-size:21px}.mtesta{gap:7px}.mgrado{font-size:12px}}

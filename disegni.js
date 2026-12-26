@@ -347,6 +347,8 @@ const PIUME=[{w:'#fffdf6',s:'#e0dacb',S:'#c4bba6'},{w:'#c9713a',s:'#a65526',S:'#
 const PIUMA_CHIARA=['#ffffff','#e2915a','#b4cae4','#6a648a','#fff0cc','#ffef9a'];
 const uovoCol=[['#fffaf0','#e6dcc6','#c2b496'],['#f4bfa0','#dc9c78','#b57452'],['#b4e4f0','#86c0d2','#5f98ac'],['#94593a','#6f3f27','#4f2a18'],['#f8e9ca','#dcb981','#b08a50'],['#ffdf5a','#eab02c','#b87c14']];
 // gallina accovacciata, guarda a destra; con giu becca, con chiude dorme. h: piume in luce, s e S: ala e coda
+// pulcino: due passi, anche d'oro
+const pulcino=(oro=0,passo=0)=>{const o=new Px(12,11).map(['...yyy....','..yyyyy...','..yykyyoo.','..yyyyyo..','YyyyyyY...','yYYyyyY...','.yyyyyy...','..YYYY....'],oro?{y:'#ffc21f',Y:'#e8930c',k:'#2b1c10',o:'#ff7a1a'}:{y:'#ffef8a',Y:'#f2cb48',k:'#2b1c10',o:'#ff8a2a'},1,1).outline();for(const x of passo?[4,7]:[5,6])o.set(x,10,'#d9791c');if(oro)o.set(4,2,'#fff6c2');return o};
 function gallina(i,posa=''){const o=new Px(22,19),p={h:PIUMA_CHIARA[i],...PIUME[i],r:'#e8453a',R:'#a92a2a',o:'#ffb52e',O:'#d98414',k:'#1d1210',g:'#ffffff',y:'#fff0a8',q:i==3?'#7a4a5a':'#f0a08a'};
  const testa=i==4?['.hwwSh..','hSwwwwS.','.wwwwww.','.wwgkwoo','.wwkkwoO','.qwwwwr.','..wwwrR.','..wwww..']:i==5?['.y.y.y..','.yyyyy..','..wwww..','.wwgkwoo','.wwkkwoO','.qwwwwr.','..wwwrR.','..wwww..']:['..r.rr..','.rRrrR..','..wwww..','.wwgkwoo','.wwkkwoO','.qwwwwr.','..wwwrR.','..wwww..'];
  const corpo=['Ss...............','sSs..............','hwsS.......ww....','hwwsS....wwwww...','.hwwwwwwwwwwww...','.hwwssssssswwww..','.hwwsSwSwSwswww..','..wwwsSwSwSswww..','..swwwsssssswws..','...swwwwwwwwws...','....ssswwwsss....'];
@@ -431,6 +433,9 @@ function alberoF(c,st,r=0,giov=0){const o=new Px(40,46),L=FOGLIE_F[STG];
   else if(st==1){const z=new Px(6,6);z.rect(1,1,4,4,'#cfe97a').rect(4,2,1,3,'#93b548').rect(2,4,3,1,'#93b548').set(1,1,null);z.set(1,2,'#f0fac0');n.put(z.outline('#33602a'),x-3,y-3)}
   else{const R=r?r==4?[arcobaleno(i/7,.55),arcobaleno(i/7,.2),'#ffffff']:[RAMPE[r][2],RAMPE[r][1],RAMPE[r][4]]:[P.r,P.R,P.w];const z=new Px(7,7);z.rect(2,1,3,5,R[0]).rect(1,2,5,3,R[0]).rect(4,4,1,2,R[1]).rect(5,3,1,2,R[1]).set(2,2,R[2]);if(c==0){z.a.fill(null);z.rect(1,3,2,2,R[0]).rect(4,3,2,2,R[0]).set(1,3,R[2]);z.set(4,3,R[2]);z.set(2,4,R[1]);z.set(5,4,R[1])}if(c==5)z.set(3,0,P.y);n.put(z.outline(r?ALONI[r]:'#4a1a1a'),x-3,y-3)}});
  return n}
+// l'albero carico del frutticoltore: k frutti in più, piccoli, sparsi sulla chioma
+const RAMI_F=[[7,14],[20,5],[33,14],[13,9],[27,9],[9,25],[31,25],[20,20],[15,28],[25,28],[4,20],[36,20],[20,31],[15,16],[26,17]];
+function alberoCarico(c,k=15){const n=alberoF(c,2),P=FRUTTAP[c].p;RAMI_F.slice(0,k).forEach(([x,y])=>{const z=new Px(7,7);z.rect(2,1,3,5,P.r).rect(1,2,5,3,P.r).rect(4,4,1,2,P.R).rect(5,3,1,2,P.R).set(2,2,P.w);n.put(z.outline('#4a1a1a'),x-3,y-3)});return n}
 // l'arnia di legno: q da 0 a 1, quanto miele c'è dietro al vetro
 function arnia(q=0,col='#f2c14a',scu='#c98f26'){const o=new Px(24,28);o.rect(3,6,18,16,col).rect(18,6,3,16,scu).rect(3,13,18,1,scu).rect(2,3,20,3,'#b86a3a').rect(2,5,20,1,'#8a4a26').rect(4,2,16,1,'#d58a54').rect(5,22,2,4,'#7a4a28').rect(17,22,2,4,'#7a4a28').rect(6,7,11,6,'#5a341c');
  const h=Math.round(q*6);if(h){o.rect(6,13-h,11,h,'#ff9d1e').rect(6,13-h,11,1,'#ffd45a')}o.rect(8,17,7,2,'#3a2214').rect(6,19,11,1,'#8a5630');

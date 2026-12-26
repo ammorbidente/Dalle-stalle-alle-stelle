@@ -121,9 +121,9 @@ const PODERI_SCELTA=2,pd=(s,q)=>CHI_P[q]?bonusP(CHI_P[q],voltaP(s,CHI_P[q])):1;
 const contaP=s=>{const n={};for(const k in CARATTERI){const C=CARATTERI[k],v=Math.max(C.z&&s.mest?.g[C.z]||0,s.pod.k==k?s.pod.v||1:0);if(v)n[k]=v}return n};
 // si può sempre puntare su una zona (z), anche la stessa di adesso, purché nel nuovo podere ci sarà; in più due bonus per tutta la fattoria, a sorpresa, fra quelli che possono ancora crescere e diversi da quello che si lascia
 const cePod=(s,k)=>(CARATTERI[k].da||0)<=s.runs+1,zoneP=s=>['campi','fiume','aia','fiore'].filter(k=>cePod(s,k)),proponiP=(s,rnd=Math.random)=>{const T=Object.keys(CARATTERI).filter(k=>!CARATTERI[k].z&&!pienoP(s,k)&&cePod(s,k)),l=T.length>2?T.filter(k=>k!=s.pod?.k):T,o=zoneP(s);for(let i=0;i<2;i++)o.push(l.splice(Math.floor(rnd()*l.length),1)[0]);return o};
-// ---------- mestieri: ogni podere dedicato a una zona fa salire di un grado, per sempre e in ogni podere. Ci sono quello dell'orto (o) e quello dello stagno (s)
+// ---------- mestieri: ogni podere dedicato a una zona fa salire di un grado, per sempre e in ogni podere. Uno per zona
 // g: quanti poderi per zona; t: secondi giocati verso il prossimo gigante; gi: il gigante che c'è adesso; n: quanti per coltura; nu: grado nuovo da raccontare
-const nuoviMest=()=>({g:{o:0,s:0,p:0,f:0},t:0,gi:null,n:[0,0,0,0,0,0],nu:0,visto:false,ts:0,rs:0,b:{n:0,p:0,t:0}});
+const nuoviMest=()=>({g:{o:0,s:0,p:0,f:0},t:0,gi:null,n:[0,0,0,0,0,0],nu:0,visto:false,ts:0,rs:0,b:{n:0,p:0,t:0},tp:0,rp:0,bp:{n:0,p:0,t:0},tf:0,rf:0,bf:{n:0,p:0,t:0}});
 // pescatore. ts: secondi giocati verso il prossimo banco; rs: ultimo grado raccontato; b: banchi passati, pesci presi, banchi presi per intero
 const GRADI_MAX=5,grado=(s,z='o')=>Math.min(GRADI_MAX,s.mest.g[z]);
 const ORTOLANO=['Unisci quattro zolle in un ortaggio gigante','I giganti danno il 50% in più','I giganti crescono più spesso','I giganti danno il doppio','A volte dentro c\'è un diamante'];
@@ -135,6 +135,15 @@ const DURA_B=15,RIABBOCCA=.8,ORO_B=3; // secondi che resta il banco, secondi pri
 const ogniB=s=>grado(s,'s')>3?180:240,quantiB=s=>Math.min(grado(s,'s')>1?30:20,s.st.canne.length*12);
 // quanto vale un pesce del banco: 20 pesci fanno 25 secondi di pesca di tutto lo stagno, almeno un settimo delle canne piene. Col banco grande si guadagna la metà in più
 const valoreB=(s,c)=>{const n=s.st.canne.length,q=Math.max(n/7,25*Math.min(RITMO_MANO.s,n/(durataP(s,c)+GESTO)))*(grado(s,'s')>1?1.5:1);return Math.max(1,Math.round(q*prezzoP(s,c)*mediaTaglia(s)/quantiB(s)))};
+// allevatore (p): una chioccia cova; al tocco nascono i pulcini, che corrono di nido in nido e lasciano uova. Frutticoltore (f): un albero si carica, a scuoterlo cade la frutta
+// tp, tf: secondi giocati verso la prossima volta; rp, rf: ultimo grado raccontato; bp, bf: volte, pezzi presi, volte presi tutti
+const ALLEVATORE=['Nascono i pulcini e lasciano uova nei nidi','I pulcini lasciano 30 uova invece di 20','Nasce anche un pulcino d\'oro: 3 uova valgono x5','Le covate arrivano più spesso','Se prendi tutte le uova, a volte vinci un diamante'];
+const FRUTTICOLTORE=['Un albero si carica: scuotilo e piove frutta','L\'albero porta 45 frutti invece di 30','Quando è vuoto, le api partono in volo','Gli alberi si caricano più spesso','Se lo svuoti, a volte vinci un diamante'];
+const DURA_C=18,PULCINI=4,PIENO_C=3,DURA_F=14,ATTESA_M=60; // secondi per prendere le uova, pulcini, uova che stanno in un nido, secondi per scuotere, secondi prima che parta da solo
+const ogniM=(s,z)=>grado(s,z)>3?180:240,quanteC=s=>Math.min(grado(s,'p')>1?30:20,s.po.nidi.length*12),quantiF=s=>grado(s,'f')>1?45:30;
+// come per il banco: in tutto 25 secondi di raccolta della zona, la metà in più dal secondo grado
+const resaEv=(s,z,n,t)=>Math.max(n/7,25*Math.min(RITMO_MANO[z],n/(t+GESTO)))*(grado(s,z)>1?1.5:1);
+const valoreC=(s,c)=>Math.max(1,Math.round(resaEv(s,'p',s.po.nidi.length,durataU(s,c))*prezzoU(s,c)*mediaOro(s)/quanteC(s))),valoreF=(s,c)=>Math.max(1,Math.round(resaEv(s,'f',s.fr.alberi.length,durataFr(s,c))*prezzoFr(s,c)/quantiF(s)));
 const pezziG=(s,c)=>Math.round(Math.max(4,(25*Math.min(RITMO_MANO.o,s.plots.length/((c>5?durataI(s,c-6,.5):durata(s,c))+GESTO)))*resaG(s)));
 const nuovo=(name='')=>({v:1,cassa:0,eco:10,eq:1,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0,rad:0,cas:0,mano:0},gold:0,spi:{a:0,m:0,o:0,h:0,i:0},inc:nuovoIncroci(),ram:nuovoRam(),runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),fr:nuovoFrutteto(),mer:{visto:false,fatte:0,r:[]},mom:null,pau:{},alb:nuovoAlbum(),met:nuovoMeteo(),pod:{k:null,p:[],n:{}},mest:nuoviMest(),arr:{o:1,s:1,p:1,f:1},dec:nuoveDec(),col:nuovoColosso(),car:nuovoCarro(),fie:nuovaFiera(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
 // i primi acquisti restano facili; dopo la soglia ogni passo costa un po' di più del precedente
