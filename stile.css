@@ -1,6 +1,9 @@
 :root{color-scheme:light;--legno:#5b3a1e;--scuro:#3b2413;--carta:#fff6da;--ink:#2b1c10;--oro:#ffd23f;--rosso:#c93a22;--verde:#3a7d34}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+/* finché il gioco non è pronto si vede solo il color legno */
+html:not(.pronto){background:#5b3a1e}html:not(.pronto) :is(body,dialog){visibility:hidden!important;transition:none!important}html:not(.pronto) dialog::backdrop{visibility:hidden}
+html.entra :is(#app,#inizio){animation:alzata .25s ease-out!important}html.entra body,html.entra #inizio::backdrop{background:#5b3a1e}@keyframes alzata{from{opacity:0}}
 body{margin:0;background:#2f6b2c;color:var(--ink);font:600 16px/1.35 Nunito,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,#coins,#nome,#azioni button,.prezzo{font-family:"Jersey 10",Nunito,sans-serif;font-weight:400;line-height:1;margin:0}
 canvas{image-rendering:pixelated}
@@ -149,7 +152,7 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 @keyframes brilla{0%{color:#ffd23f}33%{color:#fff6c2}66%{color:#ff9d2e}}
 @media(prefers-reduced-motion:reduce){.su.cinque{animation:none}}
 .su.gemma{color:#8fe3ff}
-.bgem,[data-t=Diamanti] .borsa:not(.bgem){display:none}[data-t=Diamanti] .bgem{display:flex;color:#8fe3ff}.bgem canvas{width:26px!important;height:22px!important}
+.bgem,[data-t^=Diam] .borsa:not(.bgem){display:none}[data-t^=Diam] .bgem{display:flex;color:#8fe3ff}.bgem canvas{width:26px!important;height:22px!important}
 @media(max-width:345px){header{gap:5px;padding-left:8px;padding-right:8px}#bgemme span{display:none}#soldi{padding:5px 8px}}
 .compra.gemma{display:flex;align-items:center;justify-content:center;gap:5px;background:#2673a8}.compra.gemma canvas{width:24px;height:20px;animation:none}.compra.gemma:disabled{background:#d9c69b}
 #pubblicita{margin:auto}.spot{display:grid;place-content:center;gap:6px;min-height:200px;padding:16px;background:#2b2b33;color:#fff;border:3px dashed #8c8c9c}.spot b{font:400 32px/1 "Jersey 10",sans-serif}
@@ -778,3 +781,15 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 .mut .lt{position:relative}.mut .lt.via::after{content:"";position:absolute;right:3px;top:3px;width:22px;height:22px;background:var(--lunam) center/contain no-repeat;image-rendering:pixelated}
 @media(max-width:350px){.mumtasti{gap:5px}.mut .mumtasti .compra{padding:4px 2px}.mumtasti small{font-size:12.5px}}
 @media(max-height:700px){.mumfam canvas{width:22px;height:22px}.mumfam b{font-size:19px}.mut .mumscena{height:64px}.mut .mumscena canvas{margin-top:-24px}}
+
+/* lingua */
+#ilingue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#ilingue button{min-height:44px;padding:0 4px;background:#fffdf6;color:#5b3a1e;border:2px solid #c4b08c;border-bottom-width:4px;font:400 21px/1 "Jersey 10",sans-serif}#ilingue .si{background:var(--verde);color:#fff;border-color:#235c28}.ovoce.scelta{border-color:var(--verde);background:#eef8dc}
+@media(max-height:480px){#ilingue button{min-height:36px}}
+/* parole scritte dal foglio di stile, nelle altre lingue */
+html[lang=en] .speciale.nuovo::after{content:"Locked"}html[lang=en] .dg .fresca::before{content:"New"}
+html[lang=es] .speciale.nuovo::after{content:"Bloqueado"}html[lang=es] .dg .fresca::before{content:"Nuevo"}
+html[lang=fr] .speciale.nuovo::after{content:"Bloqué"}html[lang=fr] .dg .fresca::before{content:"Nouveau"}
+html[lang=de] .speciale.nuovo::after{content:"Gesperrt"}html[lang=de] .dg .fresca::before{content:"Neu"}
+html[lang=pt] .speciale.nuovo::after{content:"Bloqueado"}html[lang=pt] .dg .fresca::before{content:"Novo"}
+@media(max-width:350px){:is(html[lang=es],html[lang=pt]) #cieli button .tmp{font-size:11px!important;letter-spacing:-.6px}:is(html[lang=es],html[lang=pt],html[lang=fr]) .segnalibri button{font-size:13.5px}html[lang=fr] #bmig,html[lang=de] #bmig,html[lang=pt] #bmig{font-size:19px}html[lang=es] .linguette button{letter-spacing:-.3px}}
+#fcorpo .righe2{box-sizing:content-box;min-height:2.7em;min-height:2lh} /* sempre due righe: la finestra non si sposta cambiando lingua */
