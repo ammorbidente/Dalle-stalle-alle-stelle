@@ -633,3 +633,9 @@ input{width:100%;min-height:50px;font:800 20px Nunito,sans-serif;text-align:cent
 .mbarra i.accesa{animation:accesa .5s steps(2) .3s 5 both}@keyframes accesa{0%{background:#d3cba9}100%{background:#ffd23f}}@media(prefers-reduced-motion:reduce){.mbarra i.accesa{animation:none}}
 @media(max-width:350px){.tappa{width:46px;height:46px;margin:-23px 0 0 -23px}.tappa canvas{width:36px;height:36px}.tcosa{font-size:12.5px;padding:4px 6px}.tcosa small{font-size:11px}.sentiero{aspect-ratio:160/205}.mfila small span{display:none}.mfila small{font-size:12px}.conpod small:not(.etpod){display:none}.madesso{grid-template-columns:92px minmax(0,1fr)}.mdati b{font-size:22px}.stel .linguette button span:not(.quanti){font-size:15px;white-space:nowrap}}
 @media(max-height:640px){#vtela{height:150px;aspect-ratio:auto;object-fit:contain;background:#2e1a0c}#vinfo{min-height:0}#vpod canvas{height:36px}#vpod{gap:4px;margin-top:6px}#vpod>div{padding:4px 8px 4px 5px}}
+
+/* bonus dei poderi, che si sommano */
+.mbon{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mbon>div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;padding:5px 6px 5px 5px;background:#fffdf6;border:2px solid #a9aedb}.mbon>.qui{border-color:#2f7a33;background:#eef8e4}.mbon canvas{width:52px;height:44px;object-fit:cover;image-rendering:pixelated}.mbon b{display:block;font:800 14px/1.15 Nunito,sans-serif;color:#24702b}.mbon small{display:block;margin-top:2px;font:600 12px/1.2 Nunito,sans-serif}
+#fcorpo .mspiega{margin:7px 2px 0;font-size:13.5px;line-height:1.3}
+.conpiu{flex-wrap:wrap}.conpiu small:not(.etpod){display:none}
+@media(max-width:350px){.mbon>div{grid-template-columns:38px minmax(0,1fr);gap:6px}.mbon canvas{width:38px;height:40px}.mbon b{font-size:13px}.padesso{font-size:14px;padding:2px 5px 3px}}

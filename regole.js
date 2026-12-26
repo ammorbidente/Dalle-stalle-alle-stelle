@@ -23,10 +23,12 @@ const RIPARAZIONI=[
 // a ogni nuovo podere la casa costa di più: semi d'oro, stelle e diamanti si accumulano e così ogni partita resta sulle 3 ore.
 // Dal quarto podere rincarano di più le prime riparazioni: le ultime non restano una lunga attesa.
 // eco: versione dei prezzi. Un podere cominciato prima (eco 0) tiene i suoi fino al prestigio
-const RINCARO={2:[1.4,1.1],3:[2.4,.92],4:[2.4,.9,1.25],5:[2.4,.93,1.3],6:[2.4,.93,1.1],7:[2.4,.93,1.1,0],8:[2.4,.93,1.1,1],9:[2.4,.93,1.1,1,[0.7,0.5,0.6,0.4,0.4,0.35,0.35,0.4,0.5,0.8,1]]}; // 4: con meteo e stagioni; 5: con le decorazioni; 6: senza la cucina; 7: con l'albero dei semi d'oro, che fa guadagnare di più; 8: con il frutteto
+const RINCARO={2:[1.4,1.1],3:[2.4,.92],4:[2.4,.9,1.25],5:[2.4,.93,1.3],6:[2.4,.93,1.1],7:[2.4,.93,1.1,0],8:[2.4,.93,1.1,1],9:[2.4,.93,1.1,1,[0.7,0.5,0.6,0.4,0.4,0.35,0.35,0.4,0.5,0.8,1]],10:[2.4,.93,1.1,1,[0.7,0.5,0.6,0.4,0.4,0.35,0.35,0.4,0.5,0.8,1]]}; // 4: con meteo e stagioni; 5: con le decorazioni; 6: senza la cucina; 7: con l'albero dei semi d'oro, che fa guadagnare di più; 8: con il frutteto
 const CON_ALBERO=[[1,1.1,1.2,1.5,2.2,3,4.5,6,8,9,10],[1,1.1,1.2,1.5,2.2,6,12,18,26,32,36]];
+// i bonus dei poderi si sommano: dal terzo in poi la casa costa un po' di più, sempre molto meno di quanto rendono (eco 10, dal prossimo podere)
+const CASA_P=.3,casaP=s=>1+CASA_P*Math.max(0,Object.values(s.pod?.n||{}).reduce((a,b)=>a+b,0)-2);
 const rincaro=(runs,h,eco=9)=>{const x=Math.max(0,runs-2),[k,p,m=1,a,t]=RINCARO[eco];return(t?t[Math.min(runs,10)]**(Math.max(0,h-3)/8):1)*(a!=null?CON_ALBERO[a][Math.min(runs,10)]:1)*(runs?m:1)*(1+runs)**3*(1+k*x)**p*(1+x)**(1.3*(11-h)/11)},tondo=v=>{const k=10**Math.max(0,Math.floor(Math.log10(v))-2);return Math.round(v/k)*k}; // tre cifre
-const costoCasa=s=>(s.eco?tondo(RIPARAZIONI[s.house][2]*rincaro(s.runs,s.house,s.eco)*pd(s,'casa')):RIPARAZIONI[s.house][2]*(1+s.runs)**3*(1+.45*Math.max(0,s.runs-3)));
+const costoCasa=s=>(s.eco?tondo(RIPARAZIONI[s.house][2]*rincaro(s.runs,s.house,s.eco)*(s.eco>9?casaP(s):1)):RIPARAZIONI[s.house][2]*(1+s.runs)**3*(1+.45*Math.max(0,s.runs-3)));
 // le zone si aiutano: ogni ampliamento di stagno, pollaio e frutteto fa valere di più tutto quello che si vende, in ogni zona. Così allargarne una conviene sempre e nessuna resta indietro
 // eq: un podere cominciato prima di questo equilibrio (eq 0) tiene i suoi valori fino al prestigio, così niente perde valore a metà partita
 const FAMA={canna:0.2,nido:0.25,albero:0.3},FAMA_V={canna:.3,nido:.8,nidoPesci:.25,albero:.3};
@@ -97,24 +99,28 @@ const LETTERE=['o','s','p','f']; // orto, stagno, pollaio, frutteto
 const LETTERE_R=[...LETTERE,'i'],TOT_R=s=>24*(LETTERE.length+(haIncroci(s)||trovatiR(s,'i')>0)); // le rarità contano anche gli incroci (lettera i), da quando c'è il laboratorio
 const trovatiR=(s,z)=>(z?[z]:LETTERE_R).reduce((t,k)=>t+s.alb.r[k].flat().filter(v=>v).length,0);
 const nuovoAlbum=()=>({visto:false,nu:[],pre:{},o:[0,0,0,0,0,0],s:[0,0,0,0,0,0],p:[0,0,0,0,0,0],f:[0,0,0,0,0,0],alberi:0,miele:0,mon:0,zolle:1,canne:0,nidi:0,gig:0,volo:0,oro:0,cocc:0,sorp:0,r:{o:vuotoR(),s:vuotoR(),p:vuotoR(),f:vuotoR(),i:vuotoR()}});
-// ---------- poderi con un carattere: un bonus che vale finché non si riparte. Si sceglie fra tre, dal secondo prestigio
+// ---------- poderi con un carattere: ogni scelta dà un bonus che resta per sempre e si somma a quelli presi prima. Si sceglie dal secondo prestigio
+// e: quanto dà la prima volta; piu: quanto aggiunge ogni volta dopo; max: quante volte si può prendere (senza max, sempre)
 const CARATTERI={ // da: dal terzo prestigio il pollaio, dal quinto il frutteto
- fiume:{z:'s',n:'Podere sul fiume',su:'Pesci x2',e:{s:2}},
- campi:{z:'o',n:'Podere dei campi',su:'Ortaggi x2',e:{o:2}},
- aia:{z:'p',n:"Podere dell'aia",su:'Uova x2',e:{p:2},da:3},
- fiore:{z:'f',n:'Podere in fiore',su:'Frutta e miele x2',e:{f:2},da:5},
- vento:{n:'Podere ventoso',su:'Tutto cresce +10%',e:{vel:1.1}},
- quieto:{n:'Podere tranquillo',su:'Guadagno offline +40%',e:{off:1.4}},
- bosco:{n:'Podere nel bosco',su:'Prodotti rari x2',e:{rari:2}},
- amici:{n:'Podere degli amici',su:'Velocità aiutanti x2',e:{aiuti:2}},
- collina:{n:'Podere in collina',su:'Valore di tutto +15%',e:{val:1.15}},
- oro:{n:'Podere del grano',su:"Semi d'oro +10%",e:{semi:1.1}}};
-// di fila: chi riparte puntando sulla stessa zona trova il bonus un po' più alto, fino a x3. v: da quanti poderi di fila; cambiando si torna a x2
-const FILA=.25,MAX_FILA=5,filaP=(s,k)=>CARATTERI[k]?.z&&k==s.pod?.k?Math.min(MAX_FILA,(s.pod.v||1)+1):1; // quella che si avrebbe scegliendo k
-const bonusP=(k,q,v=1)=>(CARATTERI[k]?.e[q]||1)+(CARATTERI[k]?.z==q?FILA*(Math.min(MAX_FILA,v)-1):0),suP=(k,v=1)=>CARATTERI[k].z?CARATTERI[k].su.replace(/x2$/,'x'+(''+bonusP(k,CARATTERI[k].z,v)).replace('.',',')):CARATTERI[k].su;
-const PODERI_SCELTA=2,pd=(s,k)=>bonusP(s.pod?.k,k,s.pod?.v||1);
-// si può sempre puntare su una zona (z), anche la stessa di adesso, purché nel nuovo podere ci sarà; in più due bonus per tutta la fattoria, a sorpresa e diversi da quello che si lascia
-const cePod=(s,k)=>(CARATTERI[k].da||0)<=s.runs+1,zoneP=s=>['campi','fiume','aia','fiore'].filter(k=>cePod(s,k)),proponiP=(s,rnd=Math.random)=>{const l=Object.keys(CARATTERI).filter(k=>!CARATTERI[k].z&&k!=s.pod?.k&&cePod(s,k)),o=zoneP(s);for(let i=0;i<2;i++)o.push(l.splice(Math.floor(rnd()*l.length),1)[0]);return o};
+ fiume:{z:'s',n:'Podere sul fiume',su:'Pesci x2',e:{s:2},piu:.25},
+ campi:{z:'o',n:'Podere dei campi',su:'Ortaggi x2',e:{o:2},piu:.25},
+ aia:{z:'p',n:"Podere dell'aia",su:'Uova x2',e:{p:2},piu:.25,da:3},
+ fiore:{z:'f',n:'Podere in fiore',su:'Frutta e miele x2',e:{f:2},piu:.25,da:5},
+ vento:{n:'Podere ventoso',su:'Tutto cresce +10%',e:{vel:1.1},piu:.1,max:5},
+ quieto:{n:'Podere tranquillo',su:'Guadagno offline +40%',e:{off:1.4},piu:.15,max:5},
+ bosco:{n:'Podere nel bosco',su:'Prodotti rari x2',e:{rari:2},piu:.5,max:5},
+ amici:{n:'Podere degli amici',su:'Velocità aiutanti x2',e:{aiuti:2},piu:.25,max:3},
+ collina:{n:'Podere in collina',su:'Valore di tutto +15%',e:{val:1.15},piu:.15},
+ oro:{n:'Podere del grano',su:"Semi d'oro +10%",e:{semi:1.1},piu:.1}};
+// pod.n: quante volte si è preso ogni podere. bonusP: quanto vale dopo n volte, suP: come si scrive, dopoP: quante sarebbero scegliendolo ancora
+const CHI_P=Object.fromEntries(Object.entries(CARATTERI).map(([k,C])=>[Object.keys(C.e)[0],k])),voltaP=(s,k)=>s.pod?.n?.[k]||0,pienoP=(s,k)=>voltaP(s,k)>=(CARATTERI[k].max||1/0),dopoP=(s,k)=>voltaP(s,k)+!pienoP(s,k);
+const bonusP=(k,n)=>{const C=CARATTERI[k];return C&&n>0?Math.round((Object.values(C.e)[0]+C.piu*(Math.min(n,C.max||n)-1))*100)/100:1};
+const scritP=(k,n)=>{const v=bonusP(k,n);return Object.values(CARATTERI[k].e)[0]>=2?'x'+(''+v).replace('.',','):`+${Math.round((v-1)*100)}%`},suP=(k,n=1)=>CARATTERI[k].su.replace(/(x2|\+\d+%)$/,scritP(k,n));
+const PODERI_SCELTA=2,pd=(s,q)=>CHI_P[q]?bonusP(CHI_P[q],voltaP(s,CHI_P[q])):1;
+// partite di prima: le zone scelte si ritrovano nei mestieri, degli altri poderi si conosce solo quello di adesso
+const contaP=s=>{const n={};for(const k in CARATTERI){const C=CARATTERI[k],v=Math.max(C.z&&s.mest?.g[C.z]||0,s.pod.k==k?s.pod.v||1:0);if(v)n[k]=v}return n};
+// si può sempre puntare su una zona (z), anche la stessa di adesso, purché nel nuovo podere ci sarà; in più due bonus per tutta la fattoria, a sorpresa, fra quelli che possono ancora crescere e diversi da quello che si lascia
+const cePod=(s,k)=>(CARATTERI[k].da||0)<=s.runs+1,zoneP=s=>['campi','fiume','aia','fiore'].filter(k=>cePod(s,k)),proponiP=(s,rnd=Math.random)=>{const T=Object.keys(CARATTERI).filter(k=>!CARATTERI[k].z&&!pienoP(s,k)&&cePod(s,k)),l=T.length>2?T.filter(k=>k!=s.pod?.k):T,o=zoneP(s);for(let i=0;i<2;i++)o.push(l.splice(Math.floor(rnd()*l.length),1)[0]);return o};
 // ---------- mestieri: ogni podere dedicato a una zona fa salire di un grado, per sempre e in ogni podere. Ci sono quello dell'orto (o) e quello dello stagno (s)
 // g: quanti poderi per zona; t: secondi giocati verso il prossimo gigante; gi: il gigante che c'è adesso; n: quanti per coltura; nu: grado nuovo da raccontare
 const nuoviMest=()=>({g:{o:0,s:0,p:0,f:0},t:0,gi:null,n:[0,0,0,0,0,0],nu:0,visto:false,ts:0,rs:0,b:{n:0,p:0,t:0}});
@@ -130,7 +136,7 @@ const ogniB=s=>grado(s,'s')>3?180:240,quantiB=s=>Math.min(grado(s,'s')>1?30:20,s
 // quanto vale un pesce del banco: 20 pesci fanno 25 secondi di pesca di tutto lo stagno, almeno un settimo delle canne piene. Col banco grande si guadagna la metà in più
 const valoreB=(s,c)=>{const n=s.st.canne.length,q=Math.max(n/7,25*Math.min(RITMO_MANO.s,n/(durataP(s,c)+GESTO)))*(grado(s,'s')>1?1.5:1);return Math.max(1,Math.round(q*prezzoP(s,c)*mediaTaglia(s)/quantiB(s)))};
 const pezziG=(s,c)=>Math.round(Math.max(4,(25*Math.min(RITMO_MANO.o,s.plots.length/((c>5?durataI(s,c-6,.5):durata(s,c))+GESTO)))*resaG(s)));
-const nuovo=(name='')=>({v:1,cassa:0,eco:9,eq:1,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0,rad:0,cas:0,mano:0},gold:0,spi:{a:0,m:0,o:0,h:0,i:0},inc:nuovoIncroci(),ram:nuovoRam(),runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),fr:nuovoFrutteto(),mer:{visto:false,fatte:0,r:[]},mom:null,pau:{},alb:nuovoAlbum(),met:nuovoMeteo(),pod:{k:null,p:[],v:1},mest:nuoviMest(),arr:{o:1,s:1,p:1,f:1},dec:nuoveDec(),col:nuovoColosso(),car:nuovoCarro(),fie:nuovaFiera(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
+const nuovo=(name='')=>({v:1,cassa:0,eco:10,eq:1,name,coins:0,life:0,plots:[null],sel:0,unl:1,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0],bag:[0,0,0,0,0,0],house:0,up:{conc:0,zappa:0,racc:0,semi:0,tempo:0,guad:0,rad:0,cas:0,mano:0},gold:0,spi:{a:0,m:0,o:0,h:0,i:0},inc:nuovoIncroci(),ram:nuovoRam(),runs:0,gemme:0,perm:nuoviPerm(),doppio:0,evento:120,pub:{g:'',n:0},st:nuovoStagno(),po:nuovoPollaio(),fr:nuovoFrutteto(),mer:{visto:false,fatte:0,r:[]},mom:null,pau:{},alb:nuovoAlbum(),met:nuovoMeteo(),pod:{k:null,p:[],n:{}},mest:nuoviMest(),arr:{o:1,s:1,p:1,f:1},dec:nuoveDec(),col:nuovoColosso(),car:nuovoCarro(),fie:nuovaFiera(),stelle:0,guida:false,gdia:false,don:{g:0,n:0},pres:{g:'',n:0},primo:0,mute:false,musica:true,gioco:0,gg:GIORNATA,t:0});
 // i primi acquisti restano facili; dopo la soglia ogni passo costa un po' di più del precedente
 const salita=(l,da,k)=>k**Math.max(0,l-da);
 const costoZolla=n=>Math.round(5*2**(n-1)*salita(n,6,1.06));
