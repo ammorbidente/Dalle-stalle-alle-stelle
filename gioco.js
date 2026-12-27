@@ -1833,8 +1833,8 @@ const cache={},img=(k,f)=>(cache[k]??=f().img());
 // il contadino segue i tocchi: è solo scena, semina e raccolta restano immediate
 const CASA={x:92,y:86-TAGLIO},om={...CASA,sin:false,coda:[],fa:null,da:0,ozio:0,ora:0};
 // se accanto alla casa c'è una decorazione, si mette subito dopo
-// dove aspetta chi coltiva: a lato della casa, mai sopra a decorazioni, carro, visitatori o oggetti di stagione. Fra due decorazioni sta nel mezzo; con carro e decorazione insieme sta contro la parete, a destra della porta
-const casaOm=()=>{const P=S.dec.posti,k=P['orto-casa'],a=P['orto-alberi'],L=S.house>11;if(S.car.resta>0)return k?L?52:46:!L&&SGOMBRO.orto&&(FST>=0||STG=='inverno'||STG=='autunno')?46:72;const fine=k&&postoD(S,'orto',k)[0]+img('de'+k+0,()=>figD(k,0)).width;if(k&&a&&(L||a=='fieno'||S.house<5))return Math.round((fine+postoD(S,'orto',a)[0])/2)-15;if(a=='fieno'&&!L)return 82;if(SGOMBRO.orto&&(FST>=0||STG=='inverno'||STG=='autunno'))return L?87:S.house<2?103:95;return k?Math.max(CASA.x,Math.min(110,fine-2)):CASA.x};
+// dove aspetta chi coltiva: a lato della casa, mai sopra a decorazioni, carro, visitatori o oggetti di stagione. Fra due decorazioni sta nel mezzo, se c'è posto; altrimenti, o con carro e decorazione insieme, sta contro la parete accanto alla porta, senza coprire il pane sul davanzale
+const casaOm=()=>{const P=S.dec.posti,k=P['orto-casa'],a=P['orto-alberi'],L=S.house>11,muro=L?44:ricV(1)?24:45;if(S.car.resta>0)return k||ricV(1)||!L&&SGOMBRO.orto&&(FST>=0||STG=='inverno'||STG=='autunno')?muro:72;const fine=k&&postoD(S,'orto',k)[0]+img('de'+k+0,()=>figD(k,0)).width;if(k&&a&&(L||a=='fieno'||S.house<5)){const da=postoD(S,'orto',a)[0];return da-fine<25?muro:Math.round((fine+da)/2)-15}if(a=='fieno'&&!L)return 82;if(SGOMBRO.orto&&(FST>=0||STG=='inverno'||STG=='autunno'))return L?87:S.house<2?103:95;return k?Math.max(CASA.x,Math.min(110,fine-2)):CASA.x};
 function manda(i,tipo,c){if(calmo)return;om.coda.push({i,tipo,c});if(om.coda.length>4)om.coda.shift()}
 function meta(i){const k=i%4,px=5+k*34,py=Y0+(i/4|0)*23,sin=k==0||(k<3&&om.x+15>px+16);return{x:px+(sin?29:3)-15,y:py-11,sin}}
 function contadino(g,T,f,t){
