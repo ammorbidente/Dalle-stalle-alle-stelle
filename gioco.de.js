@@ -31,7 +31,7 @@ const CASA_P=.3,casaP=s=>1+CASA_P*Math.max(0,Object.values(s.pod?.n||{}).reduce(
 RINCARO[11]=RINCARO[10];
 const CASA_M=[1,1,1,1,1,1.15,1.4,1.8,2.2,2.6,3],casaM=(runs,h)=>CASA_M[Math.min(runs,10)]**Math.min(1,h/8); // eco 11: con le mutazioni tranquille si guadagna di più a gioco chiuso, e i poderi avanzati non devono accorciarsi
 const rincaro=(runs,h,eco=9)=>{const x=Math.max(0,runs-2),[k,p,m=1,a,t]=RINCARO[eco];return(t?t[Math.min(runs,10)]**(Math.max(0,h-3)/8):1)*(a!=null?CON_ALBERO[a][Math.min(runs,10)]:1)*(runs?m:1)*(1+runs)**3*(1+k*x)**p*(1+x)**(1.3*(11-h)/11)},tondo=v=>{const k=10**Math.max(0,Math.floor(Math.log10(v))-2);return Math.round(v/k)*k}; // tre cifre
-const SCONTO_1={6:.75,7:.65}; // nel primo podere la settima e l'ottava riparazione costano meno: lì gli acquisti si allontanavano troppo
+const SCONTO_1={6:.75,7:.49}; // nel primo podere la settima e l'ottava riparazione costano meno: lì gli acquisti si allontanavano troppo
 const costoCasa=s=>(s.eco?tondo(RIPARAZIONI[s.house][2]*(s.runs?1:SCONTO_1[s.house]||1)*rincaro(s.runs,s.house,s.eco)*(s.eco>9?casaP(s):1)*(s.eco>10?casaM(s.runs,s.house):1)):RIPARAZIONI[s.house][2]*(1+s.runs)**3*(1+.45*Math.max(0,s.runs-3)));
 // le zone si aiutano: ogni ampliamento di stagno, pollaio e frutteto fa valere di più tutto quello che si vende, in ogni zona. Così allargarne una conviene sempre e nessuna resta indietro
 // eq: un podere cominciato prima di questo equilibrio (eq 0) tiene i suoi valori fino al prestigio, così niente perde valore a metà partita
@@ -1516,13 +1516,13 @@ const sorteR=c=>S.guida?0:S.car.sf>0&&S.car.sf--?Math.max(1,sorte1(c)):sorte1(c)
 const etichettaR=(r,x5)=>`${RARI[r].n} x${RARI[r].m}${x5?" · x5!":''}`;
 function scintille(x,y,r,n=6+r*4){for(let j=0;j<n;j++){const a=j/n*2*Math.PI;lancia1({x,y,vx:Math.cos(a)*(26+r*8),vy:Math.sin(a)*(22+r*6)-10,g:24,d:.7+r*.12,c:r==4?arcobaleno(j/n,.6):ALONI[r],s:j%2?2:1})}}
 let codaR=[],mostraT=0;
-function trovaR(z,c,r,v,mano){if(c>5){z=LETTERA_M[z];c-=6}if(!S.spR)raraPresa={z,c,r};const T=S.alb.r[z][c],nuovo=!T[r-1]++;let b=0;if(nuovo){b=Math.max(10,Math.round(resaR(S)*60*RARI[r].min));S.coins+=b;S.life+=b}
+function trovaR(z,c,r,v,mano){if(c>5){z=LETTERA_M[z];c-=6}if(!S.spR)raraPresa={z,c,r};const T=S.alb.r[z][c],nuovo=!T[r-1]++;let b=0;if(nuovo){b=Math.max(10,Math.round(resaR(S)*60*RARI[r].min));if(!S.runs&&S.house<12)b=Math.min(b,costoCasa(S));S.coins+=b;S.life+=b}
  if(mano||r>2||nuovo)suono(...[[784,1047],[659,880,1175],[659,880,1175,1568],[784,988,1319,1568,2093]][r-1]);
  if(nuovo||r>2){codaR.push({z,c,r,v,b,nuovo});if(codaR.length>3)codaR.splice(0,codaR.length-3);cartello()}if(nuovo){const k='r'+z+c+r;segnala(k);if(haAlbum(S)&&S.alb.visto)avvisoR(z,c,r);salva(true)}}
 // la prima volta che nasce qualcosa di raro si spiega cos'è, una volta sola. Aspetta che il dito sia fermo; se nel frattempo è stato raccolto, si spiega lo stesso
 const avvisoR=(z,c,r)=>messaggio(`Neue Rarität: ${nomeP(z,c)}. Tippe hier: Es gibt einen Diamanten!`,'r'+z+c+r); // coperto dalla finestra, si ripete alla chiusura
 // nel primo podere le novità arrivano una alla volta e come avvisi da toccare: la finestra si vede solo se si vuole. pausa: da quando può arrivare la prossima
-let pausaN=0;const calmaN=()=>prova||S.runs>0||Date.now()>=Math.max(pausaN,msgT),respiro=s=>{pausaN=Math.max(pausaN,Date.now()+s*1e3)},svela=(t,o)=>{respiro(60);if(S.runs)return novita(o);messaggio(t,()=>novita(o));msgT=Date.now()+12e3};
+let pausaN=0;const calmaN=()=>prova||S.runs>0||Date.now()>=Math.max(pausaN,msgT),respiro=s=>{pausaN=Math.max(pausaN,Date.now()+(S.runs||s<30?s:120)*1e3)},svela=(t,o)=>{respiro(60);if(S.runs)return novita(o);messaggio(t,()=>novita(o));msgT=Date.now()+12e3};
 let raraPresa=null;const NATO={o:["Seltene Pflanze!","Eine besondere Pflanze ist gewachsen!","wächst zufällig eine Pflanze","Geh sie ernten!"],s:["Seltener Fisch!","Ein besonderer Fisch hat angebissen!","erscheint zufällig ein Fisch","Geh ihn angeln!"],p:["Seltenes Ei!","Da liegt ein besonderes Ei!","liegt zufällig ein Ei","Geh es holen!"],f:["Seltene Frucht!","Eine besondere Frucht ist gewachsen!","wächst zufällig eine Frucht","Geh es holen!"]};for(const z in LETTERA_M)NATO[LETTERA_M[z]]=NATO[z];
 function passoRari(){const n=Date.now();if(S.spR||!calmaN()||S.guida||prova||!libero()||ev||lot||strisce.size||n-dito.t<700)return;
  const [L,z]={orto:[S.plots,'o'],stagno:[S.st.canne,'s'],pollaio:[S.po.nidi,'p'],frutteto:[S.fr.alberi,'f'],osservatorio:[[],'o']}[zona],p=L.find(q=>q&&q.r&&n>=q.e),q=p?p.c>5?{z:LETTERA_M[z],c:p.c-6,r:p.r}:{z,c:p.c,r:p.r}:raraPresa;if(!q)return;
@@ -1729,9 +1729,16 @@ let msg='',msgT=0,msgK=null;const messaggio=(t,k=null)=>{msg=t;msgK=k;msgT=Date.
 $('aiuto').onclick=()=>{if(msgK&&Date.now()<msgT){msgT=0;suono(440,554);typeof msgK=='function'?msgK():richieste(msgK)}};
 // quanto manca al prossimo acquisto: la scritta e la barra dietro
 let metaQ=null;const suDi=c=>{metaQ=Math.max(0,Math.min(1,S.coins/c));return`${num(S.coins)} / ${num(c)}`};
-function aiuto(){let t=msg;metaQ=null;if(Date.now()>msgT){if(S.guida)t=passoGuida().t;else if(ban)t=aiutoSt();else if(covata)t=aiutoPo();else if(carico)t=aiutoFr();else if(colT)t=colT;else if(nuT)t=nuT;else if(zona=='orto'&&S.mest.gi)t=Date.now()<S.mest.gi.e?`Da wächst was: Riesen-${nomeO(S.mest.gi.c)}!`:`Riesen-${nomeO(S.mest.gi.c)}! Tippe mehrmals zum Ziehen.`;else if(diaT)t=diaT;else if(spinta)t=spinta.t;else if(zona=='stagno')t=aiutoSt();else if(zona=='pollaio')t=aiutoPo();else if(zona=='frutteto')t=aiutoFr();else if(zona=='osservatorio')t=aiutoOs();else{const p=S.plots,n=Date.now(),z=costoZolla(p.length);
+// nel primo podere: se l'obiettivo è lontano si consiglia prima una spesa piccola, e si ricorda di vendere quando basta
+function consiglio(){const p=S.plots.length,z=p<bz.length?costoZolla(p):1/0,k=S.unl<3?COLTURE[S.unl].sblocco:!S.up.racc||!S.up.semi?costoMig(S,S.up.racc?'semi':'racc'):S.house<12?costoCasa(S):0,c=S.sel,m=c<S.unl?costoLiv(S,c):1/0,meta=p<3||z<=k/2?z:k;
+ if(S.coins<meta&&quanti()&&S.coins+valore()>=meta)return"Verkaufe die Ernte: Sie reicht für den nächsten Kauf!";
+ if(p<3||S.coins>=k)return'';
+ if(z<=k/2)return S.coins>=z?"Du kannst ein Beet kaufen: Tippe auf das Schild.":`Nächstes Beet: ${suDi(z)} Münzen`;
+ return m<=k/4&&S.coins>=m?`Ausbau möglich: ${COLTURE[c].n}! Tippe auf Ausbau.`:''}
+function aiuto(){let t=msg;metaQ=null;if(Date.now()>msgT){if(S.guida)t=passoGuida().t;else if(ban)t=aiutoSt();else if(covata)t=aiutoPo();else if(carico)t=aiutoFr();else if(colT)t=colT;else if(nuT)t=nuT;else if(zona=='orto'&&S.mest.gi)t=Date.now()<S.mest.gi.e?`Da wächst was: Riesen-${nomeO(S.mest.gi.c)}!`:`Riesen-${nomeO(S.mest.gi.c)}! Tippe mehrmals zum Ziehen.`;else if(diaT)t=diaT;else if(spinta)t=spinta.t;else if(zona=='stagno')t=aiutoSt();else if(zona=='pollaio')t=aiutoPo();else if(zona=='frutteto')t=aiutoFr();else if(zona=='osservatorio')t=aiutoOs();else{const p=S.plots,n=Date.now(),z=costoZolla(p.length),cs=S.life&&!S.runs&&S.house<12?consiglio():'';
  if(!S.life&&!quanti())t=p[0]?(n>=p[0].e?"Fertig! Tippe das Beet zum Ernten an.":"Die Karotte wächst: nur ein paar Sekunden..."):"Tippe das Beet zum Säen an.";
  else if(!S.life)t="Verkauf jetzt unten deine Ernte.";
+ else if(cs)t=cs;
  else if(p.length<3)t=S.coins>=z?"Du kannst ein Beet kaufen: Tippe auf das Schild.":`Nächstes Beet: ${suDi(z)} Münzen`;
  else if(S.unl<3){const c=COLTURE[S.unl];t=S.coins>=c.sblocco?`Freischaltbar: ${c.n}! Tippe unten auf den Samen.`:`Nächster Samen, ${c.n}: ${suDi(c.sblocco)}`}
  else if(!S.runs&&S.house<7&&(!S.up.racc||!S.up.semi)){const [k,n]=S.up.racc?['semi',"Häschen, das allein sät"]:['racc',"Murmeltier, das allein erntet"],c=costoMig(S,k);t=S.coins>=c?"Ein Helfer ist möglich: Tippe auf Ausbau!":`${n}: ${suDi(c)}`}
@@ -2053,7 +2060,7 @@ function aggiorna(){if(zona=='stagno'&&!haStagno(S)||zona=='pollaio'&&!haPollaio
  [$('bzona'),$('bzona2'),$('bzona3')].forEach((b,i)=>{const z=altre[i];b.hidden=!haStagno(S)&&!inOs||!z;if(!z)return;if(!qua&&b.dataset.f){delete b.dataset.f;b.textContent=''}b.dataset.z=z;b.toggleAttribute('data-ombra',!!col&&z=='stagno');b.toggleAttribute('data-stella',!!S.mom&&{o:'orto',s:'stagno',p:'pollaio',f:'frutteto'}[S.mom.z]==z);if(qua){if(b.dataset.f!=z){b.dataset.f=z;b.replaceChildren(icona(FIGURE_Z[z]()))}}else testo(b,inOs?"Zum Hof":tre?NOMI[z]:z=='stagno'?"Zum Teich":"Zurück zum Garten");b.ariaLabel="Gehe zu: "+NOMI[z];
   classe(b,(z=='stagno'?S.st.canne.some(p=>!p||Date.now()>=p.e)&&!(S.st.up.lontra&&S.st.up.rana):z=='frutteto'?S.fr.alberi.some(p=>p&&Date.now()>=p.e)&&!S.fr.up.scoia||S.fr.miele>=capArnia(S)&&!S.fr.up.orso:z=='pollaio'?S.po.nidi.some(p=>p&&quanteUova(p)>=maxUova(S))&&!S.po.up.cane||S.po.cibo<=0&&!S.po.up.maiale:S.house<12&&S.coins>=costoCasa(S))||vuoleV(z)?'nuovo':'')});$('besci').hidden=!prova;aggiornaR();
  testo($('bcasa'),{orto:"Haus",stagno:"Teich",pollaio:"Hühner",frutteto:"Obst"}[zona]);$('bcasa').toggleAttribute('data-l',zona=='frutteto');$('bcasa').dataset.z=zona;
- if(zona=='stagno')aggiornaSt();else if(zona=='pollaio')aggiornaPo();else if(zona=='frutteto')aggiornaFr();else if(zona=='osservatorio')aggiornaOs();else classe($('bmig'),Object.keys(MIGLIORIE).some(k=>S.up[k]<MIGLIORIE[k].max&&S.coins>=costoMig(S,k))||COLTURE.some((c,i)=>i<S.unl&&S.coins>=costoLiv(S,i))?'nuovo':'');
+ if(zona=='stagno')aggiornaSt();else if(zona=='pollaio')aggiornaPo();else if(zona=='frutteto')aggiornaFr();else if(zona=='osservatorio')aggiornaOs();else classe($('bmig'),Object.keys(MIGLIORIE).some(k=>!offNo(k)&&S.up[k]<MIGLIORIE[k].max&&S.coins>=costoMig(S,k))||COLTURE.some((c,i)=>i<S.unl&&S.coins>=costoLiv(S,i))?'nuovo':'');
  if(zona=='orto')classe($('bcasa'),S.house<12&&S.coins>=costoCasa(S)?'nuovo':'');
  classe($('bprest'),(S.house>11?'pronto':'')+(S.ram.v!=S.gold&&matureR()||S.sfi?.e==1||S.runs&&!S.rec.visto&&!S.sfi?' nuovo':''));testo($('pstato'),S.house>11?"Bereit!":`Haus ${S.house}/12`);
  if(zona=='orto')bz.forEach(([b,s],i)=>{const p=S.plots[i];let t='',c='',a;if(i>=S.plots.length){const z=costoZolla(i);t='+ '+num(z);c='cartello'+(S.coins<z?' no':'');a=`Beet kaufen für ${monT(z)}`}else if(p?.g){const G=S.mest.gi;a=nomeO(p.c)+" (riesig)"+(G&&Date.now()<G.e?", wächst":": zum Ziehen mehrmals tippen")}else if(p){const r=(p.e-Date.now())/1000;if(r>0){t=dur(Math.ceil(r));c='tempo'}a=nomeO(p.c)+(r>0?", wächst":", erntereif")}else a="Leeres Beet, säen: "+nomeO(semeO());testo(s,t);classe(s,c);if(b.ariaLabel!=a)b.ariaLabel=a});
@@ -2113,12 +2120,14 @@ function prodottiM(x,t,L,z,dis,mae,sog,cos,pre,chiave){pagina(x,t,"wie viel sie 
  L.forEach((p,i)=>{if(i>=z.unl){const r=el('div','riga ignota'),f=el('div','foto'),d=el('div');f.append(icona(dis(i)));d.append(el('b','','???'),el('small','',"Gesperrt"));r.append(f,d);w.append(r);return}
   const k=riga(w,dis(i),p.n,()=>{const m=mae(S,i);return m<TRAGUARDI.length?`${num(z.cnt[i])}/${num(sog(i,m))}: ${premioT(z.cnt,i,sog(i,m),()=>pre(S,i))}`:"Keine Belohnungen mehr"},()=>cos(S,i),()=>z.lv[i]++,()=>valePoi(z.lv,i,()=>pre(S,i)),()=>{const m=mae(S,i);return m<TRAGUARDI.length?Math.min(1,z.cnt[i]/sog(i,m)):1},()=>z.lv[i]);if(chiave)k.dataset.k=chiave+i});x.append(el('p','sugg tienip',"Halte den Preis gedrückt, um mehrere Stufen zu kaufen."));
  x.append(el('p','sugg',"Der grüne Balken zeigt die nächste Belohnung: Je mehr du erntest, desto mehr ist jedes Stück wert."+(z.unl>3?" Schnelle Produkte bringen mehr, wenn du sie selbst erntest oder flinke Helfer hast.":'')))}
-function migliorM(x,m,k,px,up,cos,aiuto){const b=riga(x,px,m.n,()=>m.d.call?m.d(up[k],S):m.d,()=>up[k]<m.max?cos(S,k):null,()=>up[k]++,
+// a gioco chiuso serve una coppia di aiutanti: prima questi acquisti non darebbero niente
+const offNo=k=>!!MIGLIORIE[k]?.off&&![[S.up.racc,S.up.semi],[S.st.up.lontra,S.st.up.rana],[S.po.up.cane,S.po.up.maiale],[S.fr.up.scoia,S.fr.up.orso]].some(([a,b])=>a&&b);
+function migliorM(x,m,k,px,up,cos,aiuto){const b=riga(x,px,m.n,()=>offNo(k)?"Murmeltier und Häschen nötig":m.d.call?m.d(up[k],S):m.d,()=>up[k]<m.max?cos(S,k):null,()=>up[k]++,
   ()=>{const l=up[k];if(aiuto)return l?"Alle "+dopo(tempoAiuto(l,S),l<m.max?tempoAiuto(l+1,S):null):"Einer alle "+tempoAiuto(1,S);return(m.eti?m.eti+' ':'')+dopo(m.va(l,S),l<m.max?m.va(l+1,S):null)},()=>up[k]/m.max,()=>up[k]+'/'+m.max),r=b.parentNode;
- b.dataset.k=k;r.classList.add('gradi');r.style.setProperty('--n',m.max);if(aiuto){r.classList.add('aiuto');const q=el('button','turnoa');q.onclick=()=>{if(S.pau[k])delete S.pau[k];else S.pau[k]=1;S.pau[k]?suono(440,330):suono(440,554);aggiorna();salva()};r.querySelector('.foto').append(q);
+ b.dataset.k=k;if(m.off)righeF.push(()=>{if(offNo(k))b.disabled=true});r.classList.add('gradi');r.style.setProperty('--n',m.max);if(aiuto){r.classList.add('aiuto');const q=el('button','turnoa');q.onclick=()=>{if(S.pau[k])delete S.pau[k];else S.pau[k]=1;S.pau[k]?suono(440,330):suono(440,554);aggiorna();salva()};r.querySelector('.foto').append(q);
   righeF.push(()=>{r.classList.toggle('assente',!up[k]);q.hidden=!up[k]||S.guida;const f=!!S.pau[k];testo(q,f?"Pause":"Aktiv");classe(q,'turnoa'+(f?' fermi':''));q.setAttribute('aria-pressed',!f);q.ariaLabel=`${m.n}: ${f?"macht Pause, tippen zum Arbeiten":"arbeitet, tippen zum Ausruhen"}`})}return b}
 $('bmig').onclick=()=>zona=='stagno'?miglioraSt():zona=='pollaio'?miglioraPo():zona=='frutteto'?miglioraFr():zona=='osservatorio'?osservatorio():apri("Ausbau",x=>{
- const pagabili=ks=>ks.filter(k=>S.up[k]<MIGLIORIE[k].max&&S.coins>=costoMig(S,k)).length,chiavi=o=>Object.keys(MIGLIORIE).filter(k=>!MIGLIORIE[k].off==!o);
+ const pagabili=ks=>ks.filter(k=>!offNo(k)&&S.up[k]<MIGLIORIE[k].max&&S.coins>=costoMig(S,k)).length,chiavi=o=>Object.keys(MIGLIORIE).filter(k=>!MIGLIORIE[k].off==!o);
  const [xc,xa,xo]=schede(x,'orto',[['colture',"Gemüse",crop(0,2),()=>COLTURE.filter((c,i)=>i<S.unl&&S.coins>=costoLiv(S,i)).length],['attrezzi',"Geräte und Helfer",animale('racc','fermo'),()=>pagabili(chiavi(0))],['offline',"Offline-Verdienst",iconaPot('tempo'),()=>pagabili(chiavi(1))]]);$('foglio').classList.add('mig');
  prodottiM(xc,"Gemüse",COLTURE,S,i=>crop(i,2),maestria,soglia,costoLiv,prezzo,'c');
  pagina(xa,"Helfer","arbeiten allein");etPod(xa,['aiuti']);const w=gruppo(xa,'t2');for(const k of ['racc','semi'])migliorM(w,MIGLIORIE[k],k,animale(k,'fermo'),S.up,costoMig,1);carretto(xa);
@@ -2924,11 +2933,9 @@ function richieste(k){festaR=0;if(k)scelta.bacheca=schedaN(k);const firma=()=>JS
 // con una richiesta pronta si apre lì, altrimenti sulla novità più recente
 $('brich').onclick=()=>{suono(440,554);if(S.mer.r.some(completa)){scelta.bacheca=0;richieste()}else richieste(S.alb.visto&&nuB().at(-1))};
 
-// ========== GUIDA INIZIALE: semina, raccogli, vendi, zolla, due dita insieme, migliora la carota, altra zolla, tetto. Non si può saltare: ogni passo si ricava dallo stato, anche dopo una ricarica ==========
+// ========== GUIDA INIZIALE: semina, raccogli, vendi, zolla, migliora la carota, altra zolla, tetto. Non si può saltare: ogni passo si ricava dallo stato, anche dopo una ricarica ==========
 for(const [k,o] of [['freccia',FRECCIA],['mano',MANINA],['mano2',MANINA]]){const px=o.img(),c=$(k);c.width=px.width;c.height=px.height;c.getContext('2d').drawImage(px,0,0)}
-const TAB={conc:'attrezzi',zappa:'attrezzi',racc:'attrezzi',semi:'attrezzi'},MANCIA=5,PREMIO_DITA=10,PROVE_DITA=8; // regali che accorciano l'attesa; tocchi con un dito solo dopo i quali si va avanti lo stesso
-// due dita: lo schermo deve sentirne più di uno. Contano due zolle diverse toccate mentre sono giù due dita
-const DITA2=navigator.maxTouchPoints>1,ditaS=()=>S.due||={s:0,r:0,e:0};let dueT=0,ultimeZ=[];
+const TAB={conc:'attrezzi',zappa:'attrezzi',racc:'attrezzi',semi:'attrezzi'},MANCIA=10,PREMIO_DITA=10; // regali che accorciano l'attesa
 // trascinare: vale un gesto solo che passa su almeno due zolle. Se si toccano una alla volta, la guida lo fa notare; dopo un po' va avanti lo stesso
 const TOCCO=navigator.maxTouchPoints>0,PROVE_TRA=5,traS=()=>S.tra||={s:0,r:0,e:0};let gestoS=null,toccate=0,chiesto=false;
 const insieme=i=>{const n=Date.now(),e=S.plots[i].e;for(const q of S.plots)if(q&&q.e>n)q.e=e}; // maturano tutte insieme
@@ -2936,30 +2943,20 @@ function segnaTra(i,k){const D=traS(),n=Date.now();if(k=='s')insieme(i);
  if(gestoS){const g=gestoS.fatte||={s:0,r:0};if(++g[k]>1&&!D[k]){D[k]=1;D.e=0;suono(659,880)}toccate=0}else if(chiesto){D.e++;toccate++}
  const basta=D.e>=PROVE_TRA;if(basta)D.s=D.r=1;
  if(D.s&&D.r){S.stri=basta?S.stri:2;S.coins+=PREMIO_DITA;suono(659,784,988,1319);fluttua(50,centro(i)[1]*scala()-40,`+${PREMIO_DITA} Münzen`,'oro');messaggio(basta?`Klappt auch! Mit dem Finger ziehen geht schneller. Belohnung: +${PREMIO_DITA} Münzen!`:`So schnell! Alle in einem Zug. Belohnung: +${PREMIO_DITA} Münzen!`);msgT=n+2000;salva(true)}}
-function segnaDita(i,k){if(S.guida&&tappa()?.tra)return segnaTra(i,k);if(!S.guida||!tappa()?.due)return;const D=ditaS(),n=Date.now(),piu=n-dueT<2500;ultimeZ=ultimeZ.filter(q=>n-q.t<1500&&q.k==k&&q.i!=i);const ok=piu&&ultimeZ.some(q=>q.piu);ultimeZ.push({i,k,t:n,piu});D.e++;
- if(k=='s')insieme(i);
- if(ok&&!D[k]){D[k]=1;D.e=0;if(!(D.s&&D.r)){suono(659,880);messaggio(k=='s'?"Perfekt, zwei auf einmal!":"Perfekt! Jetzt säe genauso.");msgT=n+1300}}
- const basta=D.e>=PROVE_DITA;if(basta)D.s=D.r=1;
- if(D.s&&D.r){S.coins+=PREMIO_DITA;suono(659,784,988,1319);fluttua(50,centro(i)[1]*scala()-40,`+${PREMIO_DITA} Münzen`,'oro');messaggio(basta?`Klappt auch! Mit zwei Fingern zugleich geht es schneller. Belohnung: +${PREMIO_DITA} Münzen!`:`So schnell! Belohnung: +${PREMIO_DITA} Münzen!`);msgT=n+1800;salva(true)}}
+function segnaDita(i,k){if(S.guida&&tappa()?.tra)segnaTra(i,k)}
 // tappe della guida, in ordine: [fatto?, costo, per cosa, dove, invito, spiegazione dentro la finestra]
 const zollaG=(n,vai)=>({fatto:()=>S.plots.length>n,costo:()=>costoZolla(n),per:"ein neues Beet",dove:'z'+n,vai});
 const TAPPE=[zollaG(1,"Kauf ein zweites Beet: Tippe auf das Schild!"),
- ...(DITA2?[{due:true,fatto:()=>!!(S.due&&S.due.s&&S.due.r),costo:()=>0}]:[]),
  {fatto:()=>S.lv[0]>0,costo:()=>costoLiv(S,0),per:"bessere Karotten",mig:'c0',vai:"Tippe auf Ausbau: Deine Karotten werden mehr wert.",dentro:"Gib deine Münzen immer aus: Jeder Kauf bringt mehr Verdienst. Tippe auf den grünen Preis!"},
  zollaG(2,"Kauf noch ein Beet: mehr Beete, mehr Ernte!"),
  ...(TOCCO?[{tra:true,fatto:()=>!!(S.tra&&S.tra.s&&S.tra.r),costo:()=>0}]:[]),
  {fatto:()=>S.house>0,costo:()=>costoCasa(S),per:"die Dachreparatur",casa:true,vai:"Tippe auf Haus, um das Dach zu reparieren!",dentro:"Jede Reparatur macht alles 20% wertvoller. Tippe auf die grüne Taste!"}];
 const tappa=()=>TAPPE.find(t=>!t.fatto());
-// t = cosa dire, dove = id del pulsante da indicare (o niente se bisogna solo aspettare), dove2 = la seconda zolla da toccare insieme
+// t = cosa dire, dove = id del pulsante da indicare (o niente se bisogna solo aspettare)
 function passoGuida(){const p=S.plots,n=Date.now(),pronte=[],vuote=[];p.forEach((q,i)=>!q?vuote.push(i):n>=q.e&&pronte.push(i));const [pronta=-1]=pronte,[vuota=-1]=vuote,cresce=p.length-pronte.length-vuote.length,sacca=quanti(),qui=pronta>=0?'z'+pronta:vuota>=0?'z'+vuota:null;
  if(!S.life){if(sacca)return{t:"Super! Jetzt tippe auf Verkaufen.",dove:'bvendi'};
   return pronta>=0?{t:"Fertig! Tippe sie zum Ernten an.",dove:'z'+pronta}:vuota>=0?{t:"Tippe auf die Erde, um eine Karotte zu säen.",dove:'z'+vuota}:{t:"Die Karotte wächst..."}}
  const o=tappa();if(!o)return{t:''};
- if(o.due){const D=ditaS(),coppia=(L,t)=>({t,dove:'z'+L[0],dove2:'z'+L[1]});
-  if(pronte.length>1)return D.r?{t:"Ernte die Karotten.",dove:qui}:coppia(pronte,"Jetzt mit zwei Fingern ernten: Tippe beide Karotten zugleich an!");
-  if(vuote.length>1)return D.s?{t:"Säe noch einmal.",dove:qui}:coppia(vuote,"Nimm zwei Finger: Tippe beide Beete im selben Moment an!");
-  if(vuota>=0)return{t:"Säe auch dieses Beet.",dove:'z'+vuota};
-  return cresce?{t:pronta>=0?"Warte, bis beide fertig sind...":"Sie wachsen zusammen: Halte zwei Finger bereit..."}:{t:"Ernte die Karotte.",dove:qui}}
  if(o.tra){const D=traS(),fila=L=>L.filter(i=>(i/4|0)==(L[0]/4|0)),gesto=(L,t)=>{const f=fila(L);return{t:toccate?"Nicht einzeln antippen: Finger liegen lassen und ziehen!":t,dove:'z'+f[0],fino:'z'+f.at(-1)}};
   if(pronte.length==p.length)return D.r?{t:"Ernte die Karotten.",dove:qui}:gesto(pronte,"Leg den Finger auf die erste Karotte und zieh ihn bis zur letzten!");
   if(vuote.length==p.length&&!D.s)return gesto(vuote,D.r?"Alles geerntet! Jetzt zieh den Finger genauso zum Säen.":"Leg den Finger auf das erste Beet und zieh ihn bis zum letzten!");
@@ -2991,7 +2988,7 @@ function passoG(d=0){const A=$('aiuto');
  const altra=document.querySelector('dialog[open]:not(#foglio)'),o=tappa(),f=$('foglio').open,g=`Einführung: Schritt ${S.life?o?TAPPE.indexOf(o)+2:TAPPE.length+1:1} von ${TAPPE.length+1}`;if(A.dataset.g!=g)A.dataset.g=g;
  if(altra){punta(null);dilloDentro('');return}if(zona!='orto')cambia('orto');
  if(!o){if(f)$('foglio').close();fineGuida();return}
- if(!f){tappaIn=null;dilloDentro('');const q=passoGuida();chiesto=!!q.fino;punta(q.o?bersaglio(q.o):q.dove?$(q.dove):null,q.dove2?$(q.dove2):null,q.fino?$(q.fino):null);return}
+ if(!f){tappaIn=null;dilloDentro('');const q=passoGuida();chiesto=!!q.fino;punta(q.o?bersaglio(q.o):q.dove?$(q.dove):null,null,q.fino?$(q.fino):null);return}
  const qui=inMigliora()?o.mig:inCasa()&&o.casa;
  if(qui&&S.coins>=o.costo()){tappaIn=o;dilloDentro(o.dentro);punta(bersaglio(o));return}
  if(tappaIn&&tappaIn.fatto()){dilloDentro(`Gut gemacht! Jede Karotte ist jetzt ${monT(prezzo(S,0),soldi)} wert. Tippe auf das X.`);punta($('chiudi'));return}
@@ -3036,12 +3033,12 @@ function guidaN(d){const A=$('aiuto'),f=$('foglio').open;let k=null;for(const q 
  dilloDentro('');nuT=q.t;msgT=0;if(A.dataset.g!=NUOVE[k].n)A.dataset.g=NUOVE[k].n;let b=q.b;
  if(b&&$('campo').contains(b)){const c=$('campo').getBoundingClientRect(),v=k+zona;let r=b.getBoundingClientRect();if(nuV!=v){nuV=v;if(r.bottom>c.bottom-6||r.top<c.top+40)$('campo').scrollTop+=r.bottom>c.bottom-6?r.bottom-c.bottom+20:r.top-c.top-60;r=b.getBoundingClientRect()}if(r.bottom>c.bottom+4||r.top<c.top-4)b=null}
  punta(b);aiuto();return true}
-// ---------- frecce verso i diamanti: partono alla seconda riparazione, quando la guida iniziale è finita da un po', e si vedono una volta sola in tutta la vita della fattoria (S.gdia)
+// ---------- frecce verso i diamanti: partono con 15 diamanti o alla quinta riparazione, e si vedono una volta sola in tutta la vita della fattoria (S.gdia)
 let diaT='',passoD=0,diaS=0;
 function passoDia(d=0){const f=$('foglio').open,qui=f&&$('foglio').dataset.t=="Diamanten",zitto=()=>{diaT='';punta(null);dilloDentro('')};
- if(S.gdia&&!passoD||!passoD&&(S.house<2&&!S.runs||!diaT&&!calmaN()))return false;
+ if(S.gdia&&!passoD||!passoD&&(!S.runs&&S.house<5&&S.gemme<15||!diaT&&!diaS&&!calmaN()))return false;
  if(document.querySelector('dialog[open]:not(#foglio)')){if(passoD==2&&$('pubblicita').open||passoD==1&&S.perm.riccio)passoD=0;zitto();return true}
- if(!qui){if(passoD){passoD=0;zitto();return false}if(f){zitto();return true}if((diaS+=d)>60){S.gdia=true;diaS=0;zitto();salva(true);return false}diaT="Neu: besondere Tiere! Tippe oben auf die Diamanten.";punta($('bgemme'));return true}
+ if(!qui){if(passoD){passoD=0;zitto();return false}if(f){zitto();return true}if(!diaS)respiro(60);if((diaS+=d)>60){S.gdia=true;diaS=0;zitto();salva(true);return false}diaT="Neu: besondere Tiere! Tippe oben auf die Diamanten.";punta($('bgemme'));return true}
  if(!S.gdia){S.gdia=true;passoD=1;salva(true)}diaT='';
  const su=$('l-ottieni').getAttribute('aria-selected')=='true';if(su)passoD=2;
  if(passoD==2){if(!su||pubRimaste()<=0){passoD=0;zitto();return false}dilloDentro(`Sieh ein Werbevideo und erhalte ${PUBBLICITA.premio} Diamanten. Das geht ${PUBBLICITA.alGiorno}-mal am Tag.`);punta(document.querySelector('#fcorpo [data-k="pub"]'));return true}
@@ -3286,7 +3283,7 @@ const inMerc=()=>$('foglio').open&&$('foglio').classList.contains('merc');let vi
 const PRIMO_M=2500;
 function passoMerc(d){const c=S.car,n=Date.now(),b=$('bmerc');if(!haMerc(S)||S.guida){b.hidden=true;return}
  if(!S.spi.m&&!prova&&!(c.resta>0)){if(!c.t||c.t>n+PRIMO_M)c.t=n+PRIMO_M; // la prima volta arriva subito, non aspetta il suo turno
-  if(n>=c.t&&libero()&&!ev&&!col&&!strisce.size){arrivaM();if(!S.runs){c.resta=SOSTA_M*2;S.spi.m=1;nuS=0;respiro(30);salva(true)}}} else if(c.resta>0){c.resta-=d; // scorre anche con la finestra aperta
+  if(n>=c.t&&calmaN()&&libero()&&!ev&&!col&&!strisce.size){arrivaM();if(!S.runs){c.resta=SOSTA_M*2;S.spi.m=1;nuS=0;respiro(30);salva(true)}}} else if(c.resta>0){c.resta-=d; // scorre anche con la finestra aperta
   if(c.resta<=0){c.resta=0;c.off=[];c.t=n+caso(...PAUSA_M)*6e4;viaggioM=-n;const w=inMerc();if(w)$('foglio').close();if(w||zona=='orto'&&n>msgT)messaggio("Der Händler ist weg, kommt aber wieder!")}}
  else{if(!c.t)c.t=n+9e4;c.t=Math.min(c.t,n+PAUSA_M[1]*6e4); // se l'orologio è tornato indietro
   if(n>=c.t&&S.vis.q<0&&libero()&&!col&&!ev&&n>msgT)arrivaM()}
@@ -3393,7 +3390,7 @@ const libero=()=>!document.querySelector('dialog[open]');
 function via(fra){ev=null;$('evento').hidden=true;S.evento=fra??caso(...EVENTO)}
 function sorpresa(d){if(!libero()||S.guida||col||ban||covata||carico)return; // con una finestra aperta tutto aspetta
  if(ev){ev.eta+=d;if(ev.eta>DURATA_EVENTO)via();return}
- S.evento-=d;if(S.evento<=0)appare()}
+ S.evento-=d;if(S.evento<=0&&(S.alb.sorp||calmaN())){if(!S.alb.sorp)respiro(60);appare()}} // la prima volta è una novità come le altre
 function appare(tipo){const st=zona=='stagno';tipo??=Math.random()<.5?'pacco':st?'ostrica':'talpa';
  ev={tipo,eta:0,nato:Date.now(),x:tipo=='pacco'?caso(34,110):tipo=='talpa'?caso(20,78):caso(108,126),suolo:tipo=='pacco'?(st?106:112):tipo=='talpa'?(zona=='pollaio'?190+PRATO:115):188+(zona=='orto'?0:PRATO)};if(zona=='pollaio')ev.x=tipo=='pacco'?caso(78,100):caso(12,24);if(zona=='frutteto'){ev.x=tipo=='pacco'?caso(92,100):caso(10,20);ev.suolo=tipo=='pacco'?150:190+PRATO}if(zona=='osservatorio'){ev.x=tipo=='pacco'?caso(56,62):caso(118,130);ev.suolo=190+PRATO}
  $('evento').ariaLabel={talpa:"Ein Maulwurf mit Diamant: tippen",pacco:"Ein Paket mit Diamanten: tippen",ostrica:"Eine Auster mit Diamant: tippen"}[tipo];$('evento').hidden=false;suono(1047,1319);messaggio({talpa:"Ein Maulwurf hat einen Diamanten gefunden! Tippe ihn an.",pacco:"Ein Paket fällt vom Himmel! Tippe es an.",ostrica:"Eine Auster glitzert am Ufer! Tippe sie an."}[tipo])}
@@ -3763,7 +3760,7 @@ suDoc('touchstart',e=>{const vive=new Set([...e.touches].map(t=>t.identifier));f
  for(const t of e.changedTouches){dita.set(t.identifier,{t:t.target,x:t.clientX,y:t.clientY,da:Date.now(),qu:e.timeStamp});
   // si ascolta sull'elemento toccato: se nel frattempo sparisce dalla pagina, il dito che si alza si sente lo stesso
   t.target.addEventListener('touchend',ditoSu,{passive:false});t.target.addEventListener('touchcancel',ditoVia)}
- if(e.touches.length>1){dueT=Date.now();for(const d of dita.values())d.piu=true}},{capture:true,passive:true});
+ if(e.touches.length>1){for(const d of dita.values())d.piu=true}},{capture:true,passive:true});
 suDoc('touchmove',e=>{for(const t of e.changedTouches){const d=dita.get(t.identifier);if(d&&Math.hypot(t.clientX-d.x,t.clientY-d.y)>14)d.via=true}},{capture:true,passive:true});
 // ---------- strisciare il dito: ogni zolla, canna o nido su cui passa si raccoglie o si semina, una cosa per passaggio.
 // Di lato si striscia subito; in su e in giù si scorre il campo, a meno di tenere prima il dito fermo un attimo o che non ci sia niente da scorrere
