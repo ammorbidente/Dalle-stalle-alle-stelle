@@ -801,3 +801,5 @@ html[lang=pt] .speciale.nuovo::after{content:"Bloqueado"}html[lang=pt] .dg .fres
 html[lang=pt] #azioni #bcasa[data-z=pollaio]{font-size:min(4.35vw,19px)}
 html[lang=es] #azioni #bcasa[data-z=stagno],html[lang=fr] #azioni #bcasa[data-z=pollaio]{font-size:min(4.8vw,21px)}
 html[lang=es] #azioni #bcasa[data-z=pollaio]{font-size:min(5.4vw,23px)}
+
+.racconto{font:600 16px/1.35 Nunito,sans-serif;word-break:normal;overflow-wrap:break-word}.ocarta .ovoce{margin:8px 0}
