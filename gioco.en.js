@@ -375,38 +375,36 @@ const durataFr=(s,c)=>prodM('f',c).t*velocitaFr(s);
 // frutti al secondo a gioco chiuso: servono scoiattolo e orsetto. Il miele capita solo mentre si gioca
 const ritmoOffFr=(s,c=s.fr.sel)=>haFrutteto(s)&&s.fr.up.scoia&&s.fr.up.orso?quotaS(s)*(1+doppiaF(s))*Math.min(s.fr.alberi.length/(durataFr(s,c)*(1-pRif(s))+1),1/passoAiuto(s,Math.min(s.fr.up.scoia,s.fr.up.orso))):0;
 // ---------- mutazioni (nel codice dell'orto: incroci): si sbloccano una volta sola e poi si piantano come gli altri ortaggi
-// a, b: i due ortaggi da cui nasce; min/max: secondi di crescita; m: quanto rende rispetto al miglior ortaggio; gem: diamanti per sbloccarlo
-const INCROCI=[{n:"Pepper",art:"peppers",a:0,b:1,t:8,m:1.9,gem:3},{n:"Radish",art:"radishes",a:0,b:2,t:25,m:1.8,gem:5},{n:"Chilli",art:"chillies",a:1,b:3,t:40,m:1.8,gem:8},{n:"Broccoli",art:"broccoli",a:2,b:4,t:210,m:1.7,gem:12},{n:"Watermelon",art:'watermelons',a:3,b:5,t:480,m:1.75,gem:16},{n:"Pineapple",art:'pineapples',a:4,b:5,t:720,m:1.9,gem:20}];
+// a, b: i due ortaggi da cui nasce; gem: diamanti per sbloccarlo. Il tempo t e il valore si ricavano dai due prodotti (vedi MUT e valoreM)
+const INCROCI=[{n:"Pepper",art:"peppers",a:0,b:1,gem:3},{n:"Radish",art:"radishes",a:0,b:2,gem:5},{n:"Chilli",art:"chillies",a:1,b:3,gem:8},{n:"Broccoli",art:"broccoli",a:2,b:4,gem:12},{n:"Watermelon",art:'watermelons',a:3,b:5,gem:16},{n:"Pineapple",art:'pineapples',a:4,b:5,gem:20}];
 // serve il laboratorio, dall'albero d'oro. v: laboratorio già visitato; ok: sbloccati (per sempre); n: quanti raccolti; sel: quello che si sta piantando, o null
 const haIncroci=s=>ram(s,'l')>0,nuovoIncroci=()=>({ok:[0,0,0,0,0,0],n:[0,0,0,0,0,0],sel:null,v:0,lv:[0,0,0,0,0,0],cnt:[0,0,0,0,0,0]});
 const apertoI=(s,k)=>haIncroci(s)&&s.unl>INCROCI[k].b,pronteI=(s,k)=>!!s.inc.ok[k]&&apertoI(s,k),sceltoI=s=>s.inc.sel!=null&&pronteI(s,s.inc.sel)?s.inc.sel:null;
 const durataI=(s,k)=>INCROCI[k].t*velocita(s);
-// riferimento: quanto rende davvero un posto col miglior prodotto normale. Quelli troppo veloci per essere raccolti tutti contano come se ci mettessero RIF_M secondi
-// (a zona piena, 2 raccolti al secondo nell'orto e 1 nelle altre). In ogni famiglia m per il bonus cresce di almeno il 16% e i traguardi in tutto danno meno del 15%:
-// a parità di livello la mutazione dopo rende sempre di più
-const GESTO=1.5,RIF_M={o:12,s:6,p:6,f:6},PESO_I=[.7,.3,.1,.04,.02,.014],PREMIO_I=1.02;
+const GESTO=1.5,PESO_I=[.7,.3,.1,.04,.02,.014],PREMIO_I=1.02;
 // cnt: raccolti in questo podere. Stessi traguardi degli ortaggi, ognuno vale +2%
 const sogliaI=(k,i)=>Math.max(i+1,Math.round(TRAGUARDI[i]*PESO_I[k])),maestriaI=(s,k)=>TRAGUARDI.filter((x,i)=>s.inc.cnt[k]>=sogliaI(k,i)).length;
-const valoreI=(s,k)=>{const K=INCROCI[k];let q=0;for(let c=0;c<Math.max(s.unl,K.b+1);c++)q=Math.max(q,prezzo(s,c)/Math.max(RIF_M.o,durata(s,c)+GESTO));q*=(durataI(s,k)+GESTO)*K.m;
- return Math.max(5,Math.round(q*(1+PIU_I*s.inc.lv[k])*PREMIO_I**maestriaI(s,k)*luceO(s,'m')))};
+const valoreI=(s,k)=>valoreM(s,'o',k);
 // lv: potenziamenti in diamanti, restano per sempre. Costano come quelli permanenti degli ortaggi (PERM.prod)
 const PIU_I=.05,MAX_I=10,costoLivI=(s,k)=>PERM.prod.costo(s.inc.lv[k]),costoI=(s,k)=>INCROCI[k].gem;
 const ritmoOffI=(s,k)=>s.up.racc&&s.up.semi?quotaS(s)*(1+doppioO(s))*Math.min(s.plots.length/(durataI(s,k)*(1-pRad(s))+1),1/passoAiuto(s,Math.min(s.up.racc,s.up.semi))):0;
-// ---------- le mutazioni delle altre zone. Stesse regole dell'orto: a e b i due prodotti da cui nasce, t secondi, m quanto rende, gem diamanti.
+// ---------- le mutazioni delle altre zone. Stesse regole dell'orto: a e b i due prodotti da cui nasce, gem diamanti.
 // Nelle zone hanno il numero 6 + il loro posto, come nelle zolle: canne, nidi e alberi le trattano come gli altri prodotti
 const MUT={o:INCROCI,
- s:[{n:"Goldfish",art:"goldfish",a:0,b:1,t:14,m:1.45,gem:3},{n:"Perch",art:"perch",a:0,b:2,t:32,m:1.45,gem:5},{n:"Koi carp",art:"koi carp",a:1,b:3,t:45,m:1.45,gem:8},{n:"Salmon",art:"salmon",a:2,b:4,t:210,m:1.7,gem:12},{n:"Eel",art:'eels',a:3,b:5,t:480,m:1.9,gem:16},{n:"Sunfish",art:"sunfish",a:4,b:5,t:720,m:2.1,gem:20}],
- p:[{n:"Speckled hen",uovo:"Speckled eggs",art:"the speckled hen",a:0,b:1,t:25,m:1.45,gem:3},{n:"Lilac hen",uovo:"Lilac eggs",art:"the lilac hen",a:0,b:2,t:60,m:1.45,gem:5},{n:"Sunset hen",uovo:"Sunset eggs",art:"the sunset hen",a:1,b:3,t:80,m:1.45,gem:8},{n:"Starry hen",uovo:"Starry eggs",art:"the starry hen",a:2,b:4,t:300,m:1.7,gem:12},{n:"Tiger hen",uovo:"Striped eggs",art:"the tiger hen",a:3,b:5,t:480,m:1.9,gem:16},{n:"Rainbow hen",uovo:"Rainbow eggs",art:"the rainbow hen",a:4,b:5,t:720,m:2.1,gem:20}],
- f:[{n:"Peach",tante:"Peaches",art:"peaches",a:0,b:1,t:30,m:1.45,gem:3},{n:"Apricot",tante:"Apricots",art:'apricots',a:0,b:2,t:75,m:1.45,gem:5},{n:"Grapefruit",tante:"Grapefruits",art:"grapefruits",a:1,b:3,t:100,m:1.45,gem:8},{n:"Pear",tante:"Pears",art:"pears",a:2,b:4,t:360,m:1.7,gem:12},{n:"Mango",tante:"Mangoes",art:"mangoes",a:3,b:5,t:600,m:1.9,gem:16},{n:"Dragon fruit",tante:"Dragon fruits",art:"dragon fruits",a:4,b:5,t:900,m:2.1,gem:20}]};
+ s:[{n:"Goldfish",art:"goldfish",a:0,b:1,gem:3},{n:"Perch",art:"perch",a:0,b:2,gem:5},{n:"Koi carp",art:"koi carp",a:1,b:3,gem:8},{n:"Salmon",art:"salmon",a:2,b:4,gem:12},{n:"Eel",art:'eels',a:3,b:5,gem:16},{n:"Sunfish",art:"sunfish",a:4,b:5,gem:20}],
+ p:[{n:"Speckled hen",uovo:"Speckled eggs",art:"the speckled hen",a:0,b:1,gem:3},{n:"Lilac hen",uovo:"Lilac eggs",art:"the lilac hen",a:0,b:2,gem:5},{n:"Sunset hen",uovo:"Sunset eggs",art:"the sunset hen",a:1,b:3,gem:8},{n:"Starry hen",uovo:"Starry eggs",art:"the starry hen",a:2,b:4,gem:12},{n:"Tiger hen",uovo:"Striped eggs",art:"the tiger hen",a:3,b:5,gem:16},{n:"Rainbow hen",uovo:"Rainbow eggs",art:"the rainbow hen",a:4,b:5,gem:20}],
+ f:[{n:"Peach",tante:"Peaches",art:"peaches",a:0,b:1,gem:3},{n:"Apricot",tante:"Apricots",art:'apricots',a:0,b:2,gem:5},{n:"Grapefruit",tante:"Grapefruits",art:"grapefruits",a:1,b:3,gem:8},{n:"Pear",tante:"Pears",art:"pears",a:2,b:4,gem:12},{n:"Mango",tante:"Mangoes",art:"mangoes",a:3,b:5,gem:16},{n:"Dragon fruit",tante:"Dragon fruits",art:"dragon fruits",a:4,b:5,gem:20}]};
 const LISTE_M={o:COLTURE,s:PESCI,p:GALLINE,f:FRUTTA},prodM=(z,c)=>c>5?MUT[z][c-6]:LISTE_M[z][c],PARTE_M={s:'st',p:'po',f:'fr'};
+// tempo: la metà di quello del più veloce dei due prodotti
+for(const z in MUT)for(const K of MUT[z])K.t=Math.min(LISTE_M[z][K.a].t,LISTE_M[z][K.b].t)/2;
 // ok: sbloccate (per sempre); n: raccolte in tutto; lv: livelli in diamanti; pr: premio della zona completa ritirato; v: pagina già vista
 const nuoveMut=()=>({v:0,pr:{o:0,s:0,p:0,f:0},...Object.fromEntries(['s','p','f'].map(z=>[z,{ok:[0,0,0,0,0,0],n:[0,0,0,0,0,0],lv:[0,0,0,0,0,0]}]))});
 const datiM=(s,z)=>z=='o'?s.inc:s.mut[z],apertaM=(s,z,k)=>haIncroci(s)&&ZONE[z].unl(s)>MUT[z][k].b,prontaM=(s,z,k)=>!!datiM(s,z).ok[k]&&apertaM(s,z,k);
 const sceltaM=(s,z)=>{if(z=='o')return sceltoI(s);const c=s[PARTE_M[z]].sel;return c>5?c-6:null};
 const maeM=(s,z,k)=>z=='o'?maestriaI(s,k):({s:maestriaP,p:maestriaU,f:maestriaFr})[z](s,6+k),sogM=(z,k,i)=>z=='o'?sogliaI(k,i):({s:sogliaP,p:sogliaU,f:sogliaFr})[z](6+k,i),cntM=(s,z,k)=>z=='o'?s.inc.cnt[k]:s[PARTE_M[z]].cnt[6+k];
 const durM=(s,z,k)=>z=='o'?durataI(s,k):ZONE[z].dur(s,6+k),costoM=(z,k)=>MUT[z][k].gem,costoLivM=(s,z,k)=>PERM.prod.costo(datiM(s,z).lv[k]);
-const valoreM=(s,z,k)=>{if(z=='o')return valoreI(s,k);const K=MUT[z][k],Z=ZONE[z];let q=0;for(let c=0;c<Math.max(Z.unl(s),K.b+1);c++)q=Math.max(q,Z.val(s,c)/Math.max(RIF_M[z],Z.dur(s,c)+GESTO));q*=(Z.dur(s,6+k)+GESTO)*K.m;
- return Math.max(5,Math.round(q*(1+PIU_I*s.mut[z].lv[k])*PREMIO_I**maeM(s,z,k)*luceO(s,'m')))};
+// valore: la somma di quello che valgono adesso i due prodotti, più livelli in diamanti, traguardi ed Elica
+const valoreM=(s,z,k)=>{const K=MUT[z][k],v=ZONE[z].val;return Math.round((v(s,K.a)+v(s,K.b))*(1+PIU_I*datiM(s,z).lv[k])*PREMIO_I**maeM(s,z,k)*luceO(s,'m'))};
 // due famiglie. Le prime tre sono frenetiche: valgono di più se raccolte col dito. Le ultime tre sono tranquille: valgono di più se le raccolgono gli aiutanti, anche a gioco chiuso
 const MANO_M=[2,2.5,3],AIUTO_M={o:[1.65,1.9,2.1],s:[1.2,1.25,1.4],p:[1.2,1.25,1.4],f:[1.2,1.25,1.4]};
 const bonusM=(z,c,mano)=>c<6?1:c<9?(mano?MANO_M[c-6]:1):mano?1:AIUTO_M[z][c-9];
@@ -415,7 +413,7 @@ const ATTIVA_Z={o:s=>{const k=sceltoI(s);return k==null?s.sel:6+k},s:s=>s.st.sel
 const ritmoVia=(s,z,c=colViaZ(s,z))=>z=='o'?c>5?ritmoOffI(s,c-6):ritmoOff(s,c):({s:ritmoOffP,p:ritmoOffU,f:ritmoOffFr})[z](s,c),valVia=(s,z,c=colViaZ(s,z))=>Math.round((c>5?valoreM(s,z,c-6):ZONE[z].val(s,c))*bonusM(z,c));
 const PREMIO_Z=10,completaM=(s,z)=>datiM(s,z).ok.every(q=>q),premioM=(s,z)=>completaM(s,z)&&!s.mut.pr[z];
 // alla fiera ogni mutazione vale più di qualsiasi prodotto normale. Quelle lente valgono di più, così al minuto si equivalgono
-const PUNTI_MUT={o:[200,240,330,1500,2700,4000],s:[200,350,430,1750,3200,4500],p:[200,380,480,1750,2750,4000],f:[200,440,500,1800,2800,4200]},MANI_MUT=3;
+const PUNTI_MUT={o:[200,210,220,260,600,1300],s:[200,210,260,450,900,1700],p:[200,210,360,600,1300,1800],f:[200,210,400,750,1600,2100]},MANI_MUT=3;
 const puntiM=(z,c)=>c<6?PUNTI_F[z][c]:PUNTI_MUT[z][c-6];
 const mieM=(s,z)=>haIncroci(s)?MUT[z].map((m,k)=>k).filter(k=>datiM(s,z).ok[k]):[];
 // ---------- osservatorio: sei pezzi, ognuno accende una costellazione che dà il 10% per sempre. Si paga solo giocando: ogni pezzo chiede dei traguardi
@@ -551,7 +549,7 @@ const garaDi=(s,w)=>{const t=Object.keys(GARE)[w%5];return t=='pesca'&&!haStagno
 const ritmoF=(s,t)=>t=='mani'?.8*(GARE.mani.z.some(z=>mieM(s,z).some(k=>apertaM(s,z,k)))?2:1):GARE[t].z.reduce((q,z)=>{let m=0;for(let c=0;c<ZONE[z].unl(s);c++)m=Math.max(m,ritmoR(s,z,c)*PUNTI_F[z][c]);
  if(ZONE[z].unl(s))mieM(s,z).forEach((k,i)=>{if(!i||apertaM(s,z,k))m=Math.max(m,Math.min(Math.max(ZONE[z].posti(s),z=='o'?8:2)/(durM(s,z,k)+1.5),.8)*PUNTI_MUT[z][k])});
  return q+Math.max(m*(z=='o'?1+doppioO(s):z=='f'?1+doppiaF(s):1),z=='o'?s.runs?1.6:.9:t=='tutto'&&!m?0:.6)},0);
-const FIERA_V=3,adattaF=s=>{const f=s.fie;if(f.w&&GARE[f.t]&&f.k!=FIERA_V){const r=ritmoF(s,f.t);f.p*=f.t=='mani'?1:r/f.r;f.r=f.t=='mani'?f.r:r}f.k=FIERA_V}; // una gara già cominciata con i punti vecchi passa ai nuovi senza cambiare posto
+const FIERA_V=4,adattaF=s=>{const f=s.fie;if(f.w&&GARE[f.t]&&f.k!=FIERA_V){const r=ritmoF(s,f.t);f.p*=f.t=='mani'?1:r/f.r;f.r=f.t=='mani'?f.r:r}f.k=FIERA_V}; // una gara già cominciata con i punti vecchi passa ai nuovi senza cambiare posto
 const semeF=(w,j)=>{const x=Math.sin(w*12.9898+j*78.233)*43758.5453;return x-Math.floor(x)},MINUTI_F=[9,20,34,50]; // minuti di gioco che servono per superare ognuno dei quattro
 // i quattro abitanti in gara, con i punti a una certa parte della fiera (da 0 a 1). Partono con un piccolo vantaggio, così c'è subito qualcuno da rincorrere
 function avversari(w,r,parte){const v=[0,1,2,3,4].filter(i=>i!=w%5).sort((a,b)=>semeF(w,a)-semeF(w,b));return v.map((v,j)=>({v,p:Math.round(r*60*MINUTI_F[j]*(.93+.14*semeF(w,j+9))*Math.min(1,.25+.75*parte*(.95+.2*semeF(w,j+20))))}))}
@@ -2430,7 +2428,7 @@ function aiutoGioco(){const voci=[[],[],[]],v=(k,...q)=>voci[k].push(q);
  if(haRichieste(S))v(1,BACHECA,"Requests","On the board, villagers ask for products and pay an extra reward. Whatever you harvest counts, and there's no deadline.");
  if(haMomento(S))v(1,STELLA,"Product of the moment","For 10 minutes one product is worth 2 to 4 times as much: it has a golden border and a countdown. It pays to switch to it!");
  if(S.met.visto)v(1,IC.pioggia,"Weather and seasons","The weather always gives you a little help, and each season makes some products worth more. Tap the day, at the top left, to see effects and forecasts.");
- if(haAlbero(S))v(1,figI(),"Mutations","Unlock them with the golden tree, in Prestige. Then you'll find them in every area, in the board drawer: two products join and a new one is born. There are 6 per area: the first three are frenzied and worth more if you pick them with your finger; the last three are calm and worth more if the helpers pick them, even while the game is closed. Mutations and levels cost diamonds and last forever, on your next farms too. Complete an area to get 10 diamonds.");
+ if(haAlbero(S))v(1,figI(),"Mutations","Unlock them with the golden tree, in Prestige. Then you'll find them in every area, in the board drawer: two products join and a new one is born, worth as much as both together and twice as quick as the faster one. There are 6 per area: the first three are frenzied and worth more if you pick them with your finger; the last three are calm and worth more if the helpers pick them, even while the game is closed. Mutations and levels cost diamonds and last forever, on your next farms too. Complete an area to get 10 diamonds.");
  if(haVis(S))v(1,cuoreV(),"Visitors","Every 40-60 minutes of play a villager stops by and stays for 10 minutes. Tap them: they tell you their story and ask you to do something. Each time you earn a heart and 2 diamonds; at the fifth heart they leave you a keepsake. You'll find them all in Friends, by tapping your name.");
  if(haMerc(S))v(1,MERCANTE,"Travelling merchant","The merchant's cart comes every 60-90 minutes, even if the game was closed, and stays for 5 minutes. Each time there are three different offers, and each can be bought only once.");
  if(haColossi(S)||S.col.sp)v(1,colosso(0),"Pond titans","Now and then a huge shadow crosses the pond. Tap it, then hold to pull the fish closer and lift your finger when it thrashes, or the line will snap. Your reward is coins and, the first time you catch each titan, a diamond. The record weight stays in the album, with the fish.");
